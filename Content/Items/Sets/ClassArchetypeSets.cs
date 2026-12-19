@@ -284,7 +284,6 @@ namespace WarpedAtlas.Content.Items.Sets
     [AutoloadEquip(EquipType.Head)]
     public class ThousandScreamsVisage : ThousandScreamsSetPiece
     {
-        // Rename ThousandScreamVisage*.png -> ThousandScreamsVisage*.png to match
         public override string Texture => "WarpedAtlas/Content/Assets/ThousandScreamsVisage";
 
         public override void SetStaticDefaults()
