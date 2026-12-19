@@ -1,11 +1,11 @@
-Items: {
+﻿Items: {
 	WaystoneBase: {
-		DisplayName: Waystone
+		DisplayName: Codex Slab
 		Tooltip: Consumes this token to open a spatial rift to the selected Atlas Node.
 	}
 
 	ChaosOrb: {
-		DisplayName: Chaos Orb
+		DisplayName: Jade Chaos Idol
 		Tooltip:
 			'''
 			Reforges a Rare item with new random properties.
@@ -14,7 +14,7 @@ Items: {
 	}
 
 	OrbOfAlchemy: {
-		DisplayName: Orb of Alchemy
+		DisplayName: Solar Awakening Idol
 		Tooltip:
 			'''
 			Upgrades a normal item to Rare, infusing it with up to 6 properties.
@@ -23,7 +23,7 @@ Items: {
 	}
 
 	OrbOfAlteration: {
-		DisplayName: Orb of Alteration
+		DisplayName: Obsidian Flux Seal
 		Tooltip:
 			'''
 			Reforges a Magic item with a new random property.
@@ -32,7 +32,7 @@ Items: {
 	}
 
 	RegalOrb: {
-		DisplayName: Regal Orb
+		DisplayName: Amethyst Sovereign Idol
 		Tooltip:
 			'''
 			Upgrades a Magic item to a Rare item, adding one new property.
@@ -46,7 +46,7 @@ Items: {
 	}
 
 	ExaltedOrb: {
-		DisplayName: Exalted Orb
+		DisplayName: Gilded Ascent Glyph
 		Tooltip:
 			'''
 			Adds one new random property to a Rare item.
@@ -55,7 +55,7 @@ Items: {
 	}
 
 	DivineOrb: {
-		DisplayName: Divine Orb
+		DisplayName: Fifth Sun Catalyst
 		Tooltip:
 			'''
 			Randomizes the numerical values of all properties on an item.
@@ -64,7 +64,7 @@ Items: {
 	}
 
 	OrbOfScouring: {
-		DisplayName: Orb of Scouring
+		DisplayName: Ash-Wipe Seal
 		Tooltip:
 			'''
 			Removes all properties from an item, returning it to Normal tier.
@@ -73,7 +73,7 @@ Items: {
 	}
 
 	OrbOfAnnulment: {
-		DisplayName: Orb of Annulment
+		DisplayName: Mictlan Severance Seal
 		Tooltip:
 			'''
 			Fractures and removes one random property from an item.
@@ -82,7 +82,7 @@ Items: {
 	}
 
 	WindripperEcho: {
-		DisplayName: Windripper's Echo
+		DisplayName: Ehecatl's Gale-Echo
 		Tooltip:
 			'''
 			+10% Evasion Chance. Fires a 3-arrow spread.
@@ -92,7 +92,7 @@ Items: {
 	}
 
 	TheLeviathan: {
-		DisplayName: The Leviathan
+		DisplayName: Cipactli's Maw
 		Tooltip:
 			'''
 			+50 Max Life and +10% Damage Reduction while held.
@@ -389,7 +389,7 @@ Items: {
 	}
 
 	SeismicCry: {
-		DisplayName: Seismic Cry
+		DisplayName: Tectonic Bellow
 		Tooltip:
 			'''
 			Unleashes a devastating seismic shout that damages and knocks back nearby foes.
@@ -399,7 +399,7 @@ Items: {
 	}
 
 	MartyrsIdol: {
-		DisplayName: Martyrs Idol
+		DisplayName: Martyr's Idol
 		Tooltip: ""
 	}
 
@@ -419,7 +419,7 @@ Items: {
 	}
 
 	WolfsHowl: {
-		DisplayName: Wolfs Howl
+		DisplayName: Nahual Fang-Call
 		Tooltip: ""
 	}
 
@@ -705,7 +705,7 @@ Items: {
 	}
 
 	AlphasEclipse: {
-		DisplayName: Alphas Eclipse
+		DisplayName: Alpha's Eclipse
 		Tooltip: ""
 	}
 
@@ -715,7 +715,7 @@ Items: {
 	}
 
 	FenrirsMaw: {
-		DisplayName: Fenrirs Maw
+		DisplayName: Fenrir's Maw
 		Tooltip: ""
 	}
 
@@ -730,7 +730,7 @@ Items: {
 	}
 
 	JackalsMuzzle: {
-		DisplayName: Jackals Muzzle
+		DisplayName: Jackal's Muzzle
 		Tooltip: ""
 	}
 
@@ -755,7 +755,7 @@ Items: {
 	}
 
 	TlalocsFury: {
-		DisplayName: Tlalocs Fury
+		DisplayName: Tlaloc's Fury
 		Tooltip: ""
 	}
 
@@ -765,17 +765,17 @@ Items: {
 	}
 
 	GreatOnesCowl: {
-		DisplayName: Great Ones Cowl
+		DisplayName: Great One's Cowl
 		Tooltip: ""
 	}
 
 	GreatOnesPelt: {
-		DisplayName: Great Ones Pelt
+		DisplayName: Great One's Pelt
 		Tooltip: ""
 	}
 
 	GreatOnesTreads: {
-		DisplayName: Great Ones Treads
+		DisplayName: Great One's Treads
 		Tooltip: ""
 	}
 
@@ -1175,7 +1175,7 @@ Items: {
 	}
 
 	ValkyriesGaleMantle: {
-		DisplayName: Valkyries Gale Mantle
+		DisplayName: Valkyrie's Gale Mantle
 		Tooltip: ""
 	}
 
@@ -1235,7 +1235,7 @@ Items: {
 	}
 
 	AncestorsWaraxe: {
-		DisplayName: Ancestors Waraxe
+		DisplayName: Ancestor's Waraxe
 		Tooltip: ""
 	}
 
@@ -1480,7 +1480,7 @@ Items: {
 	}
 
 	SunDevourersSeal: {
-		DisplayName: Sun Devourers Seal
+		DisplayName: Sun Devourer's Seal
 		Tooltip: ""
 	}
 
@@ -1616,36 +1616,36 @@ Items: {
 
 	BulKathosSolemnVow: {
 		Tooltip: ""
-		DisplayName: Bul Kathos Solemn Vow
+		DisplayName: Tepeyollotl's Oath
 	}
 
 	BulKathosWarriorBlood: {
-		DisplayName: Bul Kathos Warrior Blood
+		DisplayName: Tepeyollotl's Fury
 		Tooltip: ""
 	}
 
 	ImmortalKingBoulderBreaker: {
-		DisplayName: Immortal King Boulder Breaker
+		DisplayName: Tepeyollotl's Crag-Maul
 		Tooltip: ""
 	}
 
 	ImmortalKingEternalReign: {
-		DisplayName: Immortal King Eternal Reign
+		DisplayName: Mountain-King's Obsidian Plate
 		Tooltip: ""
 	}
 
 	ImmortalKingStride: {
-		DisplayName: Immortal King Stride
+		DisplayName: Mountain-King's Tremor Greaves
 		Tooltip: ""
 	}
 
 	ImmortalKingTriumph: {
-		DisplayName: Immortal King Triumph
+		DisplayName: Mountain-King's Horned Visage
 		Tooltip: ""
 	}
 
 	Oathkeeper: {
-		DisplayName: Oathkeeper
+		DisplayName: Sun-Sworn Cleaver
 		Tooltip: ""
 	}
 
@@ -1826,26 +1826,26 @@ NPCs: {
 	ApexColossusNPC.DisplayName: Tepeyollotl, Heart of Stone
 	ApexCryoTitanNPC.DisplayName: Tri-Crest Quetzal
 	EscalationAnchorNPC.DisplayName: Temporal Escalation Anchor
-	AtlasActorNPC.DisplayName: Atlas Actor N P C
-	ArenaWerewolfNPC.DisplayName: Arena Werewolf N P C
-	GladiatorKingExileNPC.DisplayName: Gladiator King Exile N P C
-	LunarWraithNPC.DisplayName: Lunar Wraith N P C
+	AtlasActorNPC.DisplayName: Atlas Actor
+	ArenaWerewolfNPC.DisplayName: Arena Werewolf
+	GladiatorKingExileNPC.DisplayName: Gladiator King Exile
+	LunarWraithNPC.DisplayName: Lunar Wraith
 	SuperPaladinNPC.DisplayName: Super Paladin
 	WarGolemBossNPC.DisplayName: The Unchained War Golem
-	GildedJaguarSentinelNPC.DisplayName: Gilded Jaguar Sentinel N P C
-	ObsidianSunPriestNPC.DisplayName: Obsidian Sun Priest N P C
+	GildedJaguarSentinelNPC.DisplayName: Gilded Jaguar Sentinel
+	ObsidianSunPriestNPC.DisplayName: Obsidian Sun Priest
 	SolarDeityBossNPC.DisplayName: Tonatiuh, the Solar Deity
-	ApexItztliQueenNPC.DisplayName: Apex Itztli Queen N P C
-	ApexMictlanLordNPC.DisplayName: Apex Mictlan Lord N P C
-	ApexOllinTitanNPC.DisplayName: Apex Ollin Titan N P C
-	ApexQuetzalSeraphNPC.DisplayName: Apex Quetzal Seraph N P C
-	ApexTepeyollotlNPC.DisplayName: Apex Tepeyollotl N P C
-	ApexToltecPharaohNPC.DisplayName: Apex Toltec Pharaoh N P C
-	ApexTzitzimitlNPC.DisplayName: Apex Tzitzimitl N P C
+	ApexItztliQueenNPC.DisplayName: Apex Itztli Queen
+	ApexMictlanLordNPC.DisplayName: Apex Mictlan Lord
+	ApexOllinTitanNPC.DisplayName: Apex Ollin Titan
+	ApexQuetzalSeraphNPC.DisplayName: Apex Quetzal Seraph
+	ApexTepeyollotlNPC.DisplayName: Apex Tepeyollotl
+	ApexToltecPharaohNPC.DisplayName: Apex Toltec Pharaoh
+	ApexTzitzimitlNPC.DisplayName: Apex Tzitzimitl
 	ApexXiuhtecuhtliNPC.DisplayName: Xiuhtecuhtli, Crucible Sovereign
 	QuetzalDeityHeadNPC.DisplayName: Effigy of the Triad
 	XibalbaCrusherLordNPC.DisplayName: Vucub-Came, Heavy Lord of Xibalba
-	CursedReliquaryNPC.DisplayName: Cursed Reliquary N P C
+	CursedReliquaryNPC.DisplayName: Cursed Reliquary
 }
 
 Projectiles: {
