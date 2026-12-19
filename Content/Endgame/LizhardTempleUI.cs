@@ -12,6 +12,7 @@ using Terraria.ModLoader;
 using Terraria.UI;
 using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.UI;
+using WarpedAtlas.Content.UI.Theme;
 
 namespace WarpedAtlas.Content.Endgame
 {
@@ -19,25 +20,6 @@ namespace WarpedAtlas.Content.Endgame
     {
         public readonly UITempleRoomButton[,] Buttons = new UITempleRoomButton[TempleLayerGraph.Floors, TempleLayerGraph.Cols];
         public TempleLayerGraph GraphRef;
-
-        private static void DrawUILine(SpriteBatch sb, Vector2 start, Vector2 end, Color color, float thickness)
-        {
-            Vector2 delta = end - start;
-            float length = delta.Length();
-            if (length < 1f) return;
-            float rotation = (float)Math.Atan2(delta.Y, delta.X);
-            sb.Draw(
-                TextureAssets.MagicPixel.Value,
-                start,
-                new Rectangle(0, 0, 1, 1),
-                color,
-                rotation,
-                new Vector2(0f, 0.5f),
-                new Vector2(length, thickness),
-                SpriteEffects.None,
-                0f
-            );
-        }
 
         protected override void DrawSelf(SpriteBatch spriteBatch)
         {
@@ -65,43 +47,34 @@ namespace WarpedAtlas.Content.Endgame
 
                         Vector2 end = toBtn.GetDimensions().Center();
                         bool lit = node.State == TempleNodeState.Cleared;
-                        Color lineColor = lit ? new Color(255, 200, 75, 235) : new Color(95, 78, 55, 130);
-                        DrawUILine(spriteBatch, start, end, lineColor, lit ? 3.5f : 2.0f);
+                        Color lineColor = lit ? AtlasUITheme.GoldTrim : AtlasUITheme.StoneBorderInner * 0.65f;
+                        AtlasUITheme.DrawUILine(spriteBatch, start, end, lineColor, lit ? 3.5f : 2.0f);
                     }
                 }
             }
         }
     }
 
-    public class UITempleRoomButton : UIPanel
+    public class UITempleRoomButton : MesoPanel
     {
         private readonly TempleRoomNode _node;
         private readonly UIText _hoverFooter;
         private readonly string _defaultFooter;
-        private readonly UIImage _icon;
+        private readonly int _iconItemId;
 
         public UITempleRoomButton(TempleRoomNode node, UIText hoverFooter, string defaultFooter)
         {
             _node = node;
             _hoverFooter = hoverFooter;
             _defaultFooter = defaultFooter;
+            _iconItemId = GetIconForArchetype(node.Archetype);
 
             SetPadding(4f);
             Width.Set(46f, 0f);
             Height.Set(40f, 0f);
+            DrawGoldCorners = false;
 
-            int iconItemId = GetIconForArchetype(node.Archetype);
-            Main.instance.LoadItem(iconItemId);
-
-            _icon = new UIImage(TextureAssets.Item[iconItemId])
-            {
-                HAlign = 0.5f,
-                VAlign = 0.5f,
-                ImageScale = 0.82f,
-                IgnoresMouseInteraction = true
-            };
-            Append(_icon);
-
+            Main.instance.LoadItem(_iconItemId);
             OnLeftClick += (_, _) => OnNodeClicked();
         }
 
@@ -128,22 +101,40 @@ namespace WarpedAtlas.Content.Endgame
 
             if (_node.State == TempleNodeState.Cleared)
             {
-                BackgroundColor = new Color(36, 56, 32, 235);
-                BorderColor = isDeity ? Color.Gold : new Color(110, 230, 125);
-                _icon.Color = Color.White * 0.85f;
+                BackgroundColor = new Color(34, 48, 36, 235);
+                TrimColor = isDeity ? AtlasUITheme.GoldTrim : AtlasUITheme.JadeActive;
+                DrawGoldCorners = isDeity;
             }
             else if (_node.State == TempleNodeState.Available)
             {
-                BackgroundColor = isDeity ? new Color(85, 38, 22, 245) : (isMiniBoss ? new Color(75, 48, 20, 242) : new Color(46, 38, 22, 240));
-                BorderColor = IsMouseHovering ? Color.White : (isDeity ? new Color(255, 95, 65) : new Color(255, 205, 75));
-                _icon.Color = Color.White;
+                BackgroundColor = isDeity ? new Color(68, 28, 22, 245) : (isMiniBoss ? new Color(56, 42, 24, 242) : AtlasUITheme.StoneSurface);
+                TrimColor = IsMouseHovering ? AtlasUITheme.TextPrimary : (isDeity ? AtlasUITheme.CrimsonDanger : AtlasUITheme.GoldTrim);
+                DrawGoldCorners = true;
             }
             else
             {
-                BackgroundColor = new Color(22, 18, 16, 225);
-                BorderColor = isDeity ? new Color(145, 75, 45) : new Color(68, 56, 44);
-                _icon.Color = Color.Gray * 0.45f;
+                BackgroundColor = AtlasUITheme.StoneLocked;
+                TrimColor = isDeity ? AtlasUITheme.CrimsonDanger * 0.65f : AtlasUITheme.StoneBorderInner;
+                DrawGoldCorners = false;
             }
+        }
+
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            base.DrawSelf(spriteBatch);
+
+            Texture2D tex = TextureAssets.Item[_iconItemId].Value;
+            Rectangle frame = Main.itemAnimations[_iconItemId] != null
+                ? Main.itemAnimations[_iconItemId].GetFrame(tex)
+                : tex.Frame();
+
+            int maxDim = Math.Max(frame.Width, frame.Height);
+            float scale = maxDim > 26 ? 26f / maxDim : 1f;
+            Color iconColor = _node.State == TempleNodeState.Locked
+                ? Color.Gray * 0.45f
+                : (_node.State == TempleNodeState.Cleared ? Color.White * 0.85f : Color.White);
+
+            spriteBatch.Draw(tex, GetDimensions().Center(), frame, iconColor, 0f, frame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
         }
 
         public override void MouseOver(UIMouseEvent evt)
@@ -185,43 +176,40 @@ namespace WarpedAtlas.Content.Endgame
 
     public class TempleMapUIState : UIState
     {
-        private UIPanel _panel;
+        private MesoPanel _panel;
         private UIText _headerText;
         private UIText _subtitleText;
         private UIText _footerText;
         private TemplePyramidCanvas _pyramidCanvas;
 
-        private UIPanel _tokenTray;
+        private MesoPanel _tokenTray;
         private UIText _tokenHeaderText;
-        private readonly UIPanel[] _tokenButtons = new UIPanel[6];
-        private readonly UIText[] _tokenLabels = new UIText[6];
-        private UIPanel _forgeLayerBtn;
-        private UIText _forgeLayerText;
+        private readonly MesoButton[] _tokenButtons = new MesoButton[6];
+        private MesoButton _forgeLayerBtn;
 
         private const string DefaultFooter = "Climb from the exterior gates (Floor 1) up to Tonatiuh's Sanctum (Floor 5 Center)...";
 
         public override void OnInitialize()
         {
-            _panel = new UIPanel();
+            _panel = new MesoPanel();
             _panel.SetPadding(14f);
             _panel.Width.Set(680f, 0f);
             _panel.Height.Set(520f, 0f);
             _panel.HAlign = 0.5f;
             _panel.VAlign = 0.48f;
-            _panel.BackgroundColor = new Color(26, 20, 14, 248);
-            _panel.BorderColor = new Color(225, 170, 65);
             Append(_panel);
 
             // Row 1: Header & Close Button
             _headerText = new UIText("Infinite Lihzahrd Temple", 1.12f) { HAlign = 0.5f };
             _headerText.Top.Set(2f, 0f);
-            _headerText.TextColor = new Color(255, 210, 90);
+            _headerText.TextColor = AtlasUITheme.TextGold;
             _panel.Append(_headerText);
 
-            var closeBtn = new UIText("X", 1.0f);
-            closeBtn.Left.Set(-16f, 1f);
-            closeBtn.Top.Set(2f, 0f);
-            closeBtn.TextColor = new Color(235, 100, 90);
+            var closeBtn = new MesoButton("X") { TextScale = 0.80f };
+            closeBtn.Width.Set(24f, 0f);
+            closeBtn.Height.Set(24f, 0f);
+            closeBtn.Left.Set(-24f, 1f);
+            closeBtn.Top.Set(0f, 0f);
             closeBtn.OnLeftClick += (_, _) =>
             {
                 SoundEngine.PlaySound(SoundID.MenuClose);
@@ -232,10 +220,10 @@ namespace WarpedAtlas.Content.Endgame
             // Row 2: Layer & Scaling Subtitle
             _subtitleText = new UIText("", 0.80f) { HAlign = 0.5f };
             _subtitleText.Top.Set(30f, 0f);
-            _subtitleText.TextColor = new Color(210, 205, 180);
+            _subtitleText.TextColor = AtlasUITheme.TextMuted;
             _panel.Append(_subtitleText);
 
-            // Row 3: 5x6 Stepped Pyramid Graph Canvas (Y = 54..312)
+            // Row 3: 5x6 Stepped Pyramid Graph Canvas
             _pyramidCanvas = new TemplePyramidCanvas();
             _pyramidCanvas.Left.Set(0f, 0f);
             _pyramidCanvas.Top.Set(54f, 0f);
@@ -243,26 +231,28 @@ namespace WarpedAtlas.Content.Endgame
             _pyramidCanvas.Height.Set(258f, 0f);
             _panel.Append(_pyramidCanvas);
 
-            // Row 4: Hover Tooltip Footer (Y = 316)
+            // Row 4: Hover Tooltip Footer
             _footerText = new UIText(DefaultFooter, 0.80f) { HAlign = 0.5f };
             _footerText.Top.Set(316f, 0f);
-            _footerText.TextColor = Color.LightGray;
+            _footerText.TextColor = AtlasUITheme.TextPrimary;
             _panel.Append(_footerText);
 
-            // Row 5: Temple Token Architect Tray (Y = 342..488)
-            _tokenTray = new UIPanel();
+            // Row 5: Temple Token Architect Tray
+            _tokenTray = new MesoPanel {
+                BackgroundColor = AtlasUITheme.ObsidianBgDeep,
+                TrimColor = AtlasUITheme.GoldTrimDim,
+                DrawGoldCorners = false
+            };
             _tokenTray.SetPadding(10f);
             _tokenTray.Left.Set(0f, 0f);
             _tokenTray.Top.Set(342f, 0f);
             _tokenTray.Width.Set(0f, 1f);
             _tokenTray.Height.Set(146f, 0f);
-            _tokenTray.BackgroundColor = new Color(18, 14, 12, 238);
-            _tokenTray.BorderColor = new Color(135, 98, 48);
             _panel.Append(_tokenTray);
 
             _tokenHeaderText = new UIText("Temple Architect Tray", 0.80f) { HAlign = 0.5f };
             _tokenHeaderText.Top.Set(0f, 0f);
-            _tokenHeaderText.TextColor = new Color(255, 215, 110);
+            _tokenHeaderText.TextColor = AtlasUITheme.TextGold;
             _tokenTray.Append(_tokenHeaderText);
 
             float btnW = 98f;
@@ -273,8 +263,7 @@ namespace WarpedAtlas.Content.Endgame
                 TempleTokenType tokenType = (TempleTokenType)i;
                 TempleTokenMetadata meta = TempleTokenMetadata.Get(tokenType);
 
-                var btn = new UIPanel();
-                btn.SetPadding(4f);
+                var btn = new MesoButton(meta.ShortTag) { TextScale = 0.72f };
                 btn.Left.Set(rowStartX + i * (btnW + btnGap), 0f);
                 btn.Top.Set(26f, 0f);
                 btn.Width.Set(btnW, 0f);
@@ -283,24 +272,16 @@ namespace WarpedAtlas.Content.Endgame
                 btn.OnMouseOut += (_, _) => _footerText.SetText(DefaultFooter);
                 btn.OnLeftClick += (_, _) => ToggleTokenSlot(tokenType);
 
-                var lbl = new UIText(meta.ShortTag, 0.72f) { HAlign = 0.5f, VAlign = 0.5f };
-                btn.Append(lbl);
-
                 _tokenButtons[i] = btn;
-                _tokenLabels[i] = lbl;
                 _tokenTray.Append(btn);
             }
 
-            _forgeLayerBtn = new UIPanel();
-            _forgeLayerBtn.SetPadding(4f);
+            _forgeLayerBtn = new MesoButton("Forge Next Temple Layer") { TextScale = 0.78f };
             _forgeLayerBtn.Left.Set(0f, 0f);
             _forgeLayerBtn.Top.Set(84f, 0f);
             _forgeLayerBtn.Width.Set(0f, 1f);
             _forgeLayerBtn.Height.Set(36f, 0f);
             _forgeLayerBtn.OnLeftClick += (_, _) => OnForgeNextLayerClicked();
-
-            _forgeLayerText = new UIText("Forge Next Temple Layer", 0.78f) { HAlign = 0.5f, VAlign = 0.5f };
-            _forgeLayerBtn.Append(_forgeLayerText);
             _tokenTray.Append(_forgeLayerBtn);
         }
 
@@ -313,11 +294,10 @@ namespace WarpedAtlas.Content.Endgame
             _pyramidCanvas.RemoveAllChildren();
             _pyramidCanvas.GraphRef = graph;
 
-            float canvasInnerW = 680f - 28f; // 652px
+            float canvasInnerW = 680f - 28f;
 
             for (int f = 0; f < TempleLayerGraph.Floors; f++)
             {
-                // Draw Floor 1 (f=0) at bottom, Floor 5 (f=4) at top, stepping inward like a pyramid
                 int displayRowFromTop = (TempleLayerGraph.Floors - 1) - f;
                 float y = 6f + displayRowFromTop * 50f;
                 float leftGutter = 32f;
@@ -326,7 +306,7 @@ namespace WarpedAtlas.Content.Endgame
 
                 var floorTag = new UIText($"F{f + 1}", 0.72f)
                 {
-                    TextColor = new Color(185, 160, 115)
+                    TextColor = AtlasUITheme.TextGold
                 };
                 floorTag.Left.Set(4f, 0f);
                 floorTag.Top.Set(y + 12f, 0f);
@@ -427,14 +407,9 @@ namespace WarpedAtlas.Content.Endgame
 
             _subtitleText.SetText($"Tier {graph.EffectiveTier}  |  Keystones: {prog.TempleSanctumKeystones}  |  Active Layer Mods: {activeTokensText}");
 
-            if (!prog.TempleStoryCleared)
-            {
-                _tokenHeaderText.SetText("Temple Architect Tray (Locked — Vanquish Tonatiuh on Floor 5 to Unlock)");
-            }
-            else
-            {
-                _tokenHeaderText.SetText($"Temple Architect Tray — Slotted: {tPlayer.SlottedTokens.Count} / {tPlayer.MaxTokenSlots} (Click Tokens to Slot)");
-            }
+            _tokenHeaderText.SetText(!prog.TempleStoryCleared
+                ? "Temple Architect Tray (Locked — Vanquish Tonatiuh on Floor 5 to Unlock)"
+                : $"Temple Architect Tray — Slotted: {tPlayer.SlottedTokens.Count} / {tPlayer.MaxTokenSlots} (Click Tokens to Slot)");
 
             for (int i = 0; i < 6; i++)
             {
@@ -443,22 +418,17 @@ namespace WarpedAtlas.Content.Endgame
                 int count = tPlayer.TokenCounts[i];
                 bool slotted = tPlayer.SlottedTokens.Contains(type);
 
-                _tokenLabels[i].SetText($"{meta.ShortTag} ({count})");
-                _tokenLabels[i].TextColor = slotted ? Color.White : (count > 0 ? meta.Accent : Color.Gray);
-
-                _tokenButtons[i].BackgroundColor = slotted
-                    ? new Color(68, 52, 24, 245)
-                    : (count > 0 ? new Color(32, 26, 22, 230) : new Color(20, 18, 18, 200));
-                _tokenButtons[i].BorderColor = slotted ? Color.Gold : (count > 0 ? meta.Accent * 0.75f : new Color(65, 58, 52));
+                _tokenButtons[i].Label = $"{meta.ShortTag} ({count})";
+                _tokenButtons[i].IsActive = slotted;
+                _tokenButtons[i].IsLocked = !prog.TempleStoryCleared || (count <= 0 && !slotted);
             }
 
             bool canForge = prog.TempleStoryCleared;
-            _forgeLayerText.SetText(canForge
+            _forgeLayerBtn.Label = canForge
                 ? $"FORGE LAYER {Math.Max(2, prog.TempleHighestLayer)} ({tPlayer.SlottedTokens.Count} SLOTTED TOKENS)"
-                : "DEFEAT FLOOR 5 SOLAR DEITY TO UNLOCK INFINITE LAYERS");
-            _forgeLayerBtn.BackgroundColor = canForge ? new Color(40, 72, 42, 240) : new Color(30, 26, 24, 210);
-            _forgeLayerBtn.BorderColor = canForge ? new Color(115, 235, 135) : new Color(90, 78, 62);
-            _forgeLayerText.TextColor = canForge ? Color.White : Color.Gray;
+                : "DEFEAT FLOOR 5 SOLAR DEITY TO UNLOCK INFINITE LAYERS";
+            _forgeLayerBtn.IsActive = canForge;
+            _forgeLayerBtn.IsLocked = !canForge;
         }
     }
 

@@ -18,6 +18,7 @@ using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Subworlds;
 using WarpedAtlas.Content.Tiles;
 using WarpedAtlas.Content.UI;
+using WarpedAtlas.Content.UI.Theme;
 
 namespace WarpedAtlas.Content.Endgame
 {
@@ -688,18 +689,21 @@ namespace WarpedAtlas.Content.Endgame
         private static void DrawCrucibleHud(SpriteBatch sb)
         {
             float cx = Main.screenWidth * 0.5f;
-            Rectangle barRect = new Rectangle((int)(cx - 295f), 16, 590, 62);
-            Utils.DrawInvBG(sb, barRect, new Color(28, 14, 16, 235));
+            Rectangle barRect = new Rectangle((int)(cx - 300f), 14, 600, 68);
+            AtlasUITheme.DrawSolidRect(sb, barRect, AtlasUITheme.ObsidianBgDeep);
+            AtlasUITheme.DrawBorder(sb, barRect, 2, AtlasUITheme.StoneBorderOuter);
+            AtlasUITheme.DrawBorder(sb, new Rectangle(barRect.X + 2, barRect.Y + 2, barRect.Width - 4, barRect.Height - 4), 1, AtlasUITheme.CrimsonDanger);
+            AtlasUITheme.DrawCornerAccents(sb, barRect, 3, AtlasUITheme.GoldTrim);
 
             Color titleColor = Phase switch
             {
-                BossRushPhase.Victory => new Color(115, 245, 135),
-                BossRushPhase.Defeat => new Color(235, 85, 85),
-                _ => (CurrentWave?.IsFinale == true ? new Color(255, 95, 70) : new Color(255, 200, 80))
+                BossRushPhase.Victory => AtlasUITheme.JadeActive,
+                BossRushPhase.Defeat => AtlasUITheme.CrimsonDanger,
+                _ => (CurrentWave?.IsFinale == true ? AtlasUITheme.CrimsonDanger : AtlasUITheme.TextGold)
             };
 
-            Utils.DrawBorderStringFourWay(sb, FontAssets.MouseText.Value, _bannerTitle, cx, 26f, titleColor, Color.Black, FontAssets.MouseText.Value.MeasureString(_bannerTitle) * 0.5f, 0.90f);
-
+            Utils.DrawBorderStringFourWay(sb, FontAssets.MouseText.Value, _bannerTitle, cx, 32f, titleColor, Color.Black, FontAssets.MouseText.Value.MeasureString(_bannerTitle) * 0.5f, 0.88f);
+            
             string sub = _bannerSubtitle;
             if (Phase == BossRushPhase.WaveCountdown)
             {
@@ -870,315 +874,6 @@ namespace WarpedAtlas.Content.Endgame
                 npc.Center = center;
                 npc.netUpdate = true;
             }
-        }
-    }
-
-    #endregion
-
-    #region Boss Rush UI (Hooked to Page 9 AtlasMapUI) & Command
-
-    public class BossRushUIState : UIState
-    {
-        private UIPanel _panel;
-        private UIText _recordText;
-        private UIText _tierDisplayText;
-        private UIText _tierScaleText;
-
-        private UIPanel _formatBtn;
-        private UIText _formatText;
-        private UIPanel _noBreatherBtn;
-        private UIText _noBreatherText;
-        private UIPanel _overclockBtn;
-        private UIText _overclockText;
-        private UIPanel _launchBtn;
-        private UIText _launchText;
-
-        private int _selectedTier = 1;
-        private bool _twinMode = false;
-        private bool _noBreather = false;
-        private bool _overclocked = false;
-
-        public override void OnInitialize()
-        {
-            _panel = new UIPanel();
-            _panel.SetPadding(16f);
-            _panel.Width.Set(520f, 0f);
-            _panel.Height.Set(386f, 0f);
-            _panel.HAlign = 0.5f;
-            _panel.VAlign = 0.46f;
-            _panel.BackgroundColor = new Color(28, 16, 18, 248);
-            _panel.BorderColor = new Color(240, 110, 80);
-            Append(_panel);
-
-            var title = new UIText("War Golem's Boss Rush", 1.12f) { HAlign = 0.5f };
-            title.Top.Set(2f, 0f);
-            title.TextColor = new Color(255, 165, 95);
-            _panel.Append(title);
-
-            var close = new UIText("X", 1.0f);
-            close.Left.Set(-16f, 1f);
-            close.Top.Set(2f, 0f);
-            close.TextColor = new Color(235, 100, 90);
-            close.OnLeftClick += (_, _) =>
-            {
-                SoundEngine.PlaySound(SoundID.MenuClose);
-                ModContent.GetInstance<BossRushUISystem>().CloseUI();
-            };
-            _panel.Append(close);
-
-            _recordText = new UIText("", 0.84f) { HAlign = 0.5f };
-            _recordText.Top.Set(34f, 0f);
-            _recordText.TextColor = new Color(220, 210, 200);
-            _panel.Append(_recordText);
-
-            var tierCard = new UIPanel();
-            tierCard.SetPadding(10f);
-            tierCard.Left.Set(0f, 0f);
-            tierCard.Top.Set(64f, 0f);
-            tierCard.Width.Set(0f, 1f);
-            tierCard.Height.Set(74f, 0f);
-            tierCard.BackgroundColor = new Color(18, 12, 14, 235);
-            tierCard.BorderColor = new Color(150, 75, 60);
-            _panel.Append(tierCard);
-
-            var minusBtn = new UIText("< Tier -", 0.88f);
-            minusBtn.Left.Set(6f, 0f);
-            minusBtn.Top.Set(16f, 0f);
-            minusBtn.OnMouseOver += (_, _) => minusBtn.TextColor = Color.Gold;
-            minusBtn.OnMouseOut += (_, _) => minusBtn.TextColor = Color.White;
-            minusBtn.OnLeftClick += (_, _) =>
-            {
-                if (_selectedTier > 1) { _selectedTier--; SoundEngine.PlaySound(SoundID.MenuTick); }
-            };
-            tierCard.Append(minusBtn);
-
-            var plusBtn = new UIText("Tier + >", 0.88f);
-            plusBtn.Left.Set(-66f, 1f);
-            plusBtn.Top.Set(16f, 0f);
-            plusBtn.OnMouseOver += (_, _) => plusBtn.TextColor = Color.Gold;
-            plusBtn.OnMouseOut += (_, _) => plusBtn.TextColor = Color.White;
-            plusBtn.OnLeftClick += (_, _) =>
-            {
-                int maxAllowed = Math.Max(1, Main.LocalPlayer.GetModPlayer<AtlasProgressionPlayer>().BossRushBestTier + 1);
-                if (_selectedTier < maxAllowed) { _selectedTier++; SoundEngine.PlaySound(SoundID.MenuTick); }
-            };
-            tierCard.Append(plusBtn);
-
-            _tierDisplayText = new UIText("", 0.96f) { HAlign = 0.5f };
-            _tierDisplayText.Top.Set(6f, 0f);
-            _tierDisplayText.TextColor = Color.Gold;
-            tierCard.Append(_tierDisplayText);
-
-            _tierScaleText = new UIText("", 0.76f) { HAlign = 0.5f };
-            _tierScaleText.Top.Set(34f, 0f);
-            _tierScaleText.TextColor = new Color(145, 215, 255);
-            tierCard.Append(_tierScaleText);
-
-            _formatBtn = MakeButton(0f, 148f, 488f, 38f, out _formatText);
-            _formatBtn.OnLeftClick += (_, _) => { _twinMode = !_twinMode; SoundEngine.PlaySound(SoundID.MenuTick); };
-            _panel.Append(_formatBtn);
-
-            _noBreatherBtn = MakeButton(0f, 194f, 488f, 34f, out _noBreatherText);
-            _noBreatherBtn.OnLeftClick += (_, _) => { _noBreather = !_noBreather; SoundEngine.PlaySound(SoundID.MenuTick); };
-            _panel.Append(_noBreatherBtn);
-
-            _overclockBtn = MakeButton(0f, 236f, 488f, 34f, out _overclockText);
-            _overclockBtn.OnLeftClick += (_, _) => { _overclocked = !_overclocked; SoundEngine.PlaySound(SoundID.MenuTick); };
-            _panel.Append(_overclockBtn);
-
-            _launchBtn = MakeButton(0f, 286f, 488f, 48f, out _launchText);
-            _launchBtn.BackgroundColor = new Color(75, 28, 26, 245);
-            _launchBtn.BorderColor = new Color(255, 130, 80);
-            _launchBtn.OnLeftClick += (_, _) =>
-            {
-                SoundEngine.PlaySound(SoundID.Roar);
-                ModContent.GetInstance<BossRushUISystem>().CloseUI();
-                BossRushDirectorSystem.QueueAndEnterRush(_selectedTier, _twinMode, _noBreather, _overclocked);
-            };
-            _panel.Append(_launchBtn);
-        }
-
-        private static UIPanel MakeButton(float left, float top, float width, float height, out UIText label)
-        {
-            var btn = new UIPanel();
-            btn.SetPadding(4f);
-            btn.Left.Set(left, 0f);
-            btn.Top.Set(top, 0f);
-            btn.Width.Set(width, 0f);
-            btn.Height.Set(height, 0f);
-            label = new UIText("", 0.80f) { HAlign = 0.5f, VAlign = 0.5f };
-            btn.Append(label);
-            return btn;
-        }
-
-        public void SyncToBestTier()
-        {
-            Player p = Main.LocalPlayer;
-            if (p != null && p.active)
-            {
-                _selectedTier = Math.Max(1, p.GetModPlayer<AtlasProgressionPlayer>().BossRushBestTier + 1);
-            }
-        }
-
-        public override void Update(GameTime gameTime)
-        {
-            base.Update(gameTime);
-
-            Player player = Main.LocalPlayer;
-            if (player == null || !player.active) return;
-
-            if (_panel.ContainsPoint(Main.MouseScreen))
-            {
-                player.mouseInterface = true;
-            }
-
-            var prog = player.GetModPlayer<AtlasProgressionPlayer>();
-            int maxUnlocked = Math.Max(1, prog.BossRushBestTier + 1);
-            _selectedTier = Math.Clamp(_selectedTier, 1, maxUnlocked);
-
-            int effTier = 11 + (_selectedTier - 1) * 3 + (_overclocked ? 2 : 0);
-            int mLvl = EndgameScalingMath.GetMonsterLevel(effTier, _selectedTier);
-
-            _recordText.SetText($"Best Cleared Tier: {prog.BossRushBestTier}   |   Reward Pool: War-Forged Colossus Set & Core");
-            _tierDisplayText.SetText($"Crucible Tier {_selectedTier}  (Max Unlocked: {maxUnlocked})");
-            _tierScaleText.SetText($"Base Map Tier {effTier}  |  Monster Level {mLvl}  |  Finale: Unchained War Golem");
-
-            _formatText.SetText(_twinMode
-                ? "Format: TWIN APEX (5 Waves, Paired Bosses, +2 Set Drops & Bonus Unique)"
-                : "Format: STANDARD CRUCIBLE (8 Solo Act Apex Bosses -> War Golem)");
-            _formatBtn.BackgroundColor = _twinMode ? new Color(72, 34, 48, 240) : new Color(32, 26, 30, 230);
-            _formatBtn.BorderColor = _twinMode ? new Color(255, 130, 180) : new Color(130, 105, 110);
-
-            _noBreatherText.SetText(_noBreather
-                ? "Vow: NO BREATHER [ON] (3s Intermissions, +30% Loot Quantity)"
-                : "Vow: No Breather [OFF] (Click to shorten wave cooldowns for +30% Qty)");
-            _noBreatherBtn.BackgroundColor = _noBreather ? new Color(75, 44, 22, 240) : new Color(28, 24, 26, 225);
-            _noBreatherBtn.BorderColor = _noBreather ? Color.Gold : new Color(100, 90, 95);
-
-            _overclockText.SetText(_overclocked
-                ? "Vow: OVERCLOCKED TITANS [ON] (+2 Tiers, +12% Dmg, +50% Rarity & Bonus Unique)"
-                : "Vow: Overclocked Titans [OFF] (Click to empower bosses for +50% Rarity)");
-            _overclockBtn.BackgroundColor = _overclocked ? new Color(85, 26, 28, 240) : new Color(28, 24, 26, 225);
-            _overclockBtn.BorderColor = _overclocked ? new Color(255, 95, 85) : new Color(100, 90, 95);
-
-            _launchText.SetText($"ENTER THE CRUCIBLE - LAUNCH BOSS RUSH TIER {_selectedTier}");
-        }
-    }
-
-    public class BossRushUISystem : ModSystem
-    {
-        private UserInterface _interface;
-        private BossRushUIState _state;
-
-        public override void Load()
-        {
-            if (!Main.dedServ)
-            {
-                _interface = new UserInterface();
-                _state = new BossRushUIState();
-                _state.Activate();
-                AtlasMapUI.OnOpenBossRushUI = OpenUI;
-            }
-        }
-
-        public override void Unload()
-        {
-            AtlasMapUI.OnOpenBossRushUI = null;
-        }
-
-        public void OpenUI()
-        {
-            if (_interface == null) return;
-            _state.SyncToBestTier();
-            _interface.SetState(_state);
-        }
-
-        public void CloseUI()
-        {
-            _interface?.SetState(null);
-        }
-
-        public void ToggleUI()
-        {
-            if (_interface == null) return;
-            if (_interface.CurrentState == null) OpenUI();
-            else CloseUI();
-        }
-
-        public override void UpdateUI(GameTime gameTime)
-        {
-            if (_interface?.CurrentState != null)
-            {
-                _interface.Update(gameTime);
-            }
-        }
-
-        public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
-        {
-            int mouseTextIndex = layers.FindIndex(l => l.Name.Equals("Vanilla: Mouse Text"));
-            if (mouseTextIndex != -1)
-            {
-                layers.Insert(mouseTextIndex, new LegacyGameInterfaceLayer(
-                    "WarpedAtlas: Boss Rush UI",
-                    delegate
-                    {
-                        if (_interface?.CurrentState != null)
-                        {
-                            _interface.Draw(Main.spriteBatch, new GameTime());
-                        }
-                        return true;
-                    },
-                    InterfaceScaleType.UI));
-            }
-        }
-    }
-
-    public class BossRushCommand : ModCommand
-    {
-        public override CommandType Type => CommandType.Chat;
-        public override string Command => "bossrush";
-        public override string Usage => "/bossrush [unlock | <tier> [twin] [wave <1-9>]]";
-        public override string Description => "Opens War Golem's Boss Rush UI, unlocks it for testing, or launches a specific tier/wave.";
-
-        public override void Action(CommandCaller caller, string input, string[] args)
-        {
-            if (args.Length == 0)
-            {
-                ModContent.GetInstance<BossRushUISystem>().ToggleUI();
-                return;
-            }
-
-            if (args[0].Equals("unlock", StringComparison.OrdinalIgnoreCase))
-            {
-                caller.Player.GetModPlayer<AtlasProgressionPlayer>().WarGolemSurvived = true;
-                caller.Reply("War Golem Invitation unlocked! Boss Rush is now active on Page 9 of the Map Altar.", Color.Gold);
-                return;
-            }
-
-            int tier = 1;
-            bool twin = false;
-            int startWave = 1;
-
-            if (int.TryParse(args[0], out int parsedTier))
-            {
-                tier = Math.Max(1, parsedTier);
-            }
-
-            for (int i = 1; i < args.Length; i++)
-            {
-                if (args[i].Equals("twin", StringComparison.OrdinalIgnoreCase))
-                {
-                    twin = true;
-                }
-                else if (args[i].Equals("wave", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length && int.TryParse(args[i + 1], out int parsedWave))
-                {
-                    startWave = parsedWave;
-                    i++;
-                }
-            }
-
-            caller.Reply($"Launching Boss Rush Tier {tier} (Twin: {twin}, Starting Wave: {startWave})...", Color.Gold);
-            BossRushDirectorSystem.QueueAndEnterRush(tier, twin, noBreather: false, overclocked: false, startWave: startWave);
         }
     }
 

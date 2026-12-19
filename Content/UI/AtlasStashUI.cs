@@ -9,6 +9,7 @@ using Terraria.ModLoader;
 using Terraria.UI;
 using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Systems;
+using WarpedAtlas.Content.UI.Theme;
 
 namespace WarpedAtlas.Content.UI
 {
@@ -58,23 +59,32 @@ namespace WarpedAtlas.Content.UI
                 player.mouseInterface = true;
             }
 
-            DrawBox(spriteBatch, panelRect, new Color(15, 20, 35, 245), new Color(200, 160, 60, 255), 3);
+            // Mesoamerican layered frame
+            AtlasUITheme.DrawSolidRect(spriteBatch, panelRect, AtlasUITheme.ObsidianBg);
+            AtlasUITheme.DrawBorder(spriteBatch, panelRect, 2, AtlasUITheme.StoneBorderOuter);
+            Rectangle inner = new Rectangle(panelRect.X + 2, panelRect.Y + 2, panelRect.Width - 4, panelRect.Height - 4);
+            AtlasUITheme.DrawBorder(spriteBatch, inner, 2, AtlasUITheme.StoneBorderInner);
+            Rectangle trim = new Rectangle(panelRect.X + 4, panelRect.Y + 4, panelRect.Width - 8, panelRect.Height - 8);
+            AtlasUITheme.DrawBorder(spriteBatch, trim, 1, AtlasUITheme.GoldTrimDim);
+            AtlasUITheme.DrawCornerAccents(spriteBatch, inner, 4, AtlasUITheme.GoldTrim);
 
-            // Left-aligned header so it never collides with Deposit Orbs or X on the right
-            Utils.DrawBorderStringBig(spriteBatch, "THE SACRED VAULT", new Vector2(panelX + 20f, panelY + 26f), new Color(255, 215, 0), 0.50f, 0f, 0.5f);
+            // Header
+            Utils.DrawBorderStringBig(spriteBatch, "THE SACRED VAULT", new Vector2(panelX + 20f, panelY + 26f), AtlasUITheme.TextGold, 0.50f, 0f, 0.5f);
 
-            Rectangle sortBtn = new Rectangle(panelX + panelWidth - 184, panelY + 12, 130, 28);
+            Rectangle sortBtn = new Rectangle(panelX + panelWidth - 204, panelY + 12, 150, 28);
             bool hoverSort = sortBtn.Contains(mousePoint);
-            DrawBox(spriteBatch, sortBtn, hoverSort ? new Color(60, 110, 160) : new Color(35, 65, 100), Color.Gold, 1);
-            Utils.DrawBorderString(spriteBatch, "Deposit Orbs", sortBtn.Center.ToVector2(), Color.White, 0.78f, 0.5f, 0.45f);
+            AtlasUITheme.DrawSolidRect(spriteBatch, sortBtn, hoverSort ? AtlasUITheme.StoneHover : AtlasUITheme.StoneSurface);
+            AtlasUITheme.DrawBorder(spriteBatch, sortBtn, 2, hoverSort ? AtlasUITheme.GoldTrim : AtlasUITheme.GoldTrimDim);
+            Utils.DrawBorderString(spriteBatch, "Deposit Currency", sortBtn.Center.ToVector2(), hoverSort ? AtlasUITheme.TextGold : AtlasUITheme.TextPrimary, 0.76f, 0.5f, 0.45f);
             if (hoverSort && Main.mouseLeft && Main.mouseLeftRelease) {
                 DepositCraftingCurrencies(player, prog);
             }
 
             Rectangle closeBtn = new Rectangle(panelX + panelWidth - 46, panelY + 12, 28, 28);
             bool hoverClose = closeBtn.Contains(mousePoint);
-            DrawBox(spriteBatch, closeBtn, hoverClose ? new Color(190, 50, 50) : new Color(100, 30, 30), Color.White, 1);
-            Utils.DrawBorderString(spriteBatch, "X", closeBtn.Center.ToVector2(), Color.White, 0.85f, 0.5f, 0.45f);
+            AtlasUITheme.DrawSolidRect(spriteBatch, closeBtn, hoverClose ? AtlasUITheme.CrimsonDanger : AtlasUITheme.StoneSurface);
+            AtlasUITheme.DrawBorder(spriteBatch, closeBtn, 2, hoverClose ? AtlasUITheme.TextPrimary : AtlasUITheme.GoldTrimDim);
+            Utils.DrawBorderString(spriteBatch, "X", closeBtn.Center.ToVector2(), AtlasUITheme.TextPrimary, 0.85f, 0.5f, 0.45f);
             if (hoverClose && Main.mouseLeft && Main.mouseLeftRelease) {
                 SoundEngine.PlaySound(SoundID.MenuClose);
                 ModContent.GetInstance<AtlasUISystem>().CloseNativeStashUI();
@@ -100,17 +110,18 @@ namespace WarpedAtlas.Content.UI
                 if (isHovered) hoveredSlot = i;
 
                 Item item = prog.StashItems[i];
-                Color slotBg = isHovered ? new Color(55, 75, 115, 240) : new Color(26, 34, 56, 230);
-                Color slotBorder = isHovered ? Color.Gold : new Color(80, 105, 150, 200);
+                Color slotBg = isHovered ? AtlasUITheme.StoneHover : AtlasUITheme.StoneSurface;
+                Color slotBorder = isHovered ? AtlasUITheme.GoldTrim : AtlasUITheme.StoneBorderInner;
 
                 if (item != null && !item.IsAir) {
                     if (item.TryGetGlobalItem<Items.AtlasGlobalItem>(out var globalItem)) {
-                        if (globalItem.CurrentTier == Items.ItemTier.Rare) slotBorder = isHovered ? Color.White : new Color(255, 215, 0);
-                        else if (globalItem.CurrentTier == Items.ItemTier.Magic) slotBorder = isHovered ? Color.White : new Color(80, 160, 255);
+                        if (globalItem.CurrentTier == Items.ItemTier.Rare) slotBorder = isHovered ? AtlasUITheme.TextPrimary : AtlasUITheme.GoldTrim;
+                        else if (globalItem.CurrentTier == Items.ItemTier.Magic) slotBorder = isHovered ? AtlasUITheme.TextPrimary : AtlasUITheme.JadeActive;
                     }
                 }
 
-                DrawBox(spriteBatch, slotRect, slotBg, slotBorder, isHovered ? 2 : 1);
+                AtlasUITheme.DrawSolidRect(spriteBatch, slotRect, slotBg);
+                AtlasUITheme.DrawBorder(spriteBatch, slotRect, isHovered ? 2 : 1, slotBorder);
 
                 if (item != null && !item.IsAir) {
                     Main.instance.LoadItem(item.type);
@@ -130,7 +141,7 @@ namespace WarpedAtlas.Content.UI
                     }
 
                     if (item.stack > 1) {
-                        Utils.DrawBorderString(spriteBatch, item.stack.ToString(), new Vector2(slotRect.X + 6, slotRect.Bottom - 20), Color.White, 0.75f);
+                        Utils.DrawBorderString(spriteBatch, item.stack.ToString(), new Vector2(slotRect.X + 6, slotRect.Bottom - 20), AtlasUITheme.TextPrimary, 0.75f);
                     }
                 }
             }
@@ -150,7 +161,7 @@ namespace WarpedAtlas.Content.UI
                 }
             }
 
-            Utils.DrawBorderString(spriteBatch, "L-Click: Place/Swap  |  Shift-Click: Quick Move  |  R-Click: Take 1", new Vector2(panelX + panelWidth / 2f, panelRect.Bottom - 16f), Color.LightGray, 0.72f, 0.5f, 0.5f);
+            Utils.DrawBorderString(spriteBatch, "L-Click: Place/Swap  |  Shift-Click: Quick Move  |  R-Click: Take 1", new Vector2(panelX + panelWidth / 2f, panelRect.Bottom - 16f), AtlasUITheme.TextMuted, 0.72f, 0.5f, 0.5f);
         }
 
         private void HandleLeftClick(Player player, AtlasProgressionPlayer prog, int index) {
@@ -229,15 +240,6 @@ namespace WarpedAtlas.Content.UI
                 }
             }
             if (movedAny) SoundEngine.PlaySound(SoundID.Grab);
-        }
-
-        private void DrawBox(SpriteBatch sb, Rectangle rect, Color bg, Color border, int thickness) {
-            Texture2D pixel = TextureAssets.MagicPixel.Value;
-            sb.Draw(pixel, rect, bg);
-            sb.Draw(pixel, new Rectangle(rect.X, rect.Y, rect.Width, thickness), border);
-            sb.Draw(pixel, new Rectangle(rect.X, rect.Bottom - thickness, rect.Width, thickness), border);
-            sb.Draw(pixel, new Rectangle(rect.X, rect.Y, thickness, rect.Height), border);
-            sb.Draw(pixel, new Rectangle(rect.Right - thickness, rect.Y, thickness, rect.Height), border);
         }
     }
 }

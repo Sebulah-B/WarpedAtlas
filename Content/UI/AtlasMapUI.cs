@@ -13,6 +13,7 @@ using Terraria.UI;
 using WarpedAtlas.Content.Endgame;
 using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Subworlds;
+using WarpedAtlas.Content.UI.Theme;
 
 namespace WarpedAtlas.Content.UI
 {
@@ -29,17 +30,15 @@ namespace WarpedAtlas.Content.UI
                 Vector2 end = Nodes[i + 1].GetDimensions().Center();
 
                 Color lineColor = Nodes[i + 1].State == NodeState.Locked
-                    ? new Color(60, 60, 60, 150)
-                    : new Color(200, 160, 60, 255);
-                Vector2 edge = end - start;
-                if (edge.LengthSquared() >= 1f) {
-                    spriteBatch.Draw(TextureAssets.MagicPixel.Value, start, new Rectangle(0, 0, 1, 1), lineColor, (float)Math.Atan2(edge.Y, edge.X), new Vector2(0f, 0.5f), new Vector2(edge.Length(), 4f), SpriteEffects.None, 0f);
-                }
+                    ? AtlasUITheme.StoneBorderInner * 0.65f
+                    : AtlasUITheme.GoldTrim;
+
+                AtlasUITheme.DrawUILine(spriteBatch, start, end, lineColor, 4f);
             }
         }
     }
 
-    public class UIMapNode : UIPanel
+    public class UIMapNode : MesoPanel
     {
         public MapProfile Profile;
         public int Tier;
@@ -47,10 +46,11 @@ namespace WarpedAtlas.Content.UI
         public string LabelText;
         public bool IsBossNode;
         public NodeState State;
-        private UIText tooltipReference;
-        private UIImage iconImage;
+        private readonly int _itemId;
+        private readonly UIText tooltipReference;
 
         public UIMapNode(int itemId, MapProfile profile, int tier, int zoneIndex, string label, bool isBossNode, NodeState state, UIText tooltip) {
+            _itemId = itemId;
             Profile = profile;
             Tier = tier;
             ZoneIndex = zoneIndex;
@@ -58,15 +58,36 @@ namespace WarpedAtlas.Content.UI
             IsBossNode = isBossNode;
             State = state;
             tooltipReference = tooltip;
+
+            SetPadding(6f);
             Width.Set(56f, 0f);
             Height.Set(56f, 0f);
-
             Main.instance.LoadItem(itemId);
-            iconImage = new UIImage(TextureAssets.Item[itemId]);
-            iconImage.HAlign = 0.5f;
-            iconImage.VAlign = 0.5f;
-            iconImage.IgnoresMouseInteraction = true;
-            Append(iconImage);
+        }
+
+        protected override void DrawSelf(SpriteBatch spriteBatch) {
+            base.DrawSelf(spriteBatch);
+
+            Texture2D tex = TextureAssets.Item[_itemId].Value;
+            Rectangle frame = Main.itemAnimations[_itemId] != null
+                ? Main.itemAnimations[_itemId].GetFrame(tex)
+                : tex.Frame();
+
+            int maxDim = Math.Max(frame.Width, frame.Height);
+            float scale = maxDim > 34 ? 34f / maxDim : 1f;
+            Color iconColor = State == NodeState.Locked ? Color.DarkGray * 0.45f : Color.White;
+
+            spriteBatch.Draw(
+                tex,
+                GetDimensions().Center(),
+                frame,
+                iconColor,
+                0f,
+                frame.Size() * 0.5f,
+                scale,
+                SpriteEffects.None,
+                0f
+            );
         }
 
         public override void Update(GameTime gameTime) {
@@ -83,19 +104,21 @@ namespace WarpedAtlas.Content.UI
                 }
             }
 
-            if (iconImage != null) {
-                iconImage.Color = State == NodeState.Locked ? Color.DarkGray * 0.5f : Color.White;
-            }
-
             if (State == NodeState.Completed) {
-                BorderColor = IsBossNode ? new Color(255, 50, 50, 255) : new Color(255, 215, 0, 255);
-                BackgroundColor = new Color(60, 50, 20, 230);
+                BackgroundColor = IsMouseHovering ? AtlasUITheme.StoneHover : new Color(42, 34, 22, 240);
+                TrimColor = IsBossNode ? AtlasUITheme.CrimsonDanger : AtlasUITheme.GoldTrim;
+                InnerBevelColor = IsMouseHovering ? AtlasUITheme.GoldTrim : AtlasUITheme.StoneBorderInner;
+                DrawGoldCorners = true;
             } else if (State == NodeState.Unlocked) {
-                BorderColor = IsMouseHovering ? Color.White : new Color(0, 255, 255, 255);
-                BackgroundColor = new Color(20, 50, 90, 230);
+                BackgroundColor = IsMouseHovering ? AtlasUITheme.StoneHover : AtlasUITheme.StoneSurface;
+                TrimColor = IsMouseHovering ? AtlasUITheme.TextPrimary : AtlasUITheme.JadeActive;
+                InnerBevelColor = AtlasUITheme.JadeGlow;
+                DrawGoldCorners = true;
             } else {
-                BorderColor = new Color(60, 60, 60, 255);
-                BackgroundColor = new Color(20, 20, 20, 230);
+                BackgroundColor = AtlasUITheme.StoneLocked;
+                TrimColor = AtlasUITheme.StoneBorderInner;
+                InnerBevelColor = AtlasUITheme.StoneBorderOuter;
+                DrawGoldCorners = false;
             }
         }
 
@@ -116,13 +139,13 @@ namespace WarpedAtlas.Content.UI
         }
     }
 
-    public class UIEndgameActivityCard : UIPanel
+    public class UIEndgameActivityCard : MesoPanel
     {
         private readonly string _hoverDescription;
         private readonly string _defaultFooter;
         private readonly UIText _tooltipRef;
         private readonly Color _baseBg;
-        private readonly Color _baseBorder;
+        private readonly Color _baseTrim;
         private readonly bool _isUnlocked;
 
         public UIEndgameActivityCard(
@@ -142,21 +165,22 @@ namespace WarpedAtlas.Content.UI
             _tooltipRef = tooltipRef;
             _isUnlocked = isUnlocked;
 
-            _baseBg = isUnlocked ? new Color(30, 24, 38, 238) : new Color(20, 20, 24, 225);
-            _baseBorder = isUnlocked ? accentColor : new Color(75, 75, 85, 220);
+            _baseBg = isUnlocked ? AtlasUITheme.StoneSurface : AtlasUITheme.StoneLocked;
+            _baseTrim = isUnlocked ? accentColor : AtlasUITheme.StoneBorderInner;
 
             SetPadding(8f);
             Width.Set(142f, 0f);
             Height.Set(152f, 0f);
             BackgroundColor = _baseBg;
-            BorderColor = _baseBorder;
+            TrimColor = _baseTrim;
+            DrawGoldCorners = isUnlocked;
 
             Main.instance.LoadItem(iconItemId);
             var icon = new UIImage(TextureAssets.Item[iconItemId])
             {
                 HAlign = 0.5f,
                 IgnoresMouseInteraction = true,
-                Color = isUnlocked ? Color.White : Color.Gray * 0.55f
+                Color = isUnlocked ? Color.White : Color.Gray * 0.5f
             };
             icon.Top.Set(10f, 0f);
             Append(icon);
@@ -165,7 +189,7 @@ namespace WarpedAtlas.Content.UI
             {
                 HAlign = 0.5f,
                 IgnoresMouseInteraction = true,
-                TextColor = isUnlocked ? accentColor : Color.Gray
+                TextColor = isUnlocked ? accentColor : AtlasUITheme.TextMuted
             };
             titleText.Top.Set(64f, 0f);
             Append(titleText);
@@ -174,7 +198,7 @@ namespace WarpedAtlas.Content.UI
             {
                 HAlign = 0.5f,
                 IgnoresMouseInteraction = true,
-                TextColor = isUnlocked ? Color.LightGray : Color.DimGray
+                TextColor = isUnlocked ? AtlasUITheme.TextPrimary : AtlasUITheme.TextMuted
             };
             subText.Top.Set(88f, 0f);
             Append(subText);
@@ -183,7 +207,7 @@ namespace WarpedAtlas.Content.UI
             {
                 HAlign = 0.5f,
                 IgnoresMouseInteraction = true,
-                TextColor = isUnlocked ? new Color(130, 240, 155) : new Color(215, 110, 100)
+                TextColor = isUnlocked ? AtlasUITheme.JadeActive : AtlasUITheme.CrimsonDanger
             };
             statusText.Top.Set(112f, 0f);
             Append(statusText);
@@ -195,15 +219,15 @@ namespace WarpedAtlas.Content.UI
         {
             base.MouseOver(evt);
             SoundEngine.PlaySound(SoundID.MenuTick);
-            BorderColor = _isUnlocked ? Color.White : new Color(130, 110, 110);
-            BackgroundColor = _isUnlocked ? new Color(46, 36, 56, 248) : new Color(28, 24, 28, 235);
+            TrimColor = _isUnlocked ? AtlasUITheme.TextPrimary : AtlasUITheme.CrimsonDanger;
+            BackgroundColor = _isUnlocked ? AtlasUITheme.StoneHover : AtlasUITheme.ObsidianBgDeep;
             _tooltipRef.SetText(_hoverDescription);
         }
 
         public override void MouseOut(UIMouseEvent evt)
         {
             base.MouseOut(evt);
-            BorderColor = _baseBorder;
+            TrimColor = _baseTrim;
             BackgroundColor = _baseBg;
             _tooltipRef.SetText(_defaultFooter);
         }
@@ -217,18 +241,18 @@ namespace WarpedAtlas.Content.UI
         public static Action OnOpenTempleUI;
         public static Action OnOpenBossRushUI;
 
-        private UIPanel panel;
+        private MesoPanel panel;
         private MapLineCanvas lineCanvas;
         private UIText descriptionText;
         private UIText actTitleText;
         private UIText progressSubtitleText;
-        private UIText prevButton;
-        private UIText nextButton;
+        private MesoButton prevButton;
+        private MesoButton nextButton;
 
         public int CurrentActTab = 1;
 
         public override void OnInitialize() {
-            panel = new UIPanel();
+            panel = new MesoPanel();
             panel.SetPadding(14f);
             panel.Width.Set(660f, 0f);
             panel.Height.Set(356f, 0f);
@@ -236,56 +260,54 @@ namespace WarpedAtlas.Content.UI
             panel.VAlign = 0.48f;
             Append(panel);
 
-            // Row 1 (Y = 8): Main Act / Endgame Header & Close Button
+            // Row 1 (Y = 6): Main Act / Endgame Header & Close Button
             actTitleText = new UIText("Campaign: Act 1", 1.15f, large: false);
-            actTitleText.Top.Set(8f, 0f);
+            actTitleText.Top.Set(6f, 0f);
             actTitleText.HAlign = 0.5f;
+            actTitleText.TextColor = AtlasUITheme.TextGold;
             panel.Append(actTitleText);
 
-            var closeButton = new UIText("X", 1.0f);
-            closeButton.Top.Set(8f, 0f);
-            closeButton.Left.Set(-18f, 1f);
-            closeButton.TextColor = new Color(235, 100, 90);
-            closeButton.OnMouseOver += (_, _) => closeButton.TextColor = Color.White;
-            closeButton.OnMouseOut += (_, _) => closeButton.TextColor = new Color(235, 100, 90);
+            var closeButton = new MesoButton("X") { TextScale = 0.82f };
+            closeButton.Width.Set(26f, 0f);
+            closeButton.Height.Set(26f, 0f);
+            closeButton.Top.Set(2f, 0f);
+            closeButton.Left.Set(-28f, 1f);
             closeButton.OnLeftClick += (_, _) => {
                 SoundEngine.PlaySound(SoundID.MenuClose);
                 ModContent.GetInstance<Systems.AtlasUISystem>().AtlasMapInterface.SetState(null);
             };
             panel.Append(closeButton);
 
-            // Row 2 (Y = 42): Dedicated Navigation & Progress Row
-            progressSubtitleText = new UIText("Unlocked: Act 1, Zone 1", 0.82f);
+            // Row 2 (Y = 38): Dedicated Navigation & Progress Row
+            progressSubtitleText = new UIText("Unlocked: Act 1, Zone 1", 0.80f);
             progressSubtitleText.Top.Set(42f, 0f);
             progressSubtitleText.HAlign = 0.5f;
-            progressSubtitleText.TextColor = new Color(185, 205, 235);
+            progressSubtitleText.TextColor = AtlasUITheme.TextMuted;
             panel.Append(progressSubtitleText);
 
-            prevButton = new UIText("< Previous Act", 0.90f);
-            prevButton.Top.Set(42f, 0f);
-            prevButton.Left.Set(10f, 0f);
-            prevButton.OnMouseOver += (_, _) => prevButton.TextColor = Color.Gold;
-            prevButton.OnMouseOut += (_, _) => prevButton.TextColor = Color.White;
+            prevButton = new MesoButton("< Prev Act") { TextScale = 0.78f };
+            prevButton.Width.Set(104f, 0f);
+            prevButton.Height.Set(26f, 0f);
+            prevButton.Top.Set(38f, 0f);
+            prevButton.Left.Set(4f, 0f);
             prevButton.OnLeftClick += (_, _) => {
                 if (CurrentActTab > 1) {
                     CurrentActTab--;
                     BuildActNodes();
-                    SoundEngine.PlaySound(SoundID.MenuTick);
                 }
             };
 
-            nextButton = new UIText("Next Act >", 0.90f);
-            nextButton.Top.Set(42f, 0f);
-            nextButton.Left.Set(-96f, 1f);
-            nextButton.OnMouseOver += (_, _) => nextButton.TextColor = Color.Gold;
-            nextButton.OnMouseOut += (_, _) => nextButton.TextColor = Color.White;
+            nextButton = new MesoButton("Next Act >") { TextScale = 0.78f };
+            nextButton.Width.Set(104f, 0f);
+            nextButton.Height.Set(26f, 0f);
+            nextButton.Top.Set(38f, 0f);
+            nextButton.Left.Set(-108f, 1f);
             nextButton.OnLeftClick += (_, _) => {
                 var prog = Main.LocalPlayer.GetModPlayer<AtlasProgressionPlayer>();
                 int maxTab = IsEndgameUnlocked(prog) ? EndgameTab : Math.Clamp(prog.HighestUnlockedAct, 1, 8);
                 if (CurrentActTab < maxTab) {
                     CurrentActTab++;
                     BuildActNodes();
-                    SoundEngine.PlaySound(SoundID.MenuTick);
                 }
             };
 
@@ -296,11 +318,11 @@ namespace WarpedAtlas.Content.UI
             lineCanvas.Top.Set(76f, 0f);
             panel.Append(lineCanvas);
 
-            // Row 4 (Y = 290): Destination Tooltip Footer
-            descriptionText = new UIText("Select a destination on the sacred web...", 0.88f);
-            descriptionText.Top.Set(290f, 0f);
+            // Row 4 (Y = 292): Destination Tooltip Footer
+            descriptionText = new UIText("Select a destination on the sacred web...", 0.85f);
+            descriptionText.Top.Set(292f, 0f);
             descriptionText.HAlign = 0.5f;
-            descriptionText.TextColor = Color.LightGray;
+            descriptionText.TextColor = AtlasUITheme.TextPrimary;
             panel.Append(descriptionText);
         }
 
@@ -361,24 +383,22 @@ namespace WarpedAtlas.Content.UI
             string actName = actProfile.DisplayName;
             bool actCompleted = prog.HighestUnlockedAct > activeTab || (activeTab == 8 && endgameUnlocked);
 
-            panel.BackgroundColor = actCompleted ? new Color(30, 25, 15, 245) : new Color(15, 20, 35, 245);
-            panel.BorderColor = actCompleted ? new Color(255, 180, 50, 255) : new Color(100, 140, 200, 255);
-            actTitleText.TextColor = actCompleted ? new Color(255, 215, 0) : Color.White;
+            panel.BackgroundColor = AtlasUITheme.ObsidianBg;
+            panel.TrimColor = actCompleted ? AtlasUITheme.GoldTrim : AtlasUITheme.GoldTrimDim;
+            actTitleText.TextColor = actCompleted ? AtlasUITheme.TextGold : AtlasUITheme.TextPrimary;
             actTitleText.SetText($"Act {activeTab}: {actName}");
             progressSubtitleText.SetText($"Campaign Progress: Act {prog.HighestUnlockedAct}, Zone {prog.HighestUnlockedZone}");
             descriptionText.SetText("Select a destination on the sacred web...");
 
             if (activeTab > 1) {
-                prevButton.SetText("< Previous Act");
+                prevButton.Label = "< Prev Act";
                 panel.Append(prevButton);
             }
             if (activeTab < 8 && actCompleted) {
-                nextButton.SetText("Next Act >");
-                nextButton.Left.Set(-96f, 1f);
+                nextButton.Label = "Next Act >";
                 panel.Append(nextButton);
             } else if (activeTab == 8 && endgameUnlocked) {
-                nextButton.SetText("Endgame >");
-                nextButton.Left.Set(-98f, 1f);
+                nextButton.Label = "Endgame >";
                 panel.Append(nextButton);
             }
 
@@ -403,17 +423,17 @@ namespace WarpedAtlas.Content.UI
         {
             const string defaultFooter = "Choose an Endgame activity to forge Tier 9+ gear, Set Armor & Uniques...";
 
-            panel.BackgroundColor = new Color(24, 16, 28, 248);
-            panel.BorderColor = new Color(235, 175, 65, 255);
+            panel.BackgroundColor = AtlasUITheme.ObsidianBgDeep;
+            panel.TrimColor = AtlasUITheme.GoldTrim;
 
-            actTitleText.TextColor = new Color(255, 210, 95);
+            actTitleText.TextColor = AtlasUITheme.TextGold;
             actTitleText.SetText("Endgame Atlas: Eternal Realms");
 
             string rushStatus = prog.WarGolemSurvived ? "Unlocked" : "Sealed";
             progressSubtitleText.SetText($"Colosseum: Rank {prog.ColosseumCurrentRank} (P{prog.ColosseumPrestigeTier})  |  Temple: Layer {prog.TempleHighestLayer}  |  Rush: {rushStatus}");
             descriptionText.SetText(defaultFooter);
 
-            prevButton.SetText("< Act 8");
+            prevButton.Label = "< Act 8";
             panel.Append(prevButton);
 
             // 4 cards (142px wide, 14px gap = 610px total) centered inside 632px canvas
@@ -432,7 +452,7 @@ namespace WarpedAtlas.Content.UI
                 $"Launch a scalable Tier {suggestedMapTier} Endgame Map with Magic/Rare packs, Traps & Exiles.",
                 defaultFooter,
                 isUnlocked: true,
-                accentColor: new Color(110, 210, 255),
+                accentColor: AtlasUITheme.JadeActive,
                 tooltipRef: descriptionText,
                 onClick: () =>
                 {
@@ -468,7 +488,7 @@ namespace WarpedAtlas.Content.UI
                 "Enter the Blood & Glory Colosseum ladder, Shark Pit bouts & the War Golem's trial.",
                 defaultFooter,
                 isUnlocked: true,
-                accentColor: new Color(255, 195, 75),
+                accentColor: AtlasUITheme.GoldTrim,
                 tooltipRef: descriptionText,
                 onClick: () =>
                 {
@@ -540,7 +560,7 @@ namespace WarpedAtlas.Content.UI
                 rushHover,
                 defaultFooter,
                 isUnlocked: rushUnlocked,
-                accentColor: new Color(255, 105, 85),
+                accentColor: AtlasUITheme.CrimsonDanger,
                 tooltipRef: descriptionText,
                 onClick: () =>
                 {

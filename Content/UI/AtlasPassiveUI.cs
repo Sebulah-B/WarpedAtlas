@@ -1,15 +1,16 @@
+using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.UI;
-using Terraria.ModLoader;
+using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.Audio;
-using System;
-using System.Collections.Generic;
+using Terraria.ModLoader;
+using Terraria.UI;
 using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Systems;
+using WarpedAtlas.Content.UI.Theme;
 
 namespace WarpedAtlas.Content.UI
 {
@@ -28,7 +29,7 @@ namespace WarpedAtlas.Content.UI
 
         public override void OnActivate() {
             base.OnActivate();
-            Main.playerInventory = false; 
+            Main.playerInventory = false;
             Zoom = 1f;
 
             var prog = Main.LocalPlayer.GetModPlayer<AtlasProgressionPlayer>();
@@ -44,7 +45,6 @@ namespace WarpedAtlas.Content.UI
                 _ => 0
             };
 
-            // Anchor camera directly to the active class origin to prevent 3-screen drag punishment
             if (PassiveTreeRegistry.Nodes.TryGetValue(rootId, out var rootNode)) {
                 Vector2 screenCenter = new Vector2(Main.screenWidth / 2f, Main.screenHeight / 2f);
                 panOffset = screenCenter - (rootNode.Position * Zoom);
@@ -57,8 +57,8 @@ namespace WarpedAtlas.Content.UI
             base.ScrollWheel(evt);
             float oldZoom = Zoom;
             Zoom += evt.ScrollWheelValue > 0 ? 0.1f : -0.1f;
-            Zoom = MathHelper.Clamp(Zoom, 0.15f, 2.0f); // Expanded minimum zoom to 0.15f for 4800px canvases
-            
+            Zoom = MathHelper.Clamp(Zoom, 0.15f, 2.0f);
+
             Vector2 mousePos = new Vector2(Main.mouseX, Main.mouseY);
             Vector2 mouseWorld = (mousePos - panOffset) / oldZoom;
             panOffset = mousePos - (mouseWorld * Zoom);
@@ -70,28 +70,21 @@ namespace WarpedAtlas.Content.UI
             if (Main.LocalPlayer.controlInv) {
                 ModContent.GetInstance<AtlasUISystem>().AtlasPassiveInterface.SetState(null);
                 SoundEngine.PlaySound(SoundID.MenuClose);
-                Main.LocalPlayer.controlInv = false; 
+                Main.LocalPlayer.controlInv = false;
             }
-        }
-
-        private void DrawConnectingLine(SpriteBatch sb, Vector2 start, Vector2 end, Color color, float thickness) {
-            Vector2 edge = end - start;
-            float angle = (float)Math.Atan2(edge.Y, edge.X);
-            Vector2 scale = new Vector2(edge.Length(), thickness);
-            sb.Draw(TextureAssets.MagicPixel.Value, start, new Rectangle(0, 0, 1, 1), color, angle, new Vector2(0, 0.5f), scale, SpriteEffects.None, 0f);
         }
 
         public override void Draw(SpriteBatch spriteBatch) {
             base.Draw(spriteBatch);
             Main.LocalPlayer.mouseInterface = true;
-            
+
             Player player = Main.LocalPlayer;
             var prog = player.GetModPlayer<AtlasProgressionPlayer>();
 
             if (Main.mouseLeft) {
                 if (!isDragging) {
                     isDragging = true;
-                    wasClick = true; 
+                    wasClick = true;
                     dragStart = Main.MouseScreen - panOffset;
                 }
                 panOffset = Main.MouseScreen - dragStart;
@@ -108,10 +101,8 @@ namespace WarpedAtlas.Content.UI
             }
 
             hoveredNode = null;
-            Texture2D pixel = TextureAssets.MagicPixel.Value;
-            spriteBatch.Draw(pixel, new Rectangle(0, 0, Main.screenWidth, Main.screenHeight), new Color(10, 15, 20, 240));
+            AtlasUITheme.DrawSolidRect(spriteBatch, new Rectangle(0, 0, Main.screenWidth, Main.screenHeight), AtlasUITheme.ObsidianBgDeep);
 
-            // Shifted visibility constraints to the new 1,000-block scale
             int minId = 0, maxId = 9999;
             switch (prog.ChosenClass) {
                 case "Warrior":    minId = 1000; maxId = 1999; break;
@@ -132,76 +123,150 @@ namespace WarpedAtlas.Content.UI
                 Vector2 nodePos = (node.Position * Zoom) + panOffset;
                 foreach (int connectedId in node.ConnectedNodes) {
                     if (connectedId < minId || connectedId > maxId) continue;
-                    if (connectedId > node.Id) { 
+                    if (connectedId > node.Id) {
                         PassiveNode targetNode = PassiveTreeRegistry.Nodes[connectedId];
                         Vector2 targetPos = (targetNode.Position * Zoom) + panOffset;
 
-                        Color lineColor = (prog.AllocatedNodeIds.Contains(node.Id) && prog.AllocatedNodeIds.Contains(targetNode.Id)) 
-                            ? new Color(200, 160, 50, 255) : new Color(60, 60, 60, 120);
-                        DrawConnectingLine(spriteBatch, nodePos, targetPos, lineColor, 6f * Zoom);
+                        bool bothAllocated = prog.AllocatedNodeIds.Contains(node.Id) && prog.AllocatedNodeIds.Contains(targetNode.Id);
+                        Color lineColor = bothAllocated ? AtlasUITheme.GoldTrim : AtlasUITheme.StoneBorderInner * 0.65f;
+                        AtlasUITheme.DrawUILine(spriteBatch, nodePos, targetPos, lineColor, (bothAllocated ? 6f : 4f) * Zoom);
                     }
                 }
             }
 
-            // 2. DRAW SOLID NODES
+            // 2. DRAW NODES
             foreach (var kvp in PassiveTreeRegistry.Nodes) {
                 PassiveNode node = kvp.Value;
                 if (node.Id < minId || node.Id > maxId) continue;
-                
-                Vector2 nodePos = (node.Position * Zoom) + panOffset;
-                if (nodePos.X < -50 || nodePos.X > Main.screenWidth + 50 || nodePos.Y < -50 || nodePos.Y > Main.screenHeight + 50) continue;
 
-                // LoadItem has been shifted to AddNode() for efficiency.
+                Vector2 nodePos = (node.Position * Zoom) + panOffset;
+                if (nodePos.X < -60 || nodePos.X > Main.screenWidth + 60 || nodePos.Y < -60 || nodePos.Y > Main.screenHeight + 60) continue;
+
                 Texture2D iconTex = TextureAssets.Item[node.IconItemId].Value;
-                
                 int frameCount = Main.itemAnimations[node.IconItemId] != null ? Main.itemAnimations[node.IconItemId].FrameCount : 1;
                 Rectangle sourceRect = iconTex.Frame(1, frameCount, 0, 0);
 
                 bool isAllocated = prog.AllocatedNodeIds.Contains(node.Id);
                 bool canAllocate = CanAllocate(prog, node.Id);
+                bool isKeystone = node.Type == NodeType.Keystone;
 
-                Color iconColor; Color borderColor;
-                if (isAllocated) { iconColor = Color.White; borderColor = new Color(255, 215, 0, 255); } 
-                else if (canAllocate) { iconColor = new Color(200, 200, 200, 255); borderColor = new Color(100, 255, 100, 255); } 
-                else { iconColor = new Color(80, 80, 80, 100); borderColor = new Color(40, 40, 40, 100); }
-
-                float baseNodeRadius = node.Type == NodeType.Keystone ? 24f : 16f;
+                float baseNodeRadius = isKeystone ? 24f : 16f;
                 float nodeSize = baseNodeRadius * Zoom;
-                Rectangle nodeRect = new Rectangle((int)(nodePos.X - nodeSize), (int)(nodePos.Y - nodeSize), (int)(nodeSize * 2), (int)(nodeSize * 2));
+                Rectangle nodeRect = new Rectangle(
+                    (int)(nodePos.X - nodeSize),
+                    (int)(nodePos.Y - nodeSize),
+                    (int)(nodeSize * 2),
+                    (int)(nodeSize * 2)
+                );
 
-                if (nodeRect.Contains(Main.mouseX, Main.mouseY)) {
-                    hoveredNode = node;
-                    borderColor = Color.Yellow; 
+                bool isHovered = nodeRect.Contains(Main.mouseX, Main.mouseY);
+                if (isHovered) hoveredNode = node;
+
+                Color iconColor;
+                Color bgColor;
+                Color borderColor;
+
+                if (isAllocated) {
+                    iconColor = Color.White;
+                    bgColor = new Color(42, 34, 22, 245);
+                    borderColor = isHovered ? AtlasUITheme.TextPrimary : AtlasUITheme.GoldTrim;
+                } else if (canAllocate) {
+                    iconColor = new Color(220, 220, 220, 255);
+                    bgColor = isHovered ? AtlasUITheme.StoneHover : AtlasUITheme.StoneSurface;
+                    borderColor = isHovered ? AtlasUITheme.TextPrimary : AtlasUITheme.JadeActive;
+                } else {
+                    iconColor = new Color(90, 90, 95, 130);
+                    bgColor = AtlasUITheme.StoneLocked;
+                    borderColor = isHovered ? AtlasUITheme.GoldTrimDim : AtlasUITheme.StoneBorderInner;
                 }
 
-                Rectangle bgRect = new Rectangle((int)(nodePos.X - nodeSize - (4 * Zoom)), (int)(nodePos.Y - nodeSize - (4 * Zoom)), (int)((nodeSize * 2) + (8 * Zoom)), (int)((nodeSize * 2) + (8 * Zoom)));
-                spriteBatch.Draw(pixel, bgRect, borderColor); 
-                spriteBatch.Draw(pixel, new Rectangle(bgRect.X + 2, bgRect.Y + 2, bgRect.Width - 4, bgRect.Height - 4), new Color(15, 20, 30, 255)); 
-                
-                float maxIconDim = baseNodeRadius * 1.5f; 
+                int pad = Math.Max(2, (int)(4 * Zoom));
+                Rectangle frameRect = new Rectangle(
+                    nodeRect.X - pad,
+                    nodeRect.Y - pad,
+                    nodeRect.Width + pad * 2,
+                    nodeRect.Height + pad * 2
+                );
+
+                AtlasUITheme.DrawSolidRect(spriteBatch, frameRect, bgColor);
+                AtlasUITheme.DrawBorder(spriteBatch, frameRect, Math.Max(1, (int)(2 * Zoom)), borderColor);
+
+                if (isKeystone || isAllocated) {
+                    int stud = Math.Max(2, (int)(3 * Zoom));
+                    AtlasUITheme.DrawCornerAccents(spriteBatch, frameRect, stud, isAllocated ? AtlasUITheme.GoldTrim : AtlasUITheme.GoldTrimDim);
+                }
+
+                float maxIconDim = baseNodeRadius * 1.5f;
                 float largestTexDim = Math.Max(sourceRect.Width, sourceRect.Height);
-                float iconScale = (maxIconDim / largestTexDim) * Zoom;
-                if (iconScale > 1.3f * Zoom) iconScale = 1.3f * Zoom; 
+                float iconScale = Math.Min((maxIconDim / largestTexDim) * Zoom, 1.3f * Zoom);
                 Vector2 origin = sourceRect.Size() / 2f;
-                
+
                 spriteBatch.Draw(iconTex, nodePos, sourceRect, iconColor, 0f, origin, iconScale, SpriteEffects.None, 0f);
             }
 
-            // 3. DRAW HUD
-            string pointText = $"Class: {prog.ChosenClass} | Passive Points: {prog.TotalPassivePoints}";
-            Utils.DrawBorderStringBig(spriteBatch, pointText, new Vector2(20, 20), prog.TotalPassivePoints > 0 ? Color.Gold : Color.Gray);
-            Utils.DrawBorderString(spriteBatch, "Right-Click to Exit | Scroll to Zoom", new Vector2(20, 60), Color.LightGray);
+            // 3. DRAW FRAMED HUD HEADER
+            DrawHudHeader(spriteBatch, prog);
 
-            // 4. DRAW TOOLTIP
+            // 4. DRAW FRAMED TOOLTIP
             if (hoveredNode != null) {
-                string status = prog.AllocatedNodeIds.Contains(hoveredNode.Id) ? "[Allocated]" : CanAllocate(prog, hoveredNode.Id) ? "[Click to Allocate]" : "[Locked]";
-                string tooltip = $"{hoveredNode.Name}\n{hoveredNode.Description}\n{status}";
-                Utils.DrawBorderString(spriteBatch, tooltip, new Vector2(Main.mouseX + 20, Main.mouseY + 20), Color.White);
+                DrawNodeTooltip(spriteBatch, prog, hoveredNode);
             }
         }
 
+        private void DrawHudHeader(SpriteBatch sb, AtlasProgressionPlayer prog) {
+            string title = $"Class: {prog.ChosenClass}   |   Passive Points: {prog.TotalPassivePoints}";
+            string hint = "Drag to Pan  |  Scroll to Zoom  |  Right-Click to Exit";
+            var font = FontAssets.MouseText.Value;
+
+            Vector2 titleSize = font.MeasureString(title) * 1.0f;
+            Vector2 hintSize = font.MeasureString(hint) * 0.78f;
+            int boxW = (int)Math.Max(titleSize.X, hintSize.X) + 28;
+            int boxH = 66;
+            Rectangle hudRect = new Rectangle(16, 16, boxW, boxH);
+
+            AtlasUITheme.DrawSolidRect(sb, hudRect, AtlasUITheme.ObsidianBg);
+            AtlasUITheme.DrawBorder(sb, hudRect, 2, AtlasUITheme.StoneBorderOuter);
+            AtlasUITheme.DrawBorder(sb, new Rectangle(hudRect.X + 2, hudRect.Y + 2, hudRect.Width - 4, hudRect.Height - 4), 1, AtlasUITheme.GoldTrimDim);
+            AtlasUITheme.DrawCornerAccents(sb, hudRect, 4, AtlasUITheme.GoldTrim);
+
+            Utils.DrawBorderString(sb, title, new Vector2(hudRect.X + 14, hudRect.Y + 12), prog.TotalPassivePoints > 0 ? AtlasUITheme.TextGold : AtlasUITheme.TextPrimary, 1.0f);
+            Utils.DrawBorderString(sb, hint, new Vector2(hudRect.X + 14, hudRect.Y + 38), AtlasUITheme.TextMuted, 0.78f);
+        }
+
+        private void DrawNodeTooltip(SpriteBatch sb, AtlasProgressionPlayer prog, PassiveNode node) {
+            bool isAllocated = prog.AllocatedNodeIds.Contains(node.Id);
+            bool canAllocate = CanAllocate(prog, node.Id);
+
+            string statusText = isAllocated ? "[Allocated]" : canAllocate ? "[Click to Allocate]" : "[Locked]";
+            Color statusColor = isAllocated ? AtlasUITheme.TextGold : canAllocate ? AtlasUITheme.JadeActive : AtlasUITheme.TextMuted;
+
+            var font = FontAssets.MouseText.Value;
+            Vector2 nameSize = font.MeasureString(node.Name) * 0.92f;
+            Vector2 descSize = font.MeasureString(node.Description) * 0.80f;
+            Vector2 statusSize = font.MeasureString(statusText) * 0.78f;
+
+            int boxW = (int)Math.Max(nameSize.X, Math.Max(descSize.X, statusSize.X)) + 24;
+            int boxH = (int)(nameSize.Y + descSize.Y + statusSize.Y) + 28;
+
+            int x = Math.Clamp(Main.mouseX + 18, 12, Main.screenWidth - boxW - 12);
+            int y = Math.Clamp(Main.mouseY + 18, 12, Main.screenHeight - boxH - 12);
+            Rectangle tipRect = new Rectangle(x, y, boxW, boxH);
+
+            AtlasUITheme.DrawSolidRect(sb, tipRect, AtlasUITheme.ObsidianBg);
+            AtlasUITheme.DrawBorder(sb, tipRect, 2, AtlasUITheme.StoneBorderOuter);
+            AtlasUITheme.DrawBorder(sb, new Rectangle(tipRect.X + 2, tipRect.Y + 2, tipRect.Width - 4, tipRect.Height - 4), 1, node.Type == NodeType.Keystone ? AtlasUITheme.GoldTrim : AtlasUITheme.GoldTrimDim);
+            AtlasUITheme.DrawCornerAccents(sb, tipRect, 3, AtlasUITheme.GoldTrim);
+
+            float cursorY = tipRect.Y + 10;
+            Utils.DrawBorderString(sb, node.Name, new Vector2(tipRect.X + 12, cursorY), AtlasUITheme.TextGold, 0.92f);
+            cursorY += nameSize.Y + 4;
+            Utils.DrawBorderString(sb, node.Description, new Vector2(tipRect.X + 12, cursorY), AtlasUITheme.TextPrimary, 0.80f);
+            cursorY += descSize.Y + 6;
+            Utils.DrawBorderString(sb, statusText, new Vector2(tipRect.X + 12, cursorY), statusColor, 0.78f);
+        }
+
         private bool CanAllocate(AtlasProgressionPlayer prog, int nodeId) {
-            if (prog.AllocatedNodeIds.Contains(nodeId)) return false; 
+            if (prog.AllocatedNodeIds.Contains(nodeId)) return false;
             foreach (int connectedId in PassiveTreeRegistry.Nodes[nodeId].ConnectedNodes) {
                 if (prog.AllocatedNodeIds.Contains(connectedId)) return true;
             }

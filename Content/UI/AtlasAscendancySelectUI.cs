@@ -9,9 +9,10 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.UI;
 using WarpedAtlas.Content.Items;
+using WarpedAtlas.Content.Items.Ascendancies;
 using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Systems;
-using WarpedAtlas.Content.Items.Ascendancies;
+using WarpedAtlas.Content.UI.Theme;
 
 namespace WarpedAtlas.Content.UI
 {
@@ -33,7 +34,6 @@ namespace WarpedAtlas.Content.UI
 
         public static readonly List<AscendancyOption> Options = new List<AscendancyOption>()
         {
-            // 1. WARRIOR: ICE (Itztli)
             new AscendancyOption {
                 Id = "IceWarrior",
                 Title = "Champion of Itztli",
@@ -48,8 +48,6 @@ namespace WarpedAtlas.Content.UI
                 ThemeColor = new Color(80, 210, 255),
                 IsPlaceholder = false
             },
-
-            // 2. WARRIOR: WIND (Ehecatl)
             new AscendancyOption {
                 Id = "WindWarrior",
                 Title = "Vortex of Ehecatl",
@@ -62,8 +60,6 @@ namespace WarpedAtlas.Content.UI
                 ThemeColor = new Color(90, 255, 190),
                 IsPlaceholder = false
             },
-
-            // 3. RANGER: FIRE TRAPPER (Xiuhtecuhtli)
             new AscendancyOption {
                 Id = "FireRanger",
                 Title = "Artificer of Xiuhtecuhtli",
@@ -76,8 +72,6 @@ namespace WarpedAtlas.Content.UI
                 ThemeColor = new Color(255, 95, 50),
                 IsPlaceholder = false
             },
-
-            // 4. RANGER: TIME VOLLEY (Ollin)
             new AscendancyOption {
                 Id = "TimeRanger",
                 Title = "Chrono-Stalker of Ollin",
@@ -90,8 +84,6 @@ namespace WarpedAtlas.Content.UI
                 ThemeColor = new Color(255, 215, 70),
                 IsPlaceholder = false
             },
-
-            // 5. SORCERER: FLAME PYRE (Xiuhcoatl)
             new AscendancyOption {
                 Id = "FlameSorcerer",
                 Title = "Scion of Xiuhcoatl",
@@ -104,8 +96,6 @@ namespace WarpedAtlas.Content.UI
                 ThemeColor = new Color(255, 110, 40),
                 IsPlaceholder = false
             },
-
-            // 6. SORCERER: LIGHTNING (Tezcatlipoca)
             new AscendancyOption {
                 Id = "LightningSorcerer",
                 Title = "Oracle of Tezcatlipoca",
@@ -118,8 +108,6 @@ namespace WarpedAtlas.Content.UI
                 ThemeColor = new Color(70, 175, 255),
                 IsPlaceholder = false
             },
-
-            // 7. SUMMONER: PLANT / LIFE FRUIT (Xochiquetzal)
             new AscendancyOption {
                 Id = "PlantSummoner",
                 Title = "Cultivator of Xochiquetzal",
@@ -132,8 +120,6 @@ namespace WarpedAtlas.Content.UI
                 ThemeColor = new Color(110, 245, 90),
                 IsPlaceholder = false
             },
-
-            // 8. SUMMONER: LIGHTNING ARC (Tlaloc)
             new AscendancyOption {
                 Id = "LightningSummoner",
                 Title = "Herald of Tlaloc",
@@ -171,15 +157,16 @@ namespace WarpedAtlas.Content.UI
             int panelY = (Main.screenHeight - panelHeight) / 2;
 
             Rectangle mainRect = new Rectangle(panelX, panelY, panelWidth, panelHeight);
-            DrawBox(spriteBatch, mainRect, new Color(16, 20, 32, 245), new Color(90, 140, 200), 3);
+            DrawMesoFrame(spriteBatch, mainRect, AtlasUITheme.ObsidianBg, AtlasUITheme.GoldTrimDim, drawCorners: true);
 
-            Utils.DrawBorderStringBig(spriteBatch, "ALTAR OF THE FIVE SUNS: ASCENSION", new Vector2(panelX + panelWidth / 2f, panelY + 34), new Color(180, 235, 255), 0.65f, 0.5f, 0.5f);
-            Utils.DrawBorderString(spriteBatch, $"Current Class: {(string.IsNullOrEmpty(prog.ChosenClass) ? "Unassigned" : prog.ChosenClass)} - Choose your Divine Devotion", new Vector2(panelX + panelWidth / 2f, panelY + 66), Color.LightGray, 0.9f, 0.5f, 0.5f);
+            Utils.DrawBorderStringBig(spriteBatch, "ALTAR OF THE FIVE SUNS: ASCENSION", new Vector2(panelX + panelWidth / 2f, panelY + 34), AtlasUITheme.TextGold, 0.62f, 0.5f, 0.5f);
+            Utils.DrawBorderString(spriteBatch, $"Current Class: {(string.IsNullOrEmpty(prog.ChosenClass) ? "Unassigned" : prog.ChosenClass)} - Choose your Divine Devotion", new Vector2(panelX + panelWidth / 2f, panelY + 66), AtlasUITheme.TextMuted, 0.88f, 0.5f, 0.5f);
 
             Rectangle closeBtn = new Rectangle(panelX + panelWidth - 42, panelY + 12, 30, 30);
             bool hoverClose = closeBtn.Contains(Main.MouseScreen.ToPoint());
-            DrawBox(spriteBatch, closeBtn, hoverClose ? new Color(180, 50, 50) : new Color(90, 30, 30), Color.White, 1);
-            Utils.DrawBorderString(spriteBatch, "X", closeBtn.Center.ToVector2(), Color.White, 0.9f, 0.5f, 0.45f);
+            AtlasUITheme.DrawSolidRect(spriteBatch, closeBtn, hoverClose ? AtlasUITheme.CrimsonDanger : AtlasUITheme.StoneSurface);
+            AtlasUITheme.DrawBorder(spriteBatch, closeBtn, 2, hoverClose ? AtlasUITheme.TextPrimary : AtlasUITheme.GoldTrimDim);
+            Utils.DrawBorderString(spriteBatch, "X", closeBtn.Center.ToVector2(), AtlasUITheme.TextPrimary, 0.9f, 0.5f, 0.45f);
 
             if (hoverClose && Main.mouseLeft && Main.mouseLeftRelease) {
                 SoundEngine.PlaySound(SoundID.MenuClose);
@@ -210,26 +197,27 @@ namespace WarpedAtlas.Content.UI
                 bool isHovered = cardRect.Contains(Main.MouseScreen.ToPoint());
                 bool matchesClass = string.IsNullOrEmpty(prog.ChosenClass) || prog.ChosenClass == opt.ParentClass;
 
-                Color bg = isSelected
-                    ? opt.ThemeColor * 0.35f
-                    : (isHovered ? new Color(45, 55, 80, 230) : new Color(26, 32, 48, 220));
+                Color bg = !matchesClass
+                    ? AtlasUITheme.StoneLocked
+                    : (isSelected ? Color.Lerp(AtlasUITheme.StoneSurface, opt.ThemeColor, 0.22f) : (isHovered ? AtlasUITheme.StoneHover : AtlasUITheme.StoneSurface));
                 Color border = isSelected
                     ? opt.ThemeColor
-                    : (matchesClass ? opt.ThemeColor * 0.65f : new Color(70, 75, 90));
+                    : (matchesClass ? (isHovered ? AtlasUITheme.GoldTrim : opt.ThemeColor * 0.65f) : AtlasUITheme.StoneBorderInner);
 
-                if (!matchesClass) bg *= 0.4f;
-
-                DrawBox(spriteBatch, cardRect, bg, border, isSelected ? 3 : 2);
+                AtlasUITheme.DrawSolidRect(spriteBatch, cardRect, bg);
+                AtlasUITheme.DrawBorder(spriteBatch, cardRect, isSelected ? 2 : 1, border);
+                if (isSelected)
+                    AtlasUITheme.DrawCornerAccents(spriteBatch, cardRect, 3, AtlasUITheme.GoldTrim);
 
                 Main.instance.LoadItem(opt.IconItemId);
                 Texture2D itemTex = TextureAssets.Item[opt.IconItemId].Value;
                 Vector2 iconPos = new Vector2(cardRect.X + 28, cardRect.Y + cardRect.Height / 2f);
-                float scale = Math.Min(1f, 36f / Math.Max(itemTex.Width, itemTex.Height));
-                spriteBatch.Draw(itemTex, iconPos, null, matchesClass ? Color.White : Color.Gray, 0f, itemTex.Size() * 0.5f, scale, SpriteEffects.None, 0f);
+                float scale = Math.Min(1f, 34f / Math.Max(itemTex.Width, itemTex.Height));
+                spriteBatch.Draw(itemTex, iconPos, null, matchesClass ? Color.White : Color.Gray * 0.5f, 0f, itemTex.Size() * 0.5f, scale, SpriteEffects.None, 0f);
 
-                Utils.DrawBorderString(spriteBatch, opt.Title, new Vector2(cardRect.X + 54, cardRect.Y + 18), Color.White, 0.72f);
-                Utils.DrawBorderString(spriteBatch, $"[{opt.ParentClass}]", new Vector2(cardRect.X + 54, cardRect.Y + 44), matchesClass ? opt.ThemeColor : Color.Gray, 0.72f);
-                Utils.DrawBorderString(spriteBatch, "North + East Ready", new Vector2(cardRect.X + 54, cardRect.Y + 68), Color.LimeGreen, 0.68f);
+                Utils.DrawBorderString(spriteBatch, opt.Title, new Vector2(cardRect.X + 54, cardRect.Y + 18), matchesClass ? AtlasUITheme.TextPrimary : AtlasUITheme.TextMuted, 0.72f);
+                Utils.DrawBorderString(spriteBatch, $"[{opt.ParentClass}]", new Vector2(cardRect.X + 54, cardRect.Y + 44), matchesClass ? opt.ThemeColor : AtlasUITheme.TextMuted, 0.72f);
+                Utils.DrawBorderString(spriteBatch, "North + East Ready", new Vector2(cardRect.X + 54, cardRect.Y + 68), matchesClass ? AtlasUITheme.JadeActive : AtlasUITheme.TextMuted, 0.68f);
 
                 if (isHovered && Main.mouseLeft && Main.mouseLeftRelease) {
                     if (!matchesClass) {
@@ -243,17 +231,17 @@ namespace WarpedAtlas.Content.UI
 
             var activeOpt = Options[selectedIndex];
             Rectangle detailRect = new Rectangle(panelX + 476, gridStartY, panelWidth - 504, 426);
-            DrawBox(spriteBatch, detailRect, new Color(22, 26, 40, 240), activeOpt.ThemeColor, 2);
+            DrawMesoFrame(spriteBatch, detailRect, AtlasUITheme.ObsidianBgDeep, activeOpt.ThemeColor, drawCorners: true);
 
             Utils.DrawBorderStringBig(spriteBatch, activeOpt.Title, new Vector2(detailRect.X + 24, detailRect.Y + 24), activeOpt.ThemeColor, 0.48f);
-            Utils.DrawBorderString(spriteBatch, $"{activeOpt.Subtitle} ({activeOpt.ParentClass})", new Vector2(detailRect.X + 24, detailRect.Y + 62), Color.Gold, 0.82f);
+            Utils.DrawBorderString(spriteBatch, $"{activeOpt.Subtitle} ({activeOpt.ParentClass})", new Vector2(detailRect.X + 24, detailRect.Y + 62), AtlasUITheme.TextGold, 0.82f);
 
             string[] lines = activeOpt.Description.Split('\n');
             int textY = detailRect.Y + 104;
             foreach (string rawLine in lines) {
                 string wrapped = FontAssets.MouseText.Value.CreateWrappedText(rawLine, detailRect.Width - 48);
                 foreach (string subLine in wrapped.Split('\n')) {
-                    Utils.DrawBorderString(spriteBatch, subLine, new Vector2(detailRect.X + 24, textY), Color.White, 0.80f);
+                    Utils.DrawBorderString(spriteBatch, subLine, new Vector2(detailRect.X + 24, textY), AtlasUITheme.TextPrimary, 0.80f);
                     textY += 23;
                 }
                 textY += 6;
@@ -261,11 +249,13 @@ namespace WarpedAtlas.Content.UI
 
             Rectangle ascendBtn = new Rectangle(detailRect.X + 40, detailRect.Bottom - 68, detailRect.Width - 80, 48);
             bool hoverAscend = ascendBtn.Contains(Main.MouseScreen.ToPoint());
-            Color btnColor = hoverAscend ? activeOpt.ThemeColor * 0.75f : activeOpt.ThemeColor * 0.45f;
-            DrawBox(spriteBatch, ascendBtn, btnColor, Color.White, 2);
+            Color btnBg = hoverAscend ? Color.Lerp(AtlasUITheme.StoneHover, activeOpt.ThemeColor, 0.35f) : Color.Lerp(AtlasUITheme.StoneSurface, activeOpt.ThemeColor, 0.2f);
+            AtlasUITheme.DrawSolidRect(spriteBatch, ascendBtn, btnBg);
+            AtlasUITheme.DrawBorder(spriteBatch, ascendBtn, 2, hoverAscend ? AtlasUITheme.TextPrimary : AtlasUITheme.GoldTrim);
+            AtlasUITheme.DrawCornerAccents(spriteBatch, ascendBtn, 3, AtlasUITheme.GoldTrim);
 
             string btnText = $"ASCEND AS {activeOpt.Title.ToUpper()}";
-            Utils.DrawBorderString(spriteBatch, btnText, ascendBtn.Center.ToVector2(), Color.White, 0.85f, 0.5f, 0.45f);
+            Utils.DrawBorderString(spriteBatch, btnText, ascendBtn.Center.ToVector2(), AtlasUITheme.TextPrimary, 0.85f, 0.5f, 0.45f);
 
             if (hoverAscend && Main.mouseLeft && Main.mouseLeftRelease) {
                 ConfirmAscendancy(player, prog, activeOpt);
@@ -360,13 +350,15 @@ namespace WarpedAtlas.Content.UI
             Main.playerInventory = true;
         }
 
-        private void DrawBox(SpriteBatch sb, Rectangle rect, Color bg, Color border, int thickness) {
-            Texture2D pixel = TextureAssets.MagicPixel.Value;
-            sb.Draw(pixel, rect, bg);
-            sb.Draw(pixel, new Rectangle(rect.X, rect.Y, rect.Width, thickness), border);
-            sb.Draw(pixel, new Rectangle(rect.X, rect.Bottom - thickness, rect.Width, thickness), border);
-            sb.Draw(pixel, new Rectangle(rect.X, rect.Y, thickness, rect.Height), border);
-            sb.Draw(pixel, new Rectangle(rect.Right - thickness, rect.Y, thickness, rect.Height), border);
+        private static void DrawMesoFrame(SpriteBatch sb, Rectangle rect, Color bg, Color trim, bool drawCorners) {
+            AtlasUITheme.DrawSolidRect(sb, rect, bg);
+            AtlasUITheme.DrawBorder(sb, rect, 2, AtlasUITheme.StoneBorderOuter);
+            Rectangle inner = new Rectangle(rect.X + 2, rect.Y + 2, rect.Width - 4, rect.Height - 4);
+            AtlasUITheme.DrawBorder(sb, inner, 2, AtlasUITheme.StoneBorderInner);
+            Rectangle trimRect = new Rectangle(rect.X + 4, rect.Y + 4, rect.Width - 8, rect.Height - 8);
+            AtlasUITheme.DrawBorder(sb, trimRect, 1, trim);
+            if (drawCorners)
+                AtlasUITheme.DrawCornerAccents(sb, inner, 4, AtlasUITheme.GoldTrim);
         }
     }
 }

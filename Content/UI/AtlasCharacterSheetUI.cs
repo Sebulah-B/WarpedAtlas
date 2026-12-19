@@ -8,8 +8,9 @@ using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.UI;
-using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Classes;
+using WarpedAtlas.Content.Players;
+using WarpedAtlas.Content.UI.Theme;
 
 namespace WarpedAtlas.Content.UI
 {
@@ -21,14 +22,12 @@ namespace WarpedAtlas.Content.UI
             Defensive
         }
 
-        private UIPanel panel;
+        private MesoPanel panel;
         private UIList statList;
         private UIScrollbar scrollbar;
 
-        private UIPanel offensiveTabBtn;
-        private UIText offensiveTabText;
-        private UIPanel defensiveTabBtn;
-        private UIText defensiveTabText;
+        private MesoButton offensiveTabBtn;
+        private MesoButton defensiveTabBtn;
 
         private SheetTab activeTab = SheetTab.Offensive;
         private string hoveredTooltip = "";
@@ -58,40 +57,37 @@ namespace WarpedAtlas.Content.UI
         private UIText emptyStateText;
 
         public override void OnInitialize() {
-            panel = new UIPanel();
+            panel = new MesoPanel();
             panel.SetPadding(14f);
             panel.Width.Set(360f, 0f);
             panel.Height.Set(400f, 0f);
             panel.HAlign = 0.85f;
             panel.VAlign = 0.5f;
-            panel.BackgroundColor = new Color(20, 26, 42, 240);
-            panel.BorderColor = new Color(212, 168, 68);
             Append(panel);
 
             // Row 1 (Y = 2): Title & Close Button
             UIText header = new UIText("Atlas Record", 1.05f, large: false);
             header.HAlign = 0.5f;
             header.Top.Set(2f, 0f);
-            header.TextColor = new Color(255, 215, 110);
+            header.TextColor = AtlasUITheme.TextGold;
             panel.Append(header);
 
-            UIText closeBtn = new UIText("X", 1.0f);
-            closeBtn.Left.Set(-16f, 1f);
-            closeBtn.Top.Set(2f, 0f);
-            closeBtn.TextColor = new Color(235, 100, 90);
+            var closeBtn = new MesoButton("X") { TextScale = 0.80f };
+            closeBtn.Width.Set(24f, 0f);
+            closeBtn.Height.Set(24f, 0f);
+            closeBtn.Left.Set(-24f, 1f);
+            closeBtn.Top.Set(0f, 0f);
             closeBtn.OnLeftClick += (_, _) => {
                 SoundEngine.PlaySound(SoundID.MenuClose);
                 ModContent.GetInstance<Systems.AtlasUISystem>().HideCharacterSheet();
             };
-            closeBtn.OnMouseOver += (_, _) => closeBtn.TextColor = Color.White;
-            closeBtn.OnMouseOut += (_, _) => closeBtn.TextColor = new Color(235, 100, 90);
             panel.Append(closeBtn);
 
             // Row 2 (Y = 30): Archetype & Level Subtitle
-            classText = new UIText("Archetype: None", 0.88f);
+            classText = new UIText("Archetype: None", 0.86f);
             classText.HAlign = 0.5f;
             classText.Top.Set(30f, 0f);
-            classText.TextColor = new Color(215, 225, 245);
+            classText.TextColor = AtlasUITheme.TextMuted;
             panel.Append(classText);
 
             // Row 3 (Y = 58..88): Two Category Tabs (Offensive Stats / Core Defences)
@@ -99,8 +95,8 @@ namespace WarpedAtlas.Content.UI
             float tabGap = 10f;
             float tabWidth = (innerWidth - tabGap) * 0.5f;
 
-            offensiveTabBtn = CreateTabButton("Offensive Stats", 0f, tabWidth, SheetTab.Offensive, out offensiveTabText);
-            defensiveTabBtn = CreateTabButton("Core Defences", tabWidth + tabGap, tabWidth, SheetTab.Defensive, out defensiveTabText);
+            offensiveTabBtn = CreateTabButton("Offensive Stats", 0f, tabWidth, SheetTab.Offensive);
+            defensiveTabBtn = CreateTabButton("Core Defences", tabWidth + tabGap, tabWidth, SheetTab.Defensive);
             panel.Append(offensiveTabBtn);
             panel.Append(defensiveTabBtn);
 
@@ -138,13 +134,12 @@ namespace WarpedAtlas.Content.UI
             moveText = CreateStatText("Movement Speed", "Movement speed multiplier.");
 
             emptyStateText = new UIText("No active modifiers in this category.", 0.85f) {
-                TextColor = Color.Gray
+                TextColor = AtlasUITheme.TextMuted
             };
         }
 
-        private UIPanel CreateTabButton(string label, float left, float width, SheetTab tab, out UIText labelElement) {
-            var btn = new UIPanel();
-            btn.SetPadding(4f);
+        private MesoButton CreateTabButton(string label, float left, float width, SheetTab tab) {
+            var btn = new MesoButton(label) { TextScale = 0.80f };
             btn.Left.Set(left, 0f);
             btn.Top.Set(58f, 0f);
             btn.Width.Set(width, 0f);
@@ -153,35 +148,29 @@ namespace WarpedAtlas.Content.UI
                 if (activeTab != tab) {
                     activeTab = tab;
                     lastLayoutSignature = -1;
-                    SoundEngine.PlaySound(SoundID.MenuTick);
                 }
             };
-
-            labelElement = new UIText(label, 0.84f) {
-                HAlign = 0.5f,
-                VAlign = 0.5f
-            };
-            btn.Append(labelElement);
             return btn;
         }
 
         private UIText CreateStatText(string defaultText, string tooltip) {
-            UIText text = new UIText(defaultText, 0.88f);
-            text.OnMouseOver += (_, _) => hoveredTooltip = tooltip;
-            text.OnMouseOut += (_, _) => hoveredTooltip = "";
+            UIText text = new UIText(defaultText, 0.88f) {
+                TextColor = AtlasUITheme.TextPrimary
+            };
+            text.OnMouseOver += (_, _) => {
+                hoveredTooltip = tooltip;
+                text.TextColor = AtlasUITheme.TextGold;
+            };
+            text.OnMouseOut += (_, _) => {
+                hoveredTooltip = "";
+                text.TextColor = AtlasUITheme.TextPrimary;
+            };
             return text;
         }
 
         private void UpdateTabVisuals() {
-            bool isOff = activeTab == SheetTab.Offensive;
-
-            offensiveTabBtn.BackgroundColor = isOff ? new Color(58, 48, 28, 245) : new Color(26, 32, 48, 220);
-            offensiveTabBtn.BorderColor = isOff ? new Color(235, 185, 70) : new Color(75, 90, 125);
-            offensiveTabText.TextColor = isOff ? new Color(255, 225, 130) : Color.LightGray;
-
-            defensiveTabBtn.BackgroundColor = !isOff ? new Color(58, 48, 28, 245) : new Color(26, 32, 48, 220);
-            defensiveTabBtn.BorderColor = !isOff ? new Color(235, 185, 70) : new Color(75, 90, 125);
-            defensiveTabText.TextColor = !isOff ? new Color(255, 225, 130) : Color.LightGray;
+            offensiveTabBtn.IsActive = activeTab == SheetTab.Offensive;
+            defensiveTabBtn.IsActive = activeTab == SheetTab.Defensive;
         }
 
         private void RebuildStatList(
@@ -211,7 +200,6 @@ namespace WarpedAtlas.Content.UI
                 statList.Add(emptyStateText);
             }
 
-            // Only show the scrollbar if rows exceed the visible list height
             scrollbar.Remove();
             if (statList.Count > 8) {
                 panel.Append(scrollbar);
@@ -234,7 +222,6 @@ namespace WarpedAtlas.Content.UI
             UpdateTabVisuals();
             classText.SetText($"Archetype: {(chosenClass == "" ? "None" : chosenClass)} (Lv. {prog.Level})");
 
-            // Compute Offensive Values
             DamageClass dmgClass = chosenClass switch {
                 "Warrior" => DamageClass.Melee,
                 "Ranger" => DamageClass.Ranged,
@@ -279,10 +266,8 @@ namespace WarpedAtlas.Content.UI
                 }
             }
 
-            // Compute Defensive Values
             float evasionPct = MathHelper.Clamp(prog.EvasionChance * 100f, 0f, 75f);
 
-            // Determine non-zero visibility flags
             bool showDmg = Math.Abs(dmgMult) > 0.001f;
             bool showCrit = critChance > 0.001f;
             bool showSpeed = atkSpeed > 0.001f;
@@ -299,7 +284,6 @@ namespace WarpedAtlas.Content.UI
             bool showEvade = evasionPct > 0.001f;
             bool showMove = player.moveSpeed > 0.001f;
 
-            // Rebuild list only when active tab, class, or non-zero stat visibility changes
             int signature = HashCode.Combine(
                 activeTab,
                 chosenClass,
@@ -317,7 +301,6 @@ namespace WarpedAtlas.Content.UI
                 lastLayoutSignature = signature;
             }
 
-            // Update Text Strings
             if (showDmg) dmgText.SetText($"Class Damage: {dmgMult * 100f:+0.#;-0.#;0}%");
             if (showCrit) critText.SetText($"Crit Chance: {critChance:0.#}%");
             if (showSpeed) speedText.SetText($"Attack Speed: {atkSpeed * 100f:0.#}%");
@@ -354,17 +337,20 @@ namespace WarpedAtlas.Content.UI
 
             if (!string.IsNullOrEmpty(hoveredTooltip)) {
                 var font = FontAssets.MouseText.Value;
-                Vector2 mousePos = new Vector2(Main.mouseX, Main.mouseY) + new Vector2(16, 16);
-                Vector2 textSize = font.MeasureString(hoveredTooltip);
+                Vector2 textSize = font.MeasureString(hoveredTooltip) * 0.85f;
+                int boxW = (int)textSize.X + 20;
+                int boxH = (int)textSize.Y + 14;
 
-                if (mousePos.X + textSize.X + 16 > Main.screenWidth)
-                    mousePos.X = Main.screenWidth - textSize.X - 16;
-                if (mousePos.Y + textSize.Y + 16 > Main.screenHeight)
-                    mousePos.Y = Main.screenHeight - textSize.Y - 16;
+                int x = Math.Clamp(Main.mouseX + 16, 12, Main.screenWidth - boxW - 12);
+                int y = Math.Clamp(Main.mouseY + 16, 12, Main.screenHeight - boxH - 12);
+                Rectangle bgRect = new Rectangle(x, y, boxW, boxH);
 
-                Rectangle bgRect = new Rectangle((int)mousePos.X - 8, (int)mousePos.Y - 4, (int)textSize.X + 16, (int)textSize.Y + 8);
-                Utils.DrawInvBG(spriteBatch, bgRect, new Color(20, 25, 45, 240));
-                Utils.DrawBorderString(spriteBatch, hoveredTooltip, mousePos, Color.White);
+                AtlasUITheme.DrawSolidRect(spriteBatch, bgRect, AtlasUITheme.ObsidianBg);
+                AtlasUITheme.DrawBorder(spriteBatch, bgRect, 2, AtlasUITheme.StoneBorderOuter);
+                AtlasUITheme.DrawBorder(spriteBatch, new Rectangle(bgRect.X + 2, bgRect.Y + 2, bgRect.Width - 4, bgRect.Height - 4), 1, AtlasUITheme.GoldTrimDim);
+                AtlasUITheme.DrawCornerAccents(spriteBatch, bgRect, 3, AtlasUITheme.GoldTrim);
+
+                Utils.DrawBorderString(spriteBatch, hoveredTooltip, new Vector2(bgRect.X + 10, bgRect.Y + 7), AtlasUITheme.TextPrimary, 0.85f);
             }
         }
     }

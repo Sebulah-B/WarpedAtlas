@@ -7,12 +7,12 @@ using Terraria.GameContent;
 using Terraria.ModLoader;
 using Terraria.UI;
 using WarpedAtlas.Content.Players;
+using WarpedAtlas.Content.UI.Theme;
 
 namespace WarpedAtlas.Content.UI
 {
     public class AtlasResourceOverlay : ModSystem
     {
-        // Internal tracking values for the smooth lerping animation
         private float _lerpedES = 0f;
         private float _lerpedWard = 0f;
 
@@ -38,86 +38,70 @@ namespace WarpedAtlas.Content.UI
             Player player = Main.LocalPlayer;
             var prog = player.GetModPlayer<AtlasProgressionPlayer>();
 
-            // Only draw if the player has these defenses active
             if (prog.MaxEnergyShield <= 0 && prog.MaxWard <= 0) return;
 
-            // --- SMOOTH LERPING ANIMATION ---
-            // Interpolate the visual fill towards the actual resource value by 10% each frame
             _lerpedES = MathHelper.Lerp(_lerpedES, prog.CurrentEnergyShield, 0.1f);
             _lerpedWard = MathHelper.Lerp(_lerpedWard, prog.CurrentWard, 0.1f);
 
-            // Snap directly to the final value if it gets close enough (prevents infinite micro-decimals)
             if (Math.Abs(_lerpedES - prog.CurrentEnergyShield) < 0.5f) _lerpedES = prog.CurrentEnergyShield;
             if (Math.Abs(_lerpedWard - prog.CurrentWard) < 0.5f) _lerpedWard = prog.CurrentWard;
 
             SpriteBatch spriteBatch = Main.spriteBatch;
-            Texture2D pixel = TextureAssets.MagicPixel.Value;
-            
-            // --- ALIGNMENT LOGIC ---
-            int barWidth = 260; // Matches the exact width of a 10-heart vanilla row
-            int barHeight = 20;
-            
-            // Shift the bar up to Y = 70 if the player only has 1 row of hearts (<= 200 Max Life)
-            // Shift down to Y = 100 if they have 2 rows of hearts (> 200 Max Life)
-            float yPos = player.statLifeMax2 > 200 ? 100f : 70f;
-            Vector2 position = new Vector2(Main.screenWidth - 300f, yPos); // -300 matches the leftmost heart's X coordinate
 
-            // 1. Draw Energy Shield Bar
+            int barWidth = 260;
+            int barHeight = 20;
+
+            float yPos = player.statLifeMax2 > 200 ? 100f : 70f;
+            Vector2 position = new Vector2(Main.screenWidth - 300f, yPos);
+
             if (prog.MaxEnergyShield > 0)
             {
                 float esPercent = MathHelper.Clamp(_lerpedES / prog.MaxEnergyShield, 0f, 1f);
-                Color esColor = prog.CurrentEnergyShield > 0 ? new Color(0, 200, 255) : Color.DarkSlateGray;
+                Color esColor = prog.CurrentEnergyShield > 0 ? AtlasUITheme.JadeActive : AtlasUITheme.StoneLocked;
                 string esText = prog.CurrentEnergyShield > 0 ? $"ES: {(int)prog.CurrentEnergyShield} / {prog.MaxEnergyShield}" : "BROKEN";
-                
-                DrawThematicBar(spriteBatch, pixel, position, barWidth, barHeight, esPercent, esColor, esText);
+
+                DrawThematicBar(spriteBatch, position, barWidth, barHeight, esPercent, esColor, esText);
             }
 
-            // 2. Draw Spirit Ward Bar
             if (prog.MaxWard > 0)
             {
-                // Offset the Ward bar vertically if Energy Shield is also currently drawn
-                int yOffset = prog.MaxEnergyShield > 0 ? 30 : 0; 
+                int yOffset = prog.MaxEnergyShield > 0 ? 30 : 0;
                 Vector2 wardPos = new Vector2(position.X, position.Y + yOffset);
-                
+
                 float wardPercent = MathHelper.Clamp(_lerpedWard / prog.MaxWard, 0f, 1f);
-                Color wardColor = prog.CurrentWard > 0 ? new Color(200, 0, 200) : Color.DarkSlateGray;
+                Color wardColor = prog.CurrentWard > 0 ? new Color(185, 75, 220) : AtlasUITheme.StoneLocked;
                 string wardText = prog.CurrentWard > 0 ? $"Ward: {(int)prog.CurrentWard} / {prog.MaxWard}" : "DEPLETED";
 
-                DrawThematicBar(spriteBatch, pixel, wardPos, barWidth, barHeight, wardPercent, wardColor, wardText);
+                DrawThematicBar(spriteBatch, wardPos, barWidth, barHeight, wardPercent, wardColor, wardText);
             }
         }
 
-        private void DrawThematicBar(SpriteBatch spriteBatch, Texture2D pixel, Vector2 position, int width, int height, float percent, Color fillColor, string text)
+        private void DrawThematicBar(SpriteBatch spriteBatch, Vector2 position, int width, int height, float percent, Color fillColor, string text)
         {
-            // Atlas UI Theme Colors
-            Color borderColor = new Color(200, 160, 60, 255); // Gold border
-            Color bgColor = new Color(15, 20, 35, 245);       // Deep space blue
+            Rectangle outerRect = new Rectangle((int)position.X - 3, (int)position.Y - 3, width + 6, height + 6);
+            Rectangle innerRect = new Rectangle((int)position.X, (int)position.Y, width, height);
 
-            // 1. Draw Outer Gold Border
-            spriteBatch.Draw(pixel, new Rectangle((int)position.X - 2, (int)position.Y - 2, width + 4, height + 4), borderColor);
-            
-            // 2. Draw Inner Background
-            spriteBatch.Draw(pixel, new Rectangle((int)position.X, (int)position.Y, width, height), bgColor);
+            // Obsidian/stone frame + gold trim & corner studs
+            AtlasUITheme.DrawSolidRect(spriteBatch, outerRect, AtlasUITheme.ObsidianBgDeep);
+            AtlasUITheme.DrawBorder(spriteBatch, outerRect, 2, AtlasUITheme.StoneBorderOuter);
+            AtlasUITheme.DrawBorder(spriteBatch, new Rectangle(outerRect.X + 2, outerRect.Y + 2, outerRect.Width - 4, outerRect.Height - 4), 1, AtlasUITheme.GoldTrimDim);
+            AtlasUITheme.DrawCornerAccents(spriteBatch, outerRect, 3, AtlasUITheme.GoldTrim);
 
-            // 3. Draw Fill with Pseudo-3D Shading
+            // Track
+            AtlasUITheme.DrawSolidRect(spriteBatch, innerRect, AtlasUITheme.StoneSurface);
+
+            // Fill with top highlight & bottom shadow
             int fillWidth = (int)(width * percent);
             if (fillWidth > 0)
             {
-                // Base fill color
-                spriteBatch.Draw(pixel, new Rectangle((int)position.X, (int)position.Y, fillWidth, height), fillColor * 0.8f);
-                
-                // Top highlight (simulates light hitting the top edge)
-                spriteBatch.Draw(pixel, new Rectangle((int)position.X, (int)position.Y, fillWidth, 3), Color.White * 0.3f);
-                
-                // Bottom shadow (simulates depth)
-                spriteBatch.Draw(pixel, new Rectangle((int)position.X, (int)position.Y + height - 3, fillWidth, 3), Color.Black * 0.4f);
+                AtlasUITheme.DrawSolidRect(spriteBatch, new Rectangle(innerRect.X, innerRect.Y, fillWidth, height), fillColor * 0.88f);
+                AtlasUITheme.DrawSolidRect(spriteBatch, new Rectangle(innerRect.X, innerRect.Y, fillWidth, 3), Color.White * 0.25f);
+                AtlasUITheme.DrawSolidRect(spriteBatch, new Rectangle(innerRect.X, innerRect.Bottom - 3, fillWidth, 3), Color.Black * 0.35f);
             }
 
-            // 4. Center the Text Inside the Bar
             Vector2 textSize = FontAssets.MouseText.Value.MeasureString(text) * 0.8f;
-            Vector2 textPos = new Vector2(position.X + (width / 2f) - (textSize.X / 2f), position.Y + (height / 2f) - (textSize.Y / 2f) + 2f);
-            
-            Utils.DrawBorderString(spriteBatch, text, textPos, Color.White, 0.8f);
+            Vector2 textPos = new Vector2(position.X + (width * 0.5f) - (textSize.X * 0.5f), position.Y + (height * 0.5f) - (textSize.Y * 0.5f) + 2f);
+            Utils.DrawBorderString(spriteBatch, text, textPos, AtlasUITheme.TextPrimary, 0.8f);
         }
     }
 }

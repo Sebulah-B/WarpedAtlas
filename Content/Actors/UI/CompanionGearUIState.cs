@@ -12,22 +12,21 @@ using WarpedAtlas.Content.Actors.Data;
 using WarpedAtlas.Content.Actors.NPCs;
 using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Systems.Loot;
+using WarpedAtlas.Content.UI.Theme;
 
 namespace WarpedAtlas.Content.Actors.UI
 {
     public class CompanionGearUIState : UIState
     {
-        private UIPanel _mainPanel;
+        private MesoPanel _mainPanel;
         private UIText _headerText;
         private UIText _archetypeText;
         private UIText _roleSummaryText;
         private UIText _primaryStatsText;
         private UIText _secondaryStatsText;
-        private UIPanel _summonButton;
-        private UIText _summonButtonText;
+        private MesoButton _summonButton;
 
-        private readonly UIPanel[] _tabPanels = new UIPanel[4];
-        private readonly UIText[] _tabTexts = new UIText[4];
+        private readonly MesoButton[] _tabButtons = new MesoButton[4];
         private readonly CompanionEquipSlot[] _equipSlots = new CompanionEquipSlot[AtlasActorPrefab.TotalGearSlots];
 
         private string _selectedCompanionId = PrefabRegistry.PresetCompanionIds[0];
@@ -42,29 +41,28 @@ namespace WarpedAtlas.Content.Actors.UI
 
         public override void OnInitialize()
         {
-            _mainPanel = new UIPanel();
+            _mainPanel = new MesoPanel();
             _mainPanel.SetPadding(14f);
             _mainPanel.HAlign = 0.5f;
             _mainPanel.VAlign = 0.45f;
             _mainPanel.Width.Set(420f, 0f);
             _mainPanel.Height.Set(328f, 0f);
-            _mainPanel.BackgroundColor = new Color(22, 20, 28, 242);
-            _mainPanel.BorderColor = new Color(212, 168, 68);
             _mainPanel.OnLeftMouseDown += StartDrag;
             _mainPanel.OnLeftMouseUp += StopDrag;
             Append(_mainPanel);
 
-            // Row 1 (Y = 0..26): Title & Close Button
+            // Row 1: Title & Close Button
             _headerText = new UIText("Companion Roster & Gear", 1.0f);
             _headerText.Left.Set(2f, 0f);
             _headerText.Top.Set(2f, 0f);
-            _headerText.TextColor = new Color(255, 215, 110);
+            _headerText.TextColor = AtlasUITheme.TextGold;
             _mainPanel.Append(_headerText);
 
-            var closeBtn = new UIText("X", 1.0f);
-            closeBtn.Left.Set(-16f, 1f);
-            closeBtn.Top.Set(2f, 0f);
-            closeBtn.TextColor = new Color(235, 100, 90);
+            var closeBtn = new MesoButton("X") { TextScale = 0.80f };
+            closeBtn.Width.Set(24f, 0f);
+            closeBtn.Height.Set(24f, 0f);
+            closeBtn.Left.Set(-24f, 1f);
+            closeBtn.Top.Set(0f, 0f);
             closeBtn.OnLeftClick += (_, _) =>
             {
                 SoundEngine.PlaySound(SoundID.MenuClose);
@@ -72,44 +70,31 @@ namespace WarpedAtlas.Content.Actors.UI
             };
             _mainPanel.Append(closeBtn);
 
-            // Row 2 (Y = 32..62): 4 Companion Roster Tabs
+            // Row 2: 4 Companion Roster Tabs
             float tabWidth = 92f;
             float tabGap = 8f;
             for (int i = 0; i < 4; i++)
             {
-                int index = i;
                 string compId = PrefabRegistry.PresetCompanionIds[i];
-
-                var tab = new UIPanel();
-                tab.SetPadding(4f);
+                var tab = new MesoButton(ShortTabNames[i]) { TextScale = 0.78f };
                 tab.Left.Set(i * (tabWidth + tabGap), 0f);
                 tab.Top.Set(32f, 0f);
                 tab.Width.Set(tabWidth, 0f);
                 tab.Height.Set(30f, 0f);
-                tab.OnLeftClick += (_, _) =>
-                {
-                    SoundEngine.PlaySound(SoundID.MenuTick);
-                    SelectCompanion(compId);
-                };
+                tab.OnLeftClick += (_, _) => SelectCompanion(compId);
 
-                var tabText = new UIText(ShortTabNames[index], 0.82f);
-                tabText.HAlign = 0.5f;
-                tabText.VAlign = 0.5f;
-                tab.Append(tabText);
-
-                _tabPanels[i] = tab;
-                _tabTexts[i] = tabText;
+                _tabButtons[i] = tab;
                 _mainPanel.Append(tab);
             }
 
-            // Row 3 (Y = 72..94): Companion Name & Class
+            // Row 3: Companion Name & Class
             _archetypeText = new UIText("", 0.9f);
             _archetypeText.Left.Set(2f, 0f);
             _archetypeText.Top.Set(72f, 0f);
-            _archetypeText.TextColor = new Color(235, 235, 242);
+            _archetypeText.TextColor = AtlasUITheme.TextPrimary;
             _mainPanel.Append(_archetypeText);
 
-            // Row 4 (Y = 102..166): Centered 5-Slot Gear Bar (Head, Chest, Legs, Relic, Weapon)
+            // Row 4: Centered 5-Slot Gear Bar
             float slotSize = 46f;
             float slotGap = 24f;
             float totalRowWidth = (slotSize * 5f) + (slotGap * 4f);
@@ -125,39 +110,33 @@ namespace WarpedAtlas.Content.Actors.UI
                 _mainPanel.Append(slot);
             }
 
-            // Row 5 (Y = 176..196): Class Role & Signature Abilities
+            // Row 5: Role & Signature Abilities
             _roleSummaryText = new UIText("", 0.82f);
             _roleSummaryText.HAlign = 0.5f;
             _roleSummaryText.Top.Set(176f, 0f);
-            _roleSummaryText.TextColor = new Color(210, 195, 160);
+            _roleSummaryText.TextColor = AtlasUITheme.TextGold;
             _mainPanel.Append(_roleSummaryText);
 
-            // Row 6 (Y = 202..244): Two-Line Stat Summary
+            // Row 6: Two-Line Stat Summary
             _primaryStatsText = new UIText("", 0.85f);
             _primaryStatsText.HAlign = 0.5f;
             _primaryStatsText.Top.Set(202f, 0f);
-            _primaryStatsText.TextColor = new Color(190, 215, 255);
+            _primaryStatsText.TextColor = AtlasUITheme.TextPrimary;
             _mainPanel.Append(_primaryStatsText);
 
             _secondaryStatsText = new UIText("", 0.85f);
             _secondaryStatsText.HAlign = 0.5f;
             _secondaryStatsText.Top.Set(224f, 0f);
-            _secondaryStatsText.TextColor = new Color(190, 215, 255);
+            _secondaryStatsText.TextColor = AtlasUITheme.TextMuted;
             _mainPanel.Append(_secondaryStatsText);
 
-            // Row 7 (Y = 258..296): Summon / Dismiss Button
-            _summonButton = new UIPanel();
-            _summonButton.SetPadding(6f);
+            // Row 7: Summon / Dismiss Button
+            _summonButton = new MesoButton("Summon Companion") { TextScale = 0.88f };
             _summonButton.Left.Set(0f, 0f);
             _summonButton.Top.Set(258f, 0f);
             _summonButton.Width.Set(0f, 1f);
             _summonButton.Height.Set(38f, 0f);
             _summonButton.OnLeftClick += OnSummonButtonClicked;
-
-            _summonButtonText = new UIText("Summon Companion", 0.92f);
-            _summonButtonText.HAlign = 0.5f;
-            _summonButtonText.VAlign = 0.5f;
-            _summonButton.Append(_summonButtonText);
             _mainPanel.Append(_summonButton);
         }
 
@@ -262,13 +241,8 @@ namespace WarpedAtlas.Content.Actors.UI
                 bool isSelected = tabId == _selectedCompanionId;
                 bool isSummoned = tabId == compPlayer.ActiveCompanionId;
 
-                _tabPanels[i].BackgroundColor = isSelected
-                    ? new Color(58, 48, 28, 245)
-                    : new Color(28, 26, 36, 220);
-                _tabPanels[i].BorderColor = isSummoned
-                    ? new Color(110, 235, 135)
-                    : (isSelected ? new Color(235, 185, 70) : new Color(80, 75, 95));
-                _tabTexts[i].TextColor = isSelected ? new Color(255, 225, 130) : Color.LightGray;
+                _tabButtons[i].IsActive = isSelected || isSummoned;
+                _tabButtons[i].Label = isSummoned ? $"* {ShortTabNames[i]}" : ShortTabNames[i];
             }
 
             Item[] slots = compPlayer.GetGearForCompanion(_selectedCompanionId);
@@ -283,25 +257,21 @@ namespace WarpedAtlas.Content.Actors.UI
             int tabIndex = Math.Max(0, Array.IndexOf(PrefabRegistry.PresetCompanionIds, _selectedCompanionId));
             if (compPlayer.ActiveCompanionId == _selectedCompanionId)
             {
+                _summonButton.IsActive = true;
                 if (compPlayer.RecoveryTicksRemaining > 0)
                 {
                     int secs = (int)Math.Ceiling(compPlayer.RecoveryTicksRemaining / 60.0);
-                    _summonButtonText.SetText($"Recovering ({secs}s) - Click to Dismiss");
-                    _summonButton.BackgroundColor = new Color(75, 50, 28, 235);
-                    _summonButton.BorderColor = new Color(235, 155, 70);
+                    _summonButton.Label = $"Recovering ({secs}s) - Click to Dismiss";
                 }
                 else
                 {
-                    _summonButtonText.SetText("Active Companion (Click to Dismiss)");
-                    _summonButton.BackgroundColor = new Color(34, 68, 44, 235);
-                    _summonButton.BorderColor = new Color(110, 235, 135);
+                    _summonButton.Label = "Active Companion (Click to Dismiss)";
                 }
             }
             else
             {
-                _summonButtonText.SetText($"Summon {ShortTabNames[tabIndex]}");
-                _summonButton.BackgroundColor = new Color(56, 46, 26, 235);
-                _summonButton.BorderColor = new Color(212, 168, 68);
+                _summonButton.IsActive = false;
+                _summonButton.Label = $"Summon {ShortTabNames[tabIndex]}";
             }
         }
 
@@ -413,7 +383,7 @@ namespace WarpedAtlas.Content.Actors.UI
                     _label,
                     labelPos.X,
                     labelPos.Y,
-                    new Color(180, 175, 160),
+                    AtlasUITheme.TextMuted,
                     Color.Black,
                     FontAssets.MouseText.Value.MeasureString(_label) * 0.5f,
                     0.68f
