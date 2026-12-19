@@ -4,7 +4,7 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Content.Players;
-using static WarpedAtlas.Content.Systems.PassiveTreeRegistry; 
+using static WarpedAtlas.Content.Systems.PassiveTreeRegistry;
 
 namespace WarpedAtlas.Content.Systems
 {
@@ -13,10 +13,9 @@ namespace WarpedAtlas.Content.Systems
         public static void Build() {
             int rootId = 2000;
             AddNode(rootId, "Ranger's Origin", "+5% Ranged Damage, +2% Evasion", new Point(0, 0), ItemID.WoodenBow, NodeType.Origin, p => p.GetModPlayer<AtlasProgressionPlayer>().EvasionChance += 0.02f, p => p.GetDamage(DamageClass.Ranged) += 0.05f);
-            
+
             int id = 2001;
-            
-            // Icon Pools
+
             int[] rngDmgIcons = { ItemID.MusketBall, ItemID.MeteorShot, ItemID.SilverBullet, ItemID.RangerEmblem };
             int[] rngCritIcons = { ItemID.RifleScope, ItemID.SniperScope, ItemID.ReconScope };
             int[] atkSpeedIcons = { ItemID.Minishark, ItemID.Musket };
@@ -27,7 +26,7 @@ namespace WarpedAtlas.Content.Systems
             int[] penIcons = { ItemID.SharkToothNecklace, ItemID.StingerNecklace };
 
             // --- DIR 0: SNIPER (NORTH) ---
-            int t0 = BuildClassBranch(rootId, ref id, 0, new BranchBlueprint { 
+            int t0 = BuildClassBranch(rootId, ref id, 0, new BranchBlueprint {
                 R1BaseName = "+2% Ranged Damage", R1BaseIcons = rngDmgIcons, R1BaseStats = p => p.GetDamage(DamageClass.Ranged) += 0.02f,
                 R1LeftName = "+1% Ranged Crit Chance", R1LeftIcons = rngCritIcons, R1LeftStats = p => p.GetCritChance(DamageClass.Ranged) += 1f,
                 R1RightName = "+2 Armor Penetration", R1RightIcons = penIcons, R1RightStats = p => p.GetArmorPenetration(DamageClass.Generic) += 2f,
@@ -51,7 +50,7 @@ namespace WarpedAtlas.Content.Systems
             });
 
             // --- DIR 1: GUNNER (NORTHEAST) ---
-            int t1 = BuildClassBranch(rootId, ref id, 1, new BranchBlueprint { 
+            int t1 = BuildClassBranch(rootId, ref id, 1, new BranchBlueprint {
                 R1BaseName = "+1% Ranged Attack Speed", R1BaseIcons = atkSpeedIcons, R1BaseStats = p => p.GetAttackSpeed(DamageClass.Ranged) += 0.01f,
                 R1LeftName = "+2% Movement Speed", R1LeftIcons = moveIcons, R1LeftStats = p => p.moveSpeed += 0.02f,
                 R1RightName = "+2% Ranged Damage", R1RightIcons = rngDmgIcons, R1RightStats = p => p.GetDamage(DamageClass.Ranged) += 0.02f,
@@ -71,11 +70,11 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+1% Ranged Attack Speed", R2BaseIcons = atkSpeedIcons, R2BaseStats = p => p.GetAttackSpeed(DamageClass.Ranged) += 0.01f,
                 R2LeftName = "+1% Ranged Attack Speed", R2LeftIcons = atkSpeedIcons, R2LeftStats = p => p.GetAttackSpeed(DamageClass.Ranged) += 0.01f,
                 R2RightName = "+1% Ranged Attack Speed", R2RightIcons = atkSpeedIcons, R2RightStats = p => p.GetAttackSpeed(DamageClass.Ranged) += 0.01f,
-                MajorKeyName = "Armorbane", MajorKeyDesc = "Ranged Damage increases by 1% for every 2 points of Armor Penetration.", MajorKeyIcon = ItemID.Megashark, MajorKeyStats = p => { float pen = p.GetArmorPenetration(DamageClass.Generic); if (pen > 0) p.GetDamage(DamageClass.Ranged) += (pen / 2f) * 0.01f; }
+                MajorKeyName = "Armorbane", MajorKeyDesc = "Ranged Damage increases by 1% for every 2 points of Armor Penetration.", MajorKeyIcon = ItemID.Megashark, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_Armorbane = true
             });
 
             // --- DIR 2: DEMOLITIONIST (EAST) ---
-            int t2 = BuildClassBranch(rootId, ref id, 2, new BranchBlueprint { 
+            int t2 = BuildClassBranch(rootId, ref id, 2, new BranchBlueprint {
                 R1BaseName = "+2% Ranged Damage", R1BaseIcons = new int[] { ItemID.Grenade, ItemID.StickyGrenade }, R1BaseStats = p => p.GetDamage(DamageClass.Ranged) += 0.02f,
                 R1LeftName = "+10 Max Life", R1LeftIcons = lifeIcons, R1LeftStats = p => p.statLifeMax2 += 10,
                 R1RightName = "+1% Ranged Attack Speed", R1RightIcons = atkSpeedIcons, R1RightStats = p => p.GetAttackSpeed(DamageClass.Ranged) += 0.01f,
@@ -99,7 +98,7 @@ namespace WarpedAtlas.Content.Systems
             });
 
             // --- DIR 3: BOWMAN (SOUTHEAST) ---
-            int t3 = BuildClassBranch(rootId, ref id, 3, new BranchBlueprint { 
+            int t3 = BuildClassBranch(rootId, ref id, 3, new BranchBlueprint {
                 R1BaseName = "+2% Bow Damage", R1BaseIcons = bowDmgIcons, R1BaseStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusBowDamage += 0.02f,
                 R1LeftName = "+1% Ranged Crit Chance", R1LeftIcons = new int[] { ItemID.ArcheryPotion, ItemID.MagicQuiver }, R1LeftStats = p => p.GetCritChance(DamageClass.Ranged) += 1f,
                 R1RightName = "+2% Movement Speed", R1RightIcons = moveIcons, R1RightStats = p => p.moveSpeed += 0.02f,
@@ -107,7 +106,7 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+2% Bow Damage", R2BaseIcons = bowDmgIcons, R2BaseStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusBowDamage += 0.02f,
                 R2LeftName = "+1% Ranged Crit Chance", R2LeftIcons = new int[] { ItemID.ArcheryPotion, ItemID.MagicQuiver }, R2LeftStats = p => p.GetCritChance(DamageClass.Ranged) += 1f,
                 R2RightName = "+2% Movement Speed", R2RightIcons = moveIcons, R2RightStats = p => p.moveSpeed += 0.02f,
-                MajorKeyName = "Endless Quiver", MajorKeyDesc = "-15% Movement Speed.", MajorKeyIcon = ItemID.EndlessQuiver, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_EndlessQuiver = true
+                MajorKeyName = "Endless Quiver", MajorKeyDesc = "Ranged attacks never consume ammo, -15% Movement Speed.", MajorKeyIcon = ItemID.EndlessQuiver, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_EndlessQuiver = true
             });
 
             // Outer Fork 3: The Windrunner
@@ -119,11 +118,11 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+2% Movement Speed", R2BaseIcons = moveIcons, R2BaseStats = p => p.moveSpeed += 0.02f,
                 R2LeftName = "+2% Movement Speed", R2LeftIcons = moveIcons, R2LeftStats = p => p.moveSpeed += 0.02f,
                 R2RightName = "+2% Movement Speed", R2RightIcons = moveIcons, R2RightStats = p => p.moveSpeed += 0.02f,
-                MajorKeyName = "Tailwind", MajorKeyDesc = "Converts all Movement Speed bonuses directly into Ranged Attack Speed.", MajorKeyIcon = ItemID.FairyBoots, MajorKeyStats = p => { float bonus = p.moveSpeed - 1f; if(bonus > 0) { p.GetAttackSpeed(DamageClass.Ranged) += bonus; p.moveSpeed = 1f; } }
+                MajorKeyName = "Tailwind", MajorKeyDesc = "Converts all Movement Speed bonuses directly into Ranged Attack Speed.", MajorKeyIcon = ItemID.FairyBoots, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_Tailwind = true
             });
 
             // --- DIR 4: EVASION (SOUTH) ---
-            int t4 = BuildClassBranch(rootId, ref id, 4, new BranchBlueprint { 
+            int t4 = BuildClassBranch(rootId, ref id, 4, new BranchBlueprint {
                 R1BaseName = "+1% Flat Evasion", R1BaseIcons = evadeIcons, R1BaseStats = p => p.GetModPlayer<AtlasProgressionPlayer>().EvasionChance += 0.01f,
                 R1LeftName = "+2% Movement Speed", R1LeftIcons = moveIcons, R1LeftStats = p => p.moveSpeed += 0.02f,
                 R1RightName = "+2 Defense", R1RightIcons = new int[] { ItemID.IronskinPotion, ItemID.CobaltShield }, R1RightStats = p => p.statDefense += 2,
@@ -143,11 +142,11 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+1% Flat Evasion", R2BaseIcons = evadeIcons, R2BaseStats = p => p.GetModPlayer<AtlasProgressionPlayer>().EvasionChance += 0.01f,
                 R2LeftName = "+1% Flat Evasion", R2LeftIcons = evadeIcons, R2LeftStats = p => p.GetModPlayer<AtlasProgressionPlayer>().EvasionChance += 0.01f,
                 R2RightName = "+1% Flat Evasion", R2RightIcons = evadeIcons, R2RightStats = p => p.GetModPlayer<AtlasProgressionPlayer>().EvasionChance += 0.01f,
-                MajorKeyName = "Lethal Mirage", MajorKeyDesc = "Trades all Evasion Chance for an equal flat Ranged Damage percentage.", MajorKeyIcon = ItemID.PsychoKnife, MajorKeyStats = p => { var prog = p.GetModPlayer<AtlasProgressionPlayer>(); if (prog.EvasionChance > 0) { p.GetDamage(DamageClass.Ranged) += prog.EvasionChance; prog.EvasionChance = 0f; } }
+                MajorKeyName = "Lethal Mirage", MajorKeyDesc = "Trades all Evasion Chance for an equal flat Ranged Damage percentage.", MajorKeyIcon = ItemID.PsychoKnife, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_LethalMirage = true
             });
 
             // --- DIR 5: SKIRMISHER (SOUTHWEST) ---
-            int t5 = BuildClassBranch(rootId, ref id, 5, new BranchBlueprint { 
+            int t5 = BuildClassBranch(rootId, ref id, 5, new BranchBlueprint {
                 R1BaseName = "+2% Movement Speed", R1BaseIcons = moveIcons, R1BaseStats = p => p.moveSpeed += 0.02f,
                 R1LeftName = "+2% Ranged Damage", R1LeftIcons = rngDmgIcons, R1LeftStats = p => p.GetDamage(DamageClass.Ranged) += 0.02f,
                 R1RightName = "+1% Ranged Crit Chance", R1RightIcons = rngCritIcons, R1RightStats = p => p.GetCritChance(DamageClass.Ranged) += 1f,
@@ -167,11 +166,11 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+2% Movement Speed", R2BaseIcons = moveIcons, R2BaseStats = p => p.moveSpeed += 0.02f,
                 R2LeftName = "+2% Movement Speed", R2LeftIcons = moveIcons, R2LeftStats = p => p.moveSpeed += 0.02f,
                 R2RightName = "+2% Movement Speed", R2RightIcons = moveIcons, R2RightStats = p => p.moveSpeed += 0.02f,
-                MajorKeyName = "Railgun", MajorKeyDesc = "X-Velocity is converted directly into Ranged Damage.", MajorKeyIcon = ItemID.SniperRifle, MajorKeyStats = p => p.GetDamage(DamageClass.Ranged) += (System.Math.Abs(p.velocity.X) * 0.05f)
+                MajorKeyName = "Railgun", MajorKeyDesc = "X-Velocity is converted directly into Ranged Damage.", MajorKeyIcon = ItemID.SniperRifle, MajorKeyStats = p => p.GetDamage(DamageClass.Ranged) += (Math.Abs(p.velocity.X) * 0.05f)
             });
 
             // --- DIR 6: PENETRATOR (WEST) ---
-            int t6 = BuildClassBranch(rootId, ref id, 6, new BranchBlueprint { 
+            int t6 = BuildClassBranch(rootId, ref id, 6, new BranchBlueprint {
                 R1BaseName = "+2 Armor Penetration", R1BaseIcons = penIcons, R1BaseStats = p => p.GetArmorPenetration(DamageClass.Generic) += 2f,
                 R1LeftName = "+2% Ranged Damage", R1LeftIcons = rngDmgIcons, R1LeftStats = p => p.GetDamage(DamageClass.Ranged) += 0.02f,
                 R1RightName = "+1% Ranged Crit Chance", R1RightIcons = rngCritIcons, R1RightStats = p => p.GetCritChance(DamageClass.Ranged) += 1f,
@@ -191,11 +190,11 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+2 Armor Penetration", R2BaseIcons = penIcons, R2BaseStats = p => p.GetArmorPenetration(DamageClass.Generic) += 2f,
                 R2LeftName = "+2 Armor Penetration", R2LeftIcons = penIcons, R2LeftStats = p => p.GetArmorPenetration(DamageClass.Generic) += 2f,
                 R2RightName = "+2 Armor Penetration", R2RightIcons = penIcons, R2RightStats = p => p.GetArmorPenetration(DamageClass.Generic) += 2f,
-                MajorKeyName = "Lethality", MajorKeyDesc = "Converts all Armor Penetration directly into Ranged Critical Strike Chance.", MajorKeyIcon = ItemID.VenusMagnum, MajorKeyStats = p => { float pen = p.GetArmorPenetration(DamageClass.Generic); if (pen > 0) { p.GetCritChance(DamageClass.Ranged) += pen; p.GetArmorPenetration(DamageClass.Generic) -= pen; } }
+                MajorKeyName = "Lethality", MajorKeyDesc = "Converts all Armor Penetration directly into Ranged Critical Strike Chance.", MajorKeyIcon = ItemID.VenusMagnum, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_Lethality = true
             });
 
             // --- DIR 7: SURVIVALIST (NORTHWEST) ---
-            int t7 = BuildClassBranch(rootId, ref id, 7, new BranchBlueprint { 
+            int t7 = BuildClassBranch(rootId, ref id, 7, new BranchBlueprint {
                 R1BaseName = "+10 Max Life", R1BaseIcons = lifeIcons, R1BaseStats = p => p.statLifeMax2 += 10,
                 R1LeftName = "+1% Ranged Crit Chance", R1LeftIcons = rngCritIcons, R1LeftStats = p => p.GetCritChance(DamageClass.Ranged) += 1f,
                 R1RightName = "+2% Movement Speed", R1RightIcons = moveIcons, R1RightStats = p => p.moveSpeed += 0.02f,

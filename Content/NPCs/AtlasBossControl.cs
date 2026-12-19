@@ -20,12 +20,11 @@ namespace WarpedAtlas.Content.NPCs
         }
 
         public override bool PreAI(NPC npc) {
-            if (npc.ModNPC is ApexBossBase boss && SubworldSystem.IsActive<BossDomainSubworld>()) {
-                // Keep all Apex Bosses strictly clamped inside the 800x800 Arena Box
-                int centerX = 400 * 16;
-                int centerY = 400 * 16;
-                float maxOffsetX = 56 * 16f;
-                float maxOffsetY = 36 * 16f;
+            if (npc.ModNPC is ApexBossBase && SubworldSystem.IsActive<BossDomainSubworld>()) {
+                int centerX = BossDomainSubworld.ArenaCenterTileX * 16;
+                int centerY = BossDomainSubworld.ArenaCenterTileY * 16;
+                float maxOffsetX = (BossDomainSubworld.ArenaHalfWidth - 4) * 16f;
+                float maxOffsetY = (BossDomainSubworld.ArenaHalfHeight - 4) * 16f;
 
                 if (npc.Center.X < centerX - maxOffsetX) {
                     npc.position.X = centerX - maxOffsetX - npc.width * 0.5f;
@@ -48,7 +47,7 @@ namespace WarpedAtlas.Content.NPCs
         }
 
         public override void ModifyIncomingHit(NPC npc, ref NPC.HitModifiers modifiers) {
-            if (npc.ModNPC is ApexBossBase boss) {
+            if (npc.ModNPC is ApexBossBase) {
                 // Enrage mitigation below 50% HP: +15% Damage Reduction
                 if (npc.life < npc.lifeMax * 0.5f) {
                     modifiers.FinalDamage *= 0.85f;

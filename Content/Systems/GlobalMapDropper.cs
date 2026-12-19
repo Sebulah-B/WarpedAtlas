@@ -3,6 +3,7 @@ using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
 using SubworldLibrary;
+using WarpedAtlas.Content.Endgame;
 using WarpedAtlas.Content.Items;
 using WarpedAtlas.Content.Subworlds;
 using WarpedAtlas.Content.NPCs;
@@ -15,10 +16,12 @@ namespace WarpedAtlas.Content.Systems
     {
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot) {
             if (npc.friendly || npc.lifeMax <= 5) return;
-            var dropRule = ItemDropRule.Common(ModContent.ItemType<WaystoneBase>(), chanceDenominator: 20);
-            var hardmodeCondition = new Conditions.IsHardmode();
-            npcLoot.Add(new LeadingConditionRule(hardmodeCondition));
-            npcLoot.Add(dropRule);
+
+            npcLoot.Add(ItemDropRule.ByCondition(
+                new Conditions.IsHardmode(),
+                ModContent.ItemType<WaystoneBase>(),
+                chanceDenominator: 20
+            ));
         }
 
         public override void EditSpawnRate(Player player, ref int spawnRate, ref int maxSpawns) {
@@ -38,6 +41,10 @@ namespace WarpedAtlas.Content.Systems
         }
 
         public override void OnKill(NPC npc) {
+            // Never trigger campaign zone completion or Extraction Portals during Boss Rush
+            if (SubworldSystem.IsActive<BossRushArenaSubworld>())
+                return;
+
             int defeatedBossTier = 0;
             if (npc.type == ModContent.NPCType<ApexSovereignNPC>()) defeatedBossTier = 1;
             else if (npc.type == ModContent.NPCType<ApexColossusNPC>()) defeatedBossTier = 2;
@@ -46,7 +53,16 @@ namespace WarpedAtlas.Content.Systems
             else if (npc.type == ModContent.NPCType<ApexCryoTitanNPC>()) defeatedBossTier = 5;
             else if (npc.type == ModContent.NPCType<ApexInfernalNPC>()) defeatedBossTier = 6;
             else if (npc.type == ModContent.NPCType<ApexGraniteCoreNPC>()) defeatedBossTier = 7;
-            else if (npc.type == ModContent.NPCType<ApexFungalLordNPC>()) defeatedBossTier = 8;
+            else if (npc.type == ModContent.NPCType<ApexFungalLordNPC>() || npc.type == ModContent.NPCType<XibalbaCrusherLordNPC>()) {
+                int swiftType = ModContent.NPCType<ApexFungalLordNPC>();
+                int heavyType = ModContent.NPCType<XibalbaCrusherLordNPC>();
+                for (int i = 0; i < Main.maxNPCs; i++) {
+                    if (i != npc.whoAmI && Main.npc[i].active && (Main.npc[i].type == swiftType || Main.npc[i].type == heavyType)) {
+                        return;
+                    }
+                }
+                defeatedBossTier = 8;
+            }
 
             if (defeatedBossTier > 0) {
                 for (int p = 0; p < Main.maxPlayers; p++) {
@@ -57,15 +73,13 @@ namespace WarpedAtlas.Content.Systems
                     }
                 }
 
-                // Spawn Extraction Portal on the Boss Arena floor so the player can extract & save cleanly
-                int portalX = Main.maxTilesX / 2;
-                int portalY = (Main.maxTilesY / 2) + 40 - 1;
+                int portalX = BossDomainSubworld.ArenaCenterTileX;
+                int portalY = BossDomainSubworld.ArenaCenterTileY + BossDomainSubworld.ArenaHalfHeight;
                 if (npc.ai[2] > 0 && npc.ai[3] > 0) {
                     portalX = (int)npc.ai[2] + 1;
                     portalY = (int)npc.ai[3] + 1;
                 }
 
-                // Clear space and place the 3x4 Extraction Portal
                 for (int x = portalX - 2; x <= portalX + 2; x++) {
                     for (int y = portalY - 4; y <= portalY; y++) {
                         if (WorldGen.InWorld(x, y)) {

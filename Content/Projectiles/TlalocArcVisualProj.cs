@@ -15,36 +15,128 @@ namespace WarpedAtlas.Content.Projectiles
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.CultistBossLightningOrbArc;
 
+        private bool _initialized;
+        private int _maxWindUp = 36;
+
+        public override void SetStaticDefaults() {
+            // Keeps the telegraph drawing when Projectile.Center starts off-screen above the viewport
+            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 1600;
+        }
+
         public override void SetDefaults() {
             Projectile.width = 16;
             Projectile.height = 16;
             Projectile.friendly = false;
-            Projectile.hostile = false;
+            Projectile.hostile = false; // Harmless during wind-up; Projectile.damage is forwarded to the bolt in OnKill
             Projectile.tileCollide = false;
-            Projectile.timeLeft = 18;
+            Projectile.timeLeft = 36;
             Projectile.penetrate = -1;
+        }
+
+        public override void AI() {
+            if (!_initialized) {
+                _initialized = true;
+                _maxWindUp = Projectile.ai[2] > 0f ? (int)Projectile.ai[2] : 36;
+                Projectile.timeLeft = _maxWindUp;
+            }
+
+            Vector2 targetPt = new Vector2(Projectile.ai[0], Projectile.ai[1]);
+            if (Main.rand.NextBool(3)) {
+                Dust d = Dust.NewDustPerfect(
+                    targetPt + Main.rand.NextVector2Circular(18f, 18f),
+                    DustID.Electric,
+                    new Vector2(0f, -2f),
+                    100,
+                    default,
+                    0.95f
+                );
+                d.noGravity = true;
+            }
+        }
+
+        public override void OnKill(int timeLeft) {
+            if (Main.netMode != NetmodeID.MultiplayerClient) {
+                int bolt = Projectile.NewProjectile(
+                    Projectile.GetSource_FromThis(),
+                    Projectile.Center, // Off-screen skyPt
+                    new Vector2(0f, 14f),
+                    ProjectileID.CultistBossLightningOrbArc,
+                    Projectile.damage,
+                    2f,
+                    Main.myPlayer,
+                    ai0: MathHelper.PiOver2,    // Straight down (radians)
+                    ai1: Main.rand.Next(100)    // Vanilla lightning seed
+                );
+                if (bolt >= 0 && bolt < Main.maxProjectiles) {
+                    Main.projectile[bolt].hostile = true;
+                    Main.projectile[bolt].friendly = false;
+                }
+            }
+
+            SoundEngine.PlaySound(SoundID.Item122, new Vector2(Projectile.ai[0], Projectile.ai[1]));
         }
 
         public override bool PreDraw(ref Color lightColor) {
             Vector2 start = Projectile.Center;
             Vector2 end = new Vector2(Projectile.ai[0], Projectile.ai[1]);
-            float alpha = Projectile.timeLeft / 18f;
+            float progress = 1f - (Projectile.timeLeft / (float)Math.Max(1, _maxWindUp));
 
-            int segments = 8;
-            Vector2 prev = start;
             Vector2 diff = end - start;
             if (diff.LengthSquared() < 4f) return false;
+
+            int segments = 12;
+            Vector2 prev = start;
             Vector2 normal = Vector2.Normalize(diff).RotatedBy(MathHelper.PiOver2);
+            Texture2D pixel = TextureAssets.MagicPixel.Value;
+
+            // Builds brightness and tightens jitter as the strike nears
+            float alpha = MathHelper.Lerp(0.15f, 0.9f, progress);
+            float jitterAmp = MathHelper.Lerp(14f, 4f, progress);
+            float outerWidth = MathHelper.Lerp(2f, 5f, progress);
+            float coreWidth = MathHelper.Lerp(0.8f, 2f, progress);
+
             for (int i = 1; i <= segments; i++) {
                 float t = i / (float)segments;
                 Vector2 next = Vector2.Lerp(start, end, t);
                 if (i < segments) {
-                    float jitter = (float)Math.Sin(Main.GameUpdateCount * 0.8f + i * 2.3f) * 14f;
+                    float jitter = (float)Math.Sin(Main.GameUpdateCount * 0.9f + i * 2.3f) * jitterAmp;
                     next += normal * jitter;
                 }
-                Utils.DrawLine(Main.spriteBatch, prev - Main.screenPosition, next - Main.screenPosition, Color.Cyan * alpha, Color.White * alpha, 4f);
+
+                Vector2 segStart = prev - Main.screenPosition;
+                Vector2 segEnd = next - Main.screenPosition;
+                Vector2 segDelta = segEnd - segStart;
+                float segLen = segDelta.Length();
+
+                if (segLen >= 1f) {
+                    float rot = (float)Math.Atan2(segDelta.Y, segDelta.X);
+                    Main.spriteBatch.Draw(
+                        pixel,
+                        segStart,
+                        new Rectangle(0, 0, 1, 1),
+                        Color.Cyan * alpha,
+                        rot,
+                        new Vector2(0f, 0.5f),
+                        new Vector2(segLen, outerWidth),
+                        SpriteEffects.None,
+                        0f
+                    );
+                    Main.spriteBatch.Draw(
+                        pixel,
+                        segStart,
+                        new Rectangle(0, 0, 1, 1),
+                        Color.White * alpha,
+                        rot,
+                        new Vector2(0f, 0.5f),
+                        new Vector2(segLen, coreWidth),
+                        SpriteEffects.None,
+                        0f
+                    );
+                }
+
                 prev = next;
             }
+
             return false;
         }
     }

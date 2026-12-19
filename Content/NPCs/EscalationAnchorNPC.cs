@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
+using WarpedAtlas.Content.Classes;
 using WarpedAtlas.Content.Items;
 using WarpedAtlas.Content.Items.Currencies;
 using WarpedAtlas.Content.Items.Weapons;
@@ -20,7 +22,13 @@ namespace WarpedAtlas.Content.NPCs
 {
     public class EscalationAnchorNPC : ModNPC
     {
-        public override string Texture => "Terraria/Images/NPC_" + NPCID.LunarTowerNebula;
+        private const string IdleTexturePath = "WarpedAtlas/Content/Assets/EscalationAnchor";
+        private const string ActivatedTexturePath = "WarpedAtlas/Content/Assets/EscalationAnchorActivated";
+
+        private Asset<Texture2D> _idleTexture;
+        private Asset<Texture2D> _activatedTexture;
+
+        public override string Texture => IdleTexturePath;
 
         public int State {
             get => (int)NPC.ai[0];
@@ -31,14 +39,14 @@ namespace WarpedAtlas.Content.NPCs
         public ref float WaveSpawnTimer => ref NPC.ai[2];
 
         public override void SetStaticDefaults() {
-            Main.npcFrameCount[NPC.type] = Main.npcFrameCount[NPCID.LunarTowerNebula];
+            Main.npcFrameCount[NPC.type] = 1;
             NPCID.Sets.ActsLikeTownNPC[Type] = true;
             NPCID.Sets.NoTownNPCHappiness[Type] = true;
         }
 
         public override void SetDefaults() {
-            NPC.width = 48;
-            NPC.height = 96;
+            NPC.width = 96;
+            NPC.height = 240;
             NPC.aiStyle = -1;
             NPC.damage = 0;
             NPC.defense = 9999;
@@ -49,7 +57,7 @@ namespace WarpedAtlas.Content.NPCs
             NPC.noGravity = true;
             NPC.noTileCollide = true;
             NPC.knockBackResist = 0f;
-            NPC.scale = 0.75f;
+            NPC.scale = 1f;
         }
 
         public override bool CanChat() => true;
@@ -57,10 +65,14 @@ namespace WarpedAtlas.Content.NPCs
         public override bool CheckActive() => false;
 
         public override void AI() {
-            NPC.velocity.X = 0f;
-            NPC.velocity.Y = (float)Math.Sin(Main.GameUpdateCount * 0.05f) * 0.35f;
+            NPC.velocity = Vector2.Zero;
+            SnapToSolidFloor();
 
-            Lighting.AddLight(NPC.Center, 0.8f, 0.3f, 0.9f);
+            if (State == 1) {
+                Lighting.AddLight(NPC.Center, 1.0f, 0.2f, 0.25f);
+            } else {
+                Lighting.AddLight(NPC.Center, 0.45f, 0.15f, 0.2f);
+            }
 
             Player localPlayer = Main.LocalPlayer;
             if (localPlayer != null && localPlayer.active && localPlayer.talkNPC == NPC.whoAmI) {
@@ -97,6 +109,21 @@ namespace WarpedAtlas.Content.NPCs
                     Vector2 offset = Main.rand.NextVector2CircularEdge(56f, 56f);
                     Dust d = Dust.NewDustPerfect(NPC.Center + offset, DustID.Shadowflame, -offset * 0.06f, 100, Color.Violet, 1.6f);
                     d.noGravity = true;
+                }
+            }
+        }
+
+        private void SnapToSolidFloor() {
+            int tileX = (int)(NPC.Center.X / 16f);
+            int startTileY = (int)(NPC.Center.Y / 16f);
+
+            for (int y = startTileY; y < startTileY + 30; y++) {
+                if (WorldGen.InWorld(tileX, y)) {
+                    Tile tile = Main.tile[tileX, y];
+                    if (tile.HasUnactuatedTile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType]) {
+                        NPC.Bottom = new Vector2(NPC.Center.X, y * 16f);
+                        break;
+                    }
                 }
             }
         }
@@ -165,6 +192,18 @@ namespace WarpedAtlas.Content.NPCs
                 "Summoner" => tier >= 7
                     ? ModContent.ItemType<TzitzimitlEclipseIdol>()
                     : (tier >= 4 ? ModContent.ItemType<JadeEffigyIdol>() : ModContent.ItemType<MartyrsIdol>()),
+                "Druid" => tier >= 6
+                    ? ModContent.ItemType<LunarAlphaTotem>()
+                    : (tier >= 4 ? ModContent.ItemType<BrambleStalkerTotem>() : ModContent.ItemType<TimberWolfTotem>()),
+                "Amazon" => tier >= 7
+                    ? ModContent.ItemType<SolarPartisanSpear>()
+                    : (tier >= 5 ? ModContent.ItemType<ObsidianLanceSpear>() : (tier >= 3 ? ModContent.ItemType<QuetzalHarpoonSpear>() : ModContent.ItemType<IronJavelinSpear>())),
+                "Spellblade" => tier >= 6
+                    ? ModContent.ItemType<SolarPaladinGreatsword>()
+                    : (tier >= 4 ? ModContent.ItemType<TempestRuneblade>() : ModContent.ItemType<SealOfRetribution>()),
+                "Barbarian" => tier >= 7
+                    ? ModContent.ItemType<CataclysmBellowCry>()
+                    : (tier >= 4 ? ModContent.ItemType<ObsidianRoarCry>() : ModContent.ItemType<SeismicCry>()),
                 _ => ModContent.ItemType<SeismicCry>()
             };
 
@@ -184,9 +223,12 @@ namespace WarpedAtlas.Content.NPCs
             int floorY = anchorTile.Y;
 
             for (int y = anchorTile.Y; y < anchorTile.Y + 25; y++) {
-                if (WorldGen.InWorld(chestX, y) && Main.tile[chestX, y].HasTile && Main.tileSolid[Main.tile[chestX, y].TileType]) {
-                    floorY = y;
-                    break;
+                if (WorldGen.InWorld(chestX, y)) {
+                    Tile tile = Main.tile[chestX, y];
+                    if (tile.HasUnactuatedTile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType]) {
+                        floorY = y;
+                        break;
+                    }
                 }
             }
 
@@ -275,19 +317,19 @@ namespace WarpedAtlas.Content.NPCs
         }
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) {
-            Main.instance.LoadNPC(NPCID.LunarTowerNebula);
-            Texture2D tex = TextureAssets.Npc[NPCID.LunarTowerNebula].Value;
-            int totalFrames = Main.npcFrameCount[NPCID.LunarTowerNebula];
-            int frameHeight = tex.Height / totalFrames;
-            int currentFrame = (int)(Main.GameUpdateCount / 6) % totalFrames;
-            Rectangle sourceRect = new Rectangle(0, currentFrame * frameHeight, tex.Width, frameHeight);
+            _idleTexture ??= ModContent.Request<Texture2D>(IdleTexturePath);
+            _activatedTexture ??= ModContent.Request<Texture2D>(ActivatedTexturePath);
 
-            Vector2 origin = sourceRect.Size() * 0.5f;
-            Vector2 drawPos = NPC.Center - screenPos + new Vector2(0f, NPC.gfxOffY);
+            Texture2D tex = (State == 1 ? _activatedTexture : _idleTexture).Value;
+            Rectangle sourceRect = tex.Bounds;
+            Vector2 origin = new Vector2(tex.Width * 0.5f, tex.Height);
+            Vector2 drawPos = NPC.Bottom - screenPos + new Vector2(0f, NPC.gfxOffY);
 
-            Color auraColor = State == 1 ? new Color(255, 80, 255, 160) : new Color(160, 100, 255, 120);
-            spriteBatch.Draw(tex, drawPos, sourceRect, auraColor, 0f, origin, NPC.scale * 0.55f, SpriteEffects.None, 0f);
-            spriteBatch.Draw(tex, drawPos, sourceRect, Color.White, 0f, origin, NPC.scale * 0.48f, SpriteEffects.None, 0f);
+            Color spriteColor = State == 1
+                ? Color.White
+                : Color.Lerp(drawColor, Color.White, 0.35f);
+
+            spriteBatch.Draw(tex, drawPos, sourceRect, spriteColor, 0f, origin, NPC.scale, SpriteEffects.None, 0f);
             return false;
         }
     }

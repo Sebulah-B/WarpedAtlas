@@ -10,8 +10,10 @@ using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
+using WarpedAtlas.Content.Classes;
 using WarpedAtlas.Content.Systems;
 using WarpedAtlas.Content.Items;
+using WarpedAtlas.Content.Items.Weapons;
 using WarpedAtlas.Content.Buffs;
 using WarpedAtlas.Content.UI;
 using WarpedAtlas.Content.Items.Ascendancies;
@@ -38,12 +40,24 @@ namespace WarpedAtlas.Content.Players
         public Item[] StashItems = new Item[100];
         public Item[] AscendancyLoadout = new Item[4];
 
-        // --- SUB-ARCHETYPE BONUS TRACKERS ---
+        // --- ENDGAME PROGRESSION STATE ---
+        public bool TempleStoryCleared = false;
+        public int TempleHighestLayer = 1;
+        public int TempleSanctumKeystones = 0;
+
+        public int ColosseumCurrentRank = 25; // Counts down 25 -> 1
+        public int ColosseumPrestigeTier = 0;
+        public bool WarGolemSurvived = false;
+        public int BossRushBestTier = 0;
+
+        // --- SUB-ARCHETYPE & PASSIVE BONUS TRACKERS ---
         public float BonusYoyoDamage = 0f;
         public float BonusBowDamage = 0f;
         public float BonusGunDamage = 0f;
         public float BonusTomeDamage = 0f;
         public float BonusWhipDamage = 0f;
+        public float BonusWeaponScale = 0f;
+        public float DuelistCritDamageBonus = 0f;
 
         // --- EXTRACTION TOOLKIT PASSIVE BRANCH TRACKERS (DIR 6) ---
         public float ToolkitDamageMult = 1f;
@@ -61,6 +75,9 @@ namespace WarpedAtlas.Content.Players
         public int MaxWard = 0;
         public float CurrentWard = 0;
         public int WarcryPowerStacks = 0;
+
+        public float WardOvercapMultiplier = 1f;
+        public bool HasSovereignChain = false;
 
         // --- ASCENDANCY NORTH ULTIMATE FLAGS ---
         public bool Asc_FireTrapper = false;
@@ -104,6 +121,14 @@ namespace WarpedAtlas.Content.Players
         public bool KS_WarlordsReach = false;
         public bool KS_RetaliationMatrix = false;
         public bool KS_Inertia = false;
+        public bool KS_Executioner = false;
+        public bool KS_BladeDancer = false;
+        public bool KS_Colossus = false;
+        public bool KS_Earthshaker = false;
+        public bool KS_WarriorVanguard = false;
+        public bool KS_BloodKnight = false;
+        public bool KS_Duelist = false;
+        public bool KS_Assassin = false;
 
         // --- RANGER KEYSTONE FLAGS ---
         public bool KS_FletchersPride = false;
@@ -115,6 +140,10 @@ namespace WarpedAtlas.Content.Players
         public bool KS_Acrobat = false;
         public bool KS_SnipersVeil = false;
         public bool KS_Entrenched = false;
+        public bool KS_Armorbane = false;
+        public bool KS_Tailwind = false;
+        public bool KS_LethalMirage = false;
+        public bool KS_Lethality = false;
 
         // --- SORCERER KEYSTONE FLAGS ---
         public bool KS_Librarian = false;
@@ -127,6 +156,13 @@ namespace WarpedAtlas.Content.Players
         public bool KS_Elementalist = false;
         public bool KS_MindOverMatter = false;
         public bool KS_Overload = false;
+        public bool KS_Apotheosis = false;
+        public bool KS_Haste = false;
+        public bool KS_VolatileShields = false;
+        public bool KS_BloodMagic = false;
+        public bool KS_SanguinePact = false;
+        public bool KS_Earthbind = false;
+        public bool KS_MeteorStrike = false;
 
         // --- SUMMONER KEYSTONE FLAGS ---
         public bool KS_TheHive = false;
@@ -139,6 +175,13 @@ namespace WarpedAtlas.Content.Players
         public bool KS_SoulLink = false;
         public bool KS_TheSingularity = false;
         public bool KS_SymbioticLink = false;
+        public bool KS_CruelLash = false;
+        public bool KS_TurretPlating = false;
+        public bool KS_Fortification = false;
+        public bool KS_SpiritOverflow = false;
+        public bool KS_SummonerMomentum = false;
+        public bool KS_SummonerVanguard = false;
+        public bool KS_LifeWeaver = false;
 
         public bool Lever_TlalocsTorrent = false;
         public bool Lever_ObsidianVeins = false;
@@ -265,12 +308,17 @@ namespace WarpedAtlas.Content.Players
 
         public override void ResetEffects() {
             BonusYoyoDamage = BonusBowDamage = BonusGunDamage = BonusTomeDamage = BonusWhipDamage = 0f;
+            BonusWeaponScale = 0f;
+            DuelistCritDamageBonus = 0f;
+
             ToolkitDamageMult = 1f;
             Toolkit_WarcryCDR = Toolkit_ExtraTraps = Toolkit_TrapCluster = Toolkit_ConduitOvercharge = Toolkit_IdolWardLeech = false;
 
             MaxEnergyShield = 0;
             EvasionChance = 0f;
             MaxWard = 0;
+            WardOvercapMultiplier = 1f;
+            HasSovereignChain = false;
 
             Asc_FireTrapper = Asc_TimeRanger = Asc_FlameSorcerer = Asc_LightningSorcerer = Asc_PlantSummoner = Asc_LightningSummoner = false;
             Asc_WindOffense = Asc_FireRangerOffense = Asc_TimeRangerOffense = Asc_FlameSorcererOffense = Asc_LightningSorcererOffense = Asc_PlantSummonerOffense = Asc_LightningSummonerOffense = false;
@@ -283,24 +331,30 @@ namespace WarpedAtlas.Content.Players
 
             KS_CentrifugalForce = KS_Juggernaut = KS_Flurry = KS_Berserker = false;
             KS_HeavyBlade = KS_TitansGrip = KS_BloodPact = KS_AegisWall = KS_Gladiator = KS_WarlordsReach = false;
-            KS_RetaliationMatrix = KS_Inertia = false;
+            KS_RetaliationMatrix = KS_Inertia = KS_Executioner = KS_BladeDancer = KS_Colossus = false;
+            KS_Earthshaker = KS_WarriorVanguard = KS_BloodKnight = KS_Duelist = KS_Assassin = false;
 
             KS_FletchersPride = KS_EndlessQuiver = KS_Deadeye = KS_TriggerHappy = false;
             KS_Demolitionist = KS_SiegeEngineer = KS_Acrobat = KS_SnipersVeil = false;
-            KS_Entrenched = false;
+            KS_Entrenched = KS_Armorbane = KS_Tailwind = KS_LethalMirage = KS_Lethality = false;
 
             KS_Librarian = KS_GlassCannon = KS_ArcaneBattery = KS_Archmage = KS_Channeler = false;
             KS_TimeWarp = KS_ManaShield = KS_Elementalist = false;
-            KS_MindOverMatter = KS_Overload = false;
+            KS_MindOverMatter = KS_Overload = KS_Apotheosis = KS_Haste = KS_VolatileShields = false;
+            KS_BloodMagic = KS_SanguinePact = KS_Earthbind = KS_MeteorStrike = false;
 
             KS_TheHive = KS_FeralStampede = KS_Whipmaster = KS_Puppeteer = false;
             KS_LoneSovereign = KS_SentryCommander = KS_Frontline = KS_SoulLink = false;
-            KS_TheSingularity = KS_SymbioticLink = false;
+            KS_TheSingularity = KS_SymbioticLink = KS_CruelLash = KS_TurretPlating = false;
+            KS_Fortification = KS_SpiritOverflow = KS_SummonerMomentum = KS_SummonerVanguard = KS_LifeWeaver = false;
         }
 
         public override void PostUpdateEquips() {
             EnsureArraysInitialized();
 
+            // =========================================================================
+            // PASS 1: FLAT / ADDITIVE STATS (Ascendancy, Passive Nodes, Class Innates, Flat Keystones)
+            // =========================================================================
             for (int i = 0; i < 4; i++) {
                 if (AscendancyLoadout[i]?.ModItem is AscendancyJewelItem jewel) {
                     jewel.ApplyAscendancyPassive(Player, i);
@@ -312,6 +366,10 @@ namespace WarpedAtlas.Content.Players
                 "Ranger" => 2000,
                 "Sorcerer" => 3000,
                 "Summoner" => 4000,
+                "Druid" => 5000,
+                "Amazon" => 6000,
+                "Spellblade" => 7000,
+                "Barbarian" => 8000,
                 _ => 0
             };
 
@@ -332,9 +390,13 @@ namespace WarpedAtlas.Content.Players
                 case "Ranger":   Player.GetDamage(DamageClass.Ranged) += 0.05f;  EvasionChance += 0.05f;   break;
                 case "Sorcerer": Player.statManaMax2 += 20;  MaxEnergyShield += 20;    break;
                 case "Summoner": Player.maxMinions += 1;  MaxWard += 20;        break;
+                case "Druid":    Player.maxMinions += 1;  MaxWard += 15;  EvasionChance += 0.03f; break;
+                case "Amazon":   Player.GetDamage<AmazonSpearDamageClass>() += 0.06f;  Player.moveSpeed += 0.05f;  EvasionChance += 0.04f; break;
+                case "Barbarian": Player.GetDamage<BarbarianDamageClass>() += 0.06f; Player.statLifeMax2 += 20; break;
+                case "Spellblade": Player.GetDamage<SpellbladeDamageClass>() += 0.06f; MaxEnergyShield += 20; break;
             }
 
-            // --- WARRIOR KEYSTONES ---
+            // --- PASS 1: WARRIOR FLAT KEYSTONES ---
             if (KS_Berserker) { Player.GetDamage(DamageClass.Melee) += 0.40f; Player.endurance -= 0.20f; }
             if (KS_Flurry) { Player.GetAttackSpeed(DamageClass.Melee) += 0.30f; Player.GetDamage(DamageClass.Melee) -= 0.15f; }
             if (KS_Juggernaut) { Player.statLifeMax2 += 100; Player.moveSpeed -= 0.25f; }
@@ -345,10 +407,9 @@ namespace WarpedAtlas.Content.Players
             if (KS_AegisWall) { Player.moveSpeed -= 0.30f; Player.statDefense += 20; }
             if (KS_Gladiator) { Player.GetCritChance(DamageClass.Melee) += 20f; Player.endurance -= 0.10f; }
             if (KS_WarlordsReach) { Player.GetDamage(DamageClass.Melee) += 0.30f; Player.statDefense -= 10; }
-            if (KS_RetaliationMatrix) { Player.GetDamage(DamageClass.Melee) += (Player.statDefense * 0.01f); }
-            if (KS_Inertia) { Player.GetDamage(DamageClass.Melee) += (Math.Abs(Player.velocity.X) * 0.05f); }
+            if (KS_Earthshaker) { Player.noKnockback = true; Player.GetAttackSpeed(DamageClass.Melee) -= 0.20f; }
 
-            // --- RANGER KEYSTONES ---
+            // --- PASS 1: RANGER FLAT KEYSTONES ---
             if (KS_FletchersPride) { BonusBowDamage += 0.30f; }
             if (KS_EndlessQuiver) { Player.moveSpeed -= 0.15f; }
             if (KS_Deadeye) { Player.GetCritChance(DamageClass.Ranged) += 15f; }
@@ -356,31 +417,177 @@ namespace WarpedAtlas.Content.Players
             if (KS_Demolitionist) { Player.GetDamage(DamageClass.Ranged) += 0.40f; Player.endurance -= 0.15f; }
             if (KS_SiegeEngineer) { Player.noKnockback = true; }
             if (KS_Acrobat) { Player.moveSpeed += 0.25f; Player.statDefense -= 10; EvasionChance += 0.15f; }
-            if (KS_SnipersVeil) { Player.GetCritChance(DamageClass.Ranged) += 25f; Player.statLifeMax2 = (int)(Player.statLifeMax2 * 0.80f); }
+            if (KS_SnipersVeil) { Player.GetCritChance(DamageClass.Ranged) += 25f; Player.statLifeMax2 = Math.Max(20, (int)(Player.statLifeMax2 * 0.80f)); }
             if (KS_Entrenched && Player.velocity == Vector2.Zero) { Player.GetArmorPenetration(DamageClass.Generic) += 20f; Player.GetDamage(DamageClass.Ranged) += 0.50f; }
 
-            // --- SORCERER KEYSTONES ---
-            if (KS_GlassCannon) { Player.GetDamage(DamageClass.Magic) += 0.40f; Player.statLifeMax2 = (int)(Player.statLifeMax2 * 0.50f); }
+            // --- PASS 1: SORCERER FLAT KEYSTONES ---
+            if (KS_GlassCannon) { Player.GetDamage(DamageClass.Magic) += 0.40f; Player.statLifeMax2 = Math.Max(1, (int)(Player.statLifeMax2 * 0.50f)); }
             if (KS_ArcaneBattery) { Player.statManaMax2 += 100; Player.GetDamage(DamageClass.Magic) += 0.20f; Player.statDefense -= 10; }
-            if (KS_Archmage) { Player.GetDamage(DamageClass.Magic) += (Player.statManaMax2 / 10) * 0.01f; }
             if (KS_Channeler) { Player.GetAttackSpeed(DamageClass.Magic) += 0.30f; }
             if (KS_TimeWarp) { Player.GetAttackSpeed(DamageClass.Magic) += 0.30f; }
+            if (KS_BloodMagic) { Player.GetDamage(DamageClass.Magic) += 0.50f; Player.statManaMax2 = Math.Max(20, Player.statManaMax2 / 2); }
             if (KS_ManaShield) { MaxEnergyShield += Player.statManaMax2; }
 
-            // --- SUMMONER KEYSTONES ---
+            // --- PASS 1: SUMMONER FLAT KEYSTONES ---
             if (KS_TheHive) { Player.maxMinions += 3; Player.GetDamage(DamageClass.Summon) -= 0.30f; }
             if (KS_FeralStampede) { Player.moveSpeed -= 0.20f; Player.GetCritChance(DamageClass.Summon) += 20f; }
             if (KS_Whipmaster) { BonusWhipDamage += 0.30f; Player.GetDamage(DamageClass.Summon) -= 0.20f; }
             if (KS_Puppeteer) { Player.GetDamage(DamageClass.Summon) += 0.20f; }
-            if (KS_LoneSovereign) { Player.maxMinions = 1; Player.GetDamage(DamageClass.Summon) += 1.00f; }
             if (KS_SentryCommander) { Player.maxTurrets += 3; Player.maxMinions = 0; }
-            if (KS_Frontline) { Player.statDefense += Player.maxMinions * 3; Player.moveSpeed -= 0.20f; }
             if (KS_SoulLink) { Player.endurance += 0.15f; Player.GetDamage(DamageClass.Summon) -= 0.10f; }
-            if (KS_TheSingularity) { Player.GetDamage(DamageClass.Summon) += (Player.maxMinions - 1) * 0.50f; Player.maxMinions = 1; }
 
-            // ==========================================
+            // =========================================================================
+            // PASS 2: SCALING & CONVERSION KEYSTONES (Deterministic Order Over Finalized Pools)
+            // =========================================================================
+
+            // --- WARRIOR SCALING & CONVERSIONS ---
+            if (KS_RetaliationMatrix && (int)Player.statDefense > 0) {
+                Player.GetDamage(DamageClass.Melee) += (int)Player.statDefense * 0.01f;
+            }
+            if (KS_Inertia) {
+                Player.GetDamage(DamageClass.Melee) += Math.Abs(Player.velocity.X) * 0.05f;
+            }
+            if (KS_Executioner && Player.statLifeMax2 > 0) {
+                float missing = Math.Clamp(1f - ((float)Player.statLife / Player.statLifeMax2), 0f, 1f);
+                Player.GetDamage(DamageClass.Melee) += missing;
+            }
+            if (KS_BladeDancer) {
+                float moveBonus = Player.moveSpeed - 1f;
+                if (moveBonus > 0f) {
+                    EvasionChance += moveBonus;
+                    Player.moveSpeed = 1f;
+                }
+            }
+            if (KS_WarriorVanguard && Player.endurance > 0f) {
+                Player.GetArmorPenetration(DamageClass.Generic) += Player.endurance * 100f;
+                Player.endurance = 0f;
+            }
+            if (KS_Duelist) {
+                float pen = Player.GetArmorPenetration(DamageClass.Generic);
+                if (pen > 0f) {
+                    DuelistCritDamageBonus += pen * 0.01f; // +1% Crit Damage per 1 Armor Pen converted
+                    Player.GetArmorPenetration(DamageClass.Generic) -= pen;
+                }
+            }
+            if (KS_Colossus) {
+                Player.GetDamage(DamageClass.Melee) += 0.50f;
+                Player.GetCritChance(DamageClass.Melee) = -1000f;
+            }
+            if (KS_BloodKnight) {
+                Player.statDefense *= 0f;
+            }
+
+            // --- RANGER SCALING & CONVERSIONS ---
+            if (KS_Armorbane) {
+                float pen = Player.GetArmorPenetration(DamageClass.Generic);
+                if (pen > 0f) Player.GetDamage(DamageClass.Ranged) += (pen / 2f) * 0.01f;
+            }
+            if (KS_Tailwind) {
+                float moveBonus = Player.moveSpeed - 1f;
+                if (moveBonus > 0f) {
+                    Player.GetAttackSpeed(DamageClass.Ranged) += moveBonus;
+                    Player.moveSpeed = 1f;
+                }
+            }
+            if (KS_LethalMirage && EvasionChance > 0f) {
+                Player.GetDamage(DamageClass.Ranged) += EvasionChance;
+                EvasionChance = 0f;
+            }
+            if (KS_Lethality) {
+                float pen = Player.GetArmorPenetration(DamageClass.Generic);
+                if (pen > 0f) {
+                    Player.GetCritChance(DamageClass.Ranged) += pen;
+                    Player.GetArmorPenetration(DamageClass.Generic) -= pen;
+                }
+            }
+
+            // --- SORCERER SCALING & CONVERSIONS ---
+            if (KS_Archmage && Player.statManaMax2 > 0) {
+                Player.GetDamage(DamageClass.Magic) += (Player.statManaMax2 / 10) * 0.01f;
+            }
+            if (KS_VolatileShields && MaxEnergyShield > 0) {
+                Player.GetDamage(DamageClass.Magic) += (MaxEnergyShield / 10) * 0.02f;
+            }
+            if (KS_Haste) {
+                float moveBonus = Player.moveSpeed - 1f;
+                if (moveBonus > 0f) {
+                    Player.GetAttackSpeed(DamageClass.Magic) += moveBonus;
+                    Player.moveSpeed = 1f;
+                }
+            }
+            if (KS_SanguinePact && Player.lifeRegen > 0) {
+                Player.GetDamage(DamageClass.Magic) += Player.lifeRegen * 0.02f;
+            }
+            if (KS_Earthbind && (int)Player.statDefense > 0) {
+                Player.GetArmorPenetration(DamageClass.Generic) += (int)Player.statDefense;
+            }
+            if (KS_MeteorStrike && (int)Player.statDefense > 0) {
+                Player.GetCritChance(DamageClass.Magic) += (int)Player.statDefense;
+                Player.statDefense *= 0f;
+            }
+            if (KS_Apotheosis) {
+                Player.statLifeMax2 = 1;
+                Player.GetDamage(DamageClass.Magic) += 1.00f;
+            }
+
+            // --- SUMMONER SCALING & CONVERSIONS ---
+            if (KS_TurretPlating && Player.maxTurrets > 0) {
+                Player.statDefense += Player.maxTurrets * 2;
+            }
+            if (KS_Fortification) {
+                if (Player.maxTurrets > 0) Player.statDefense += Player.maxTurrets * 5;
+                Player.maxMinions = 0;
+            }
+            if (KS_Frontline) {
+                if (Player.maxMinions > 0) Player.statDefense += Player.maxMinions * 3;
+                Player.moveSpeed -= 0.20f;
+            }
+            if (KS_TheSingularity && Player.maxMinions > 1) {
+                Player.GetDamage(DamageClass.Summon) += (Player.maxMinions - 1) * 0.50f;
+                Player.maxMinions = 1;
+            }
+            if (KS_LoneSovereign) {
+                Player.maxMinions = Math.Min(Player.maxMinions, 1);
+                if (Player.maxMinions == 0 && !KS_SentryCommander && !KS_Fortification) Player.maxMinions = 1;
+                Player.GetDamage(DamageClass.Summon) += 1.00f;
+            }
+            if (KS_SummonerMomentum) {
+                float moveBonus = Player.moveSpeed - 1f;
+                if (moveBonus > 0f) {
+                    Player.GetAttackSpeed(DamageClass.Summon) += moveBonus;
+                    Player.moveSpeed = 1f;
+                }
+            }
+            if (KS_CruelLash) {
+                float speedBonus = Player.GetAttackSpeed(DamageClass.Summon) - 1f;
+                if (speedBonus > 0f) {
+                    BonusWhipDamage += speedBonus;
+                    Player.GetAttackSpeed(DamageClass.Summon) = 1f;
+                }
+            }
+            if (KS_LifeWeaver && Player.lifeRegen > 0) {
+                MaxWard += Player.lifeRegen * 10;
+            }
+            if (KS_SpiritOverflow && MaxWard > 0) {
+                Player.GetDamage(DamageClass.Summon) += (MaxWard / 10) * 0.02f;
+            }
+            if (KS_SummonerVanguard && (int)Player.statDefense > 0) {
+                Player.GetDamage(DamageClass.Summon) += (int)Player.statDefense * 0.01f;
+                Player.statDefense *= 0f;
+            }
+
+            // --- AMAZON PASS 2 MECHANICAL KEYSTONES ---
+            Player.GetModPlayer<AmazonPassivePlayer>().ApplyAmazonPass2(this);
+            // --- DRUID PASS 2 MECHANICAL KEYSTONES ---
+            Player.GetModPlayer<DruidPassivePlayer>().ApplyDruidPass2(this);
+            // --- Barbarian PASS 2 MECHANICAL KEYSTONES ---
+            Player.GetModPlayer<BarbarianPassivePlayer>().ApplyBarbarianPass2(this);
+            // --- Spellblade PASS 2 MECHANICAL KEYSTONES ---
+            Player.GetModPlayer<SpellbladePassivePlayer>().ApplySpellbladePass2(this);
+
+            // =========================================================================
             // ASCENDANCY TRANSFORMATIONS & PYRE MECHANICS
-            // ==========================================
+            // =========================================================================
             if (Player.HasBuff(ModContent.BuffType<FrigidGlimmerBuff>())) {
                 UpdateIcePaladinTransformation();
             } else {
@@ -405,7 +612,6 @@ namespace WarpedAtlas.Content.Players
                     if (shootDir.HasNaNs()) shootDir = new Vector2(Player.direction, 0f);
                     int tornadoDmg = (int)Player.GetDamage(DamageClass.Melee).ApplyTo(Math.Max(42, held.damage));
 
-                    // 1. Spawn the full animated Tome of Infinite Wisdom + Sand Elemental Cyclone
                     Projectile.NewProjectile(
                         Player.GetSource_ItemUse(held),
                         Player.Center + new Vector2(Player.direction * 28f, -10f),
@@ -416,7 +622,6 @@ namespace WarpedAtlas.Content.Players
                         Player.whoAmI
                     );
 
-                    // 2. Spawn the initial Tome of Infinite Wisdom wind bolt
                     int bolt = Projectile.NewProjectile(
                         Player.GetSource_ItemUse(held),
                         Player.Center,
@@ -431,12 +636,13 @@ namespace WarpedAtlas.Content.Players
                     }
                 }
             }
+        }
 
-            // ==========================================
-            // CAPPING AND REGENERATION 
-            // ==========================================
+        public override void PostUpdate() {
+            // Runs AFTER all ModPlayer.PostUpdateEquips() and Item.HoldItem() hooks
+            float wardCap = MaxWard * Math.Max(1f, WardOvercapMultiplier);
             if (CurrentEnergyShield > MaxEnergyShield) CurrentEnergyShield = MaxEnergyShield;
-            if (CurrentWard > MaxWard) CurrentWard = MaxWard;
+            if (CurrentWard > wardCap) CurrentWard = wardCap;
 
             if (EnergyShieldRechargeDelay > 0) {
                 EnergyShieldRechargeDelay--;
@@ -447,6 +653,52 @@ namespace WarpedAtlas.Content.Players
 
             if (EvasionChance > 0.75f) EvasionChance = 0.75f;
             if (Player.moveSpeed < 0.15f) Player.moveSpeed = 0.15f;
+        }
+
+        public override void UpdateLifeRegen() {
+            if (KS_BloodKnight && Player.itemAnimation > 0 && Player.lifeRegen > 0) {
+                Player.lifeRegen *= 2;
+            }
+        }
+
+        public override void UpdateBadLifeRegen() {
+            if (KS_SanguinePact || KS_LifeWeaver) {
+                if (Player.lifeRegen > 0) Player.lifeRegen = 0;
+                Player.lifeRegenTime = 0;
+            }
+        }
+
+        public override void ModifyItemScale(Item item, ref float scale) {
+            if (BonusWeaponScale > 0f && item.DamageType.CountsAsClass(DamageClass.Melee)) {
+                scale *= (1f + BonusWeaponScale);
+            }
+        }
+
+        public override bool CanConsumeAmmo(Item weapon, Item ammo) {
+            if (KS_EndlessQuiver) return false;
+            return base.CanConsumeAmmo(weapon, ammo);
+        }
+
+        public override void ModifyHitNPCWithItem(Item item, NPC target, ref NPC.HitModifiers modifiers) {
+            ApplyPassiveHitModifiers(item.DamageType, target, ref modifiers);
+        }
+
+        public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers) {
+            ApplyPassiveHitModifiers(proj.DamageType, target, ref modifiers);
+        }
+
+        private void ApplyPassiveHitModifiers(DamageClass damageType, NPC target, ref NPC.HitModifiers modifiers) {
+            if (KS_Colossus && damageType.CountsAsClass(DamageClass.Melee)) {
+                modifiers.DisableCrit();
+            }
+
+            if (KS_Duelist && DuelistCritDamageBonus > 0f) {
+                modifiers.CritDamage += DuelistCritDamageBonus;
+            }
+
+            if (KS_Assassin && damageType.CountsAsClass(DamageClass.Melee) && target.life >= target.lifeMax) {
+                modifiers.FinalDamage *= 2f;
+            }
         }
 
         private void UpdateEhecatlTornado() {
@@ -468,10 +720,9 @@ namespace WarpedAtlas.Content.Players
             }
 
             TornadoPulseTimer++;
-            // Launch homing Weather Pain miniature hurricanes every 45 ticks while in Tornado Form
             if (TornadoPulseTimer % 45 == 0 && Player.whoAmI == Main.myPlayer) {
                 SoundEngine.PlaySound(SoundID.Item43, Player.Center);
-                int galeDmg = (int)Player.GetDamage(DamageClass.Melee).ApplyTo(50 + Player.statDefense);
+                int galeDmg = (int)Player.GetDamage(DamageClass.Melee).ApplyTo(50 + (int)Player.statDefense);
                 int p = Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, new Vector2(Player.direction * 6f, -2f), ProjectileID.WeatherPainShot, galeDmg, 3f, Player.whoAmI);
                 if (p >= 0 && p < Main.maxProjectiles) {
                     Main.projectile[p].DamageType = DamageClass.Melee;
@@ -479,7 +730,7 @@ namespace WarpedAtlas.Content.Players
             }
 
             if (TornadoPulseTimer >= 15) {
-                int dmg = (int)Player.GetDamage(DamageClass.Melee).ApplyTo(45 + Player.statDefense);
+                int dmg = (int)Player.GetDamage(DamageClass.Melee).ApplyTo(45 + (int)Player.statDefense);
                 for (int i = 0; i < Main.maxNPCs; i++) {
                     NPC npc = Main.npc[i];
                     if (npc.active && !npc.friendly && npc.lifeMax > 5 && !npc.dontTakeDamage) {
@@ -578,7 +829,7 @@ namespace WarpedAtlas.Content.Players
                 d.noGravity = true;
             }
 
-            int baseDmg = (int)(Player.GetDamage(DamageClass.Melee).ApplyTo(isHeavySlam ? 95 : 60)) + (Player.statDefense * 2);
+            int baseDmg = (int)(Player.GetDamage(DamageClass.Melee).ApplyTo(isHeavySlam ? 95 : 60)) + ((int)Player.statDefense * 2);
             int spikeCount = isHeavySlam ? 8 : 5;
             int[] dirs = isHeavySlam ? new int[] { -1, 1 } : new int[] { Player.direction };
 
@@ -643,7 +894,6 @@ namespace WarpedAtlas.Content.Players
                 Main.spriteBatch.Draw(paladinTex, drawPos, sourceRect, new Color(150, 230, 255), Player.fullRotation, origin, 1.12f, effects, 0f);
             }
 
-            // PROPERLY SLICED SAND ELEMENTAL & APPRENTICE STORM TORNADO AROUND THE PLAYER
             if (Player.HasBuff(ModContent.BuffType<EhecatlVortexBuff>())) {
                 Main.instance.LoadProjectile(ProjectileID.SandnadoFriendly);
                 Main.instance.LoadProjectile(ProjectileID.DD2ApprenticeStorm);
@@ -658,9 +908,7 @@ namespace WarpedAtlas.Content.Players
                 Vector2 drawPos = Player.Center - Main.screenPosition + new Vector2(0f, Player.gfxOffY);
                 float sway = (float)Math.Sin(Main.GameUpdateCount * 0.15f) * 0.08f;
 
-                // Outer Sand Elemental Cyclone (Emerald-Tinted)
                 Main.spriteBatch.Draw(sandTex, drawPos, sandFrame, new Color(100, 255, 185, 160), sway, sandFrame.Size() * 0.5f, new Vector2(1.05f, 0.85f), SpriteEffects.None, 0f);
-                // Inner Tome of Infinite Wisdom Whirlwind Core
                 Main.spriteBatch.Draw(stormTex, drawPos, stormFrame, new Color(210, 255, 245, 200), -sway, stormFrame.Size() * 0.5f, new Vector2(0.90f, 0.78f), SpriteEffects.FlipHorizontally, 0f);
             }
         }
@@ -668,6 +916,8 @@ namespace WarpedAtlas.Content.Players
         public override bool FreeDodge(Player.HurtInfo info) {
             if (EvasionChance > 0f && Main.rand.NextFloat() < EvasionChance) {
                 Player.SetImmuneTimeForAllTypes(45);
+                Player.GetModPlayer<AmazonPassivePlayer>().OnPlayerEvaded();
+                Player.GetModPlayer<DruidPassivePlayer>().OnPlayerEvaded();
                 for (int i = 0; i < 10; i++) Dust.NewDust(Player.position, Player.width, Player.height, DustID.Smoke);
                 return true;
             }
@@ -718,14 +968,20 @@ namespace WarpedAtlas.Content.Players
         }
 
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone) {
-            bool isMinionOrSentry = proj.minion || ProjectileID.Sets.MinionShot[proj.type] || proj.sentry || ProjectileID.Sets.SentryShot[proj.type] || proj.DamageType == DamageClass.Summon;
+            // Exclude DruidPrimalDamageClass projectiles so Spirit Ward leech follows each relic's explicit DruidWardPolicy
+            bool isPrimalProj = proj.DamageType == ModContent.GetInstance<DruidPrimalDamageClass>();
+            bool isMinionOrSentry = !isPrimalProj && (proj.minion || ProjectileID.Sets.MinionShot[proj.type] || proj.sentry || ProjectileID.Sets.SentryShot[proj.type] || proj.DamageType.CountsAsClass(DamageClass.Summon));
 
             if (isMinionOrSentry) {
-                if (MaxWard > 0 && CurrentWard < MaxWard) {
-                    CurrentWard = Math.Min(MaxWard, CurrentWard + hit.Damage * 0.10f);
-                }
-                if (KS_SymbioticLink) {
-                    CurrentWard = Math.Min(MaxWard, CurrentWard + hit.Damage * 0.25f);
+                float wardCap = MaxWard * Math.Max(1f, WardOvercapMultiplier);
+                bool isWhip = ProjectileID.Sets.IsAWhip[proj.type];
+
+                if (MaxWard > 0 && CurrentWard < wardCap) {
+                    float leechPct = KS_SymbioticLink ? 1.00f : (HasSovereignChain && isWhip ? 0.15f : 0.10f);
+                    float targetCap = (HasSovereignChain && isWhip) ? wardCap : MaxWard;
+                    if (CurrentWard < targetCap) {
+                        CurrentWard = Math.Min(targetCap, CurrentWard + damageDone * leechPct);
+                    }
                 }
 
                 // SUMMONER #2 NORTH (Tlaloc): Lightning Arc between Player and Critting Minion
@@ -747,7 +1003,7 @@ namespace WarpedAtlas.Content.Players
                     }
                 }
 
-                // SUMMONER #1 EAST (Xochiquetzal Briars): Erupt 3 Visible Animated Blood-Thorn Briar Spikes beneath enemy
+                // SUMMONER #1 EAST (Xochiquetzal Briars)
                 if (Asc_PlantSummonerOffense && EastProcCooldown <= 0 && proj.type != ModContent.ProjectileType<XochiquetzalBriarSpikeProj>() && Player.whoAmI == Main.myPlayer) {
                     EastProcCooldown = 24;
                     int briarDmg = (int)Player.GetDamage(DamageClass.Summon).ApplyTo(Math.Max(35, hit.Damage * 0.65f));
@@ -766,7 +1022,7 @@ namespace WarpedAtlas.Content.Players
                     }
                 }
 
-                // SUMMONER #2 EAST (Tlaloc Storm Call): Call down vertical sky-to-ground thunderbolts
+                // SUMMONER #2 EAST (Tlaloc Storm Call)
                 if (Asc_LightningSummonerOffense && EastProcCooldown <= 0 && Player.whoAmI == Main.myPlayer) {
                     EastProcCooldown = 26;
                     Vector2 skyPos = target.Center + new Vector2(Main.rand.NextFloat(-40f, 40f), -260f);
@@ -776,7 +1032,7 @@ namespace WarpedAtlas.Content.Players
                 }
             }
 
-            // RANGER #1 EAST (Xiuhtecuhtli Eruption): Every 3rd Ranged hit erupts a Volcanic Geyser + Solar Blast
+            // RANGER #1 EAST (Xiuhtecuhtli Eruption)
             if (Asc_FireRangerOffense && proj.DamageType == DamageClass.Ranged && proj.type != ProjectileID.GeyserTrap && proj.type != ProjectileID.SolarWhipSwordExplosion && Player.whoAmI == Main.myPlayer) {
                 target.AddBuff(BuffID.OnFire3, 180);
                 FireRangerHitCounter++;
@@ -793,7 +1049,7 @@ namespace WarpedAtlas.Content.Players
                 }
             }
 
-            // RANGER #2 EAST (Ollin Velocity): Ranged Crit grants Chrono-Surge + Temporal Piercer
+            // RANGER #2 EAST (Ollin Velocity)
             if (Asc_TimeRangerOffense && proj.DamageType == DamageClass.Ranged && hit.Crit && EastProcCooldown <= 0 && Player.whoAmI == Main.myPlayer) {
                 EastProcCooldown = 25;
                 Player.AddBuff(ModContent.BuffType<OllinChronoSurgeBuff>(), 180);
@@ -805,7 +1061,7 @@ namespace WarpedAtlas.Content.Players
                 }
             }
 
-            // SUMMONER #1 NORTH (Xochiquetzal): Sprout Life Fruit on kill or Boss Hit
+            // SUMMONER #1 NORTH (Xochiquetzal)
             if (Asc_PlantSummoner && Player.whoAmI == Main.myPlayer) {
                 bool killedTarget = target.life <= 0;
                 if ((killedTarget && Main.rand.NextFloat() < 0.40f) || (target.boss && Main.rand.NextFloat() < 0.16f)) {
@@ -814,8 +1070,12 @@ namespace WarpedAtlas.Content.Players
                 }
             }
 
-            // SORCERER #1 NORTH & EAST (Xiuhcoatl): Self-pyre + Solar Combustion on Burning Targets
-            if (proj.DamageType == DamageClass.Magic) {
+            // SORCERER KEYSTONES & ASCENDANCY (Elementalist, Xiuhcoatl, Tezcatlipoca, Overload)
+            if (proj.DamageType.CountsAsClass(DamageClass.Magic)) {
+                if (KS_Elementalist) {
+                    target.AddBuff(BuffID.OnFire3, 300);
+                }
+
                 if (Asc_FlameSorcererOffense && (target.HasBuff(BuffID.OnFire) || target.HasBuff(BuffID.OnFire3) || target.HasBuff(BuffID.Daybreak)) && EastProcCooldown <= 0 && Player.whoAmI == Main.myPlayer) {
                     EastProcCooldown = 24;
                     Projectile.NewProjectile(Player.GetSource_FromThis(), target.Center, Vector2.Zero, ProjectileID.SolarWhipSwordExplosion, (int)(hit.Damage * 0.75f), 4f, Player.whoAmI, 0f, 0.9f);
@@ -827,44 +1087,64 @@ namespace WarpedAtlas.Content.Players
                         Player.AddBuff(ModContent.BuffType<XiuhcoatlPyreDebuff>(), 240);
                     }
                 }
-            }
 
-            // SORCERER #2 NORTH & EAST (Tezcatlipoca): Living Lightning on Crit + Chain Lightning on Hit
-            if (proj.DamageType == DamageClass.Magic && Player.whoAmI == Main.myPlayer) {
-                if (Asc_LightningSorcerer && hit.Crit && proj.type != ModContent.ProjectileType<LivingLightningOrbProj>() && LightningOrbCooldown <= 0) {
-                    LightningOrbCooldown = 18;
-                    SoundEngine.PlaySound(SoundID.Item94, target.Center);
-                    Vector2 spawnVel = Main.rand.NextVector2CircularEdge(6f, 6f);
-                    Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, spawnVel, ModContent.ProjectileType<LivingLightningOrbProj>(), (int)(hit.Damage * 0.65f), 2f, Player.whoAmI);
-                }
+                if (Player.whoAmI == Main.myPlayer) {
+                    if (Asc_LightningSorcerer && hit.Crit && proj.type != ModContent.ProjectileType<LivingLightningOrbProj>() && LightningOrbCooldown <= 0) {
+                        LightningOrbCooldown = 18;
+                        SoundEngine.PlaySound(SoundID.Item94, target.Center);
+                        Vector2 spawnVel = Main.rand.NextVector2CircularEdge(6f, 6f);
+                        Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, spawnVel, ModContent.ProjectileType<LivingLightningOrbProj>(), (int)(hit.Damage * 0.65f), 2f, Player.whoAmI);
+                    }
 
-                if (Asc_LightningSorcererOffense && EastProcCooldown <= 0) {
-                    EastProcCooldown = 22;
-                    int chains = 0;
-                    for (int i = 0; i < Main.maxNPCs && chains < 3; i++) {
-                        NPC other = Main.npc[i];
-                        if (other.active && !other.friendly && other.whoAmI != target.whoAmI && other.lifeMax > 5 && !other.dontTakeDamage) {
-                            if (Vector2.Distance(other.Center, target.Center) < 280f) {
-                                chains++;
-                                Projectile.NewProjectile(Player.GetSource_FromThis(), target.Center, Vector2.Zero, ModContent.ProjectileType<TlalocArcVisualProj>(), 0, 0f, Player.whoAmI, other.Center.X, other.Center.Y);
-                                Player.ApplyDamageToNPC(other, (int)(hit.Damage * 0.45f), 1f, 0, crit: false);
+                    if (Asc_LightningSorcererOffense && EastProcCooldown <= 0) {
+                        EastProcCooldown = 22;
+                        int chains = 0;
+                        for (int i = 0; i < Main.maxNPCs && chains < 3; i++) {
+                            NPC other = Main.npc[i];
+                            if (other.active && !other.friendly && other.whoAmI != target.whoAmI && other.lifeMax > 5 && !other.dontTakeDamage) {
+                                if (Vector2.Distance(other.Center, target.Center) < 280f) {
+                                    chains++;
+                                    Projectile.NewProjectile(Player.GetSource_FromThis(), target.Center, Vector2.Zero, ModContent.ProjectileType<TlalocArcVisualProj>(), 0, 0f, Player.whoAmI, other.Center.X, other.Center.Y);
+                                    Player.ApplyDamageToNPC(other, (int)(hit.Damage * 0.45f), 1f, 0, crit: false);
+                                }
+                            }
+                        }
+                    }
+
+                    // Overload: Shatter full Energy Shield into a 160px AoE arcane blast
+                    if (KS_Overload && MaxEnergyShield > 0 && CurrentEnergyShield >= MaxEnergyShield - 1f) {
+                        int blastDmg = (int)Player.GetDamage(DamageClass.Magic).ApplyTo(MaxEnergyShield);
+                        CurrentEnergyShield = 0f;
+                        EnergyShieldRechargeDelay = 180;
+                        SoundEngine.PlaySound(SoundID.Item14, target.Center);
+
+                        for (int d = 0; d < 22; d++) {
+                            Vector2 vel = Vector2.UnitX.RotatedBy(MathHelper.TwoPi * d / 22f) * 6f;
+                            Dust dust = Dust.NewDustPerfect(target.Center, DustID.Electric, vel, 80, Color.Cyan, 1.6f);
+                            dust.noGravity = true;
+                        }
+
+                        for (int i = 0; i < Main.maxNPCs; i++) {
+                            NPC enemy = Main.npc[i];
+                            if (enemy.active && !enemy.friendly && enemy.lifeMax > 5 && !enemy.dontTakeDamage && Vector2.Distance(enemy.Center, target.Center) <= 160f) {
+                                enemy.SimpleStrikeNPC(blastDmg, enemy.Center.X >= target.Center.X ? 1 : -1);
                             }
                         }
                     }
                 }
             }
-
-            if (KS_Overload && proj.DamageType == DamageClass.Magic && CurrentEnergyShield == MaxEnergyShield && MaxEnergyShield > 0) {
-                target.SimpleStrikeNPC((int)MaxEnergyShield, 0);
-                CurrentEnergyShield = 0;
-                EnergyShieldRechargeDelay = 180;
-                SoundEngine.PlaySound(SoundID.Item14, Player.Center);
-            }
         }
 
         public static bool IsSpellTome(Item item) {
-            int[] tomes = { ItemID.WaterBolt, ItemID.BookofSkulls, ItemID.DemonScythe, ItemID.CrystalStorm, ItemID.CursedFlames, ItemID.GoldenShower, ItemID.MagnetSphere, ItemID.LunarFlareBook };
-            return tomes.Contains(item.type);
+            if (item.ModItem is Items.Uniques.ISorcererSpecItem spec && spec.Specialization == Items.Uniques.SorcererSpec.SpellTome)
+                return true;
+
+            int[] tomes = {
+                ItemID.WaterBolt, ItemID.BookofSkulls, ItemID.DemonScythe,
+                ItemID.CrystalStorm, ItemID.CursedFlames, ItemID.GoldenShower,
+                ItemID.MagnetSphere, ItemID.RazorbladeTyphoon, ItemID.LunarFlareBook
+            };
+            return tomes.Contains(item.type) || item.type == ModContent.ItemType<AncientDoom>();
         }
 
         public override void ModifyWeaponDamage(Item item, ref StatModifier damage) {
@@ -899,11 +1179,25 @@ namespace WarpedAtlas.Content.Players
 
             tag["HighestUnlockedAct"] = HighestUnlockedAct;
             tag["HighestUnlockedZone"] = HighestUnlockedZone;
+            tag["TempleStoryCleared"] = TempleStoryCleared;
+            tag["TempleHighestLayer"] = TempleHighestLayer;
+            tag["TempleSanctumKeystones"] = TempleSanctumKeystones;
+            tag["ColosseumCurrentRank"] = ColosseumCurrentRank;
+            tag["ColosseumPrestigeTier"] = ColosseumPrestigeTier;
+            tag["WarGolemSurvived"] = WarGolemSurvived;
+            tag["BossRushBestTier"] = BossRushBestTier;
         }
 
         public override void LoadData(TagCompound tag) {
             EnsureArraysInitialized();
             ChosenClass = tag.GetString("ChosenClass");
+            TempleStoryCleared = tag.GetBool("TempleStoryCleared");
+            TempleHighestLayer = Math.Max(1, tag.GetInt("TempleHighestLayer"));
+            TempleSanctumKeystones = tag.GetInt("TempleSanctumKeystones");
+            ColosseumCurrentRank = tag.ContainsKey("ColosseumCurrentRank") ? Math.Clamp(tag.GetInt("ColosseumCurrentRank"), 1, 25) : 25;
+            ColosseumPrestigeTier = tag.GetInt("ColosseumPrestigeTier");
+            WarGolemSurvived = tag.GetBool("WarGolemSurvived");
+            BossRushBestTier = tag.GetInt("BossRushBestTier");
             if (tag.ContainsKey("ChosenAscendancy")) ChosenAscendancy = tag.GetString("ChosenAscendancy");
             HasOnboarded = tag.GetBool("HasOnboarded");
             if (tag.ContainsKey("Level")) Level = tag.GetInt("Level");
@@ -940,6 +1234,34 @@ namespace WarpedAtlas.Content.Players
                 for (int i = 0; i < Math.Min(100, savedStash.Count); i++) {
                     StashItems[i] = ItemIO.Load(savedStash[i]) ?? new Item();
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Enables vanilla Terraria minions and sentries to roll critical strikes using Summon Crit Chance from the Passive Tree.
+    /// </summary>
+    public class SummonCritGlobalProjectile : GlobalProjectile
+    {
+        public override void ModifyHitNPC(Projectile projectile, NPC target, ref NPC.HitModifiers modifiers) {
+            if (!projectile.friendly || projectile.owner < 0 || projectile.owner >= Main.maxPlayers)
+                return;
+
+            bool isMinionOrSentry = projectile.minion
+                || projectile.sentry
+                || ProjectileID.Sets.MinionShot[projectile.type]
+                || ProjectileID.Sets.SentryShot[projectile.type];
+
+            if (!isMinionOrSentry)
+                return;
+
+            Player owner = Main.player[projectile.owner];
+            if (owner == null || !owner.active)
+                return;
+
+            float summonCrit = owner.GetTotalCritChance(DamageClass.Summon);
+            if (summonCrit > 0f && Main.rand.NextFloat(100f) < summonCrit) {
+                modifiers.SetCrit();
             }
         }
     }

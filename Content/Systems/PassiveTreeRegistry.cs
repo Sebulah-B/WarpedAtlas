@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
-using WarpedAtlas.Content.Players;
+using WarpedAtlas.Content;
+using WarpedAtlas.Content.Classes;
 
 namespace WarpedAtlas.Content.Systems
 {
@@ -48,6 +49,10 @@ namespace WarpedAtlas.Content.Systems
             RangerPassiveTree.Build();
             SorcererPassiveTree.Build();
             SummonerPassiveTree.Build();
+            DruidPassiveTree.Build();
+            AmazonPassiveTree.Build();
+            BarbarianPassiveTree.Build();
+            SpellbladePassiveTree.Build();
         }
 
         public static void AddNode(int id, string name, string desc, Point gridCoord, int iconId, NodeType type, Action<Player> def, Action<Player> off) {

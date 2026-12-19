@@ -28,6 +28,8 @@ namespace WarpedAtlas.Content.Items.Uniques
         }
 
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
+            // Remove vanilla .hjson Tooltip0, Tooltip1, etc. so Unique mechanics and flavor text only render once
+            tooltips.RemoveAll(line => line.Mod == "Terraria" && line.Name.StartsWith("Tooltip"));
             var nameLine = tooltips.Find(l => l.Name == "ItemName" && l.Mod == "Terraria");
             if (nameLine != null) {
                 nameLine.OverrideColor = UniqueColor;

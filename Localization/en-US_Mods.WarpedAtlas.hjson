@@ -577,6 +577,1087 @@ Items: {
 		DisplayName: Tzitzimitl Eclipse Idol
 		Tooltip: ""
 	}
+
+	Whirlwind: {
+		DisplayName: Whirlwind
+		Tooltip: ""
+	}
+
+	GoldenKnightHelm: {
+		DisplayName: Golden Knight Helm
+		Tooltip:
+			'''
+			+8% Melee Critical Strike Chance
+			Enemies are more likely to target you
+			'''
+	}
+
+	GoldenKnightGreaves: {
+		DisplayName: Golden Knight Greaves
+		Tooltip:
+			'''
+			+12% Movement Speed
+			+10% Melee Attack Speed
+			'''
+	}
+
+	GoldenKnightPlate: {
+		DisplayName: Golden Knight Plate
+		Tooltip:
+			'''
+			+12% Melee Damage
+			+50 Maximum Life
+			'''
+	}
+
+	WarBannerOfTheChampion: {
+		DisplayName: War Banner of the Champion
+		Tooltip:
+			'''
+			+10% Damage and +20 Armor Penetration
+			Projects a 40-tile Champion Aura that grants up to +20% Damage and +12% Attack Speed based on enemy proximity
+			'''
+	}
+
+	ColosseumChampionGreaves: {
+		Tooltip: ""
+		DisplayName: Colosseum Champion Greaves
+	}
+
+	ColosseumChampionHelm: {
+		DisplayName: Colosseum Champion Helm
+		Tooltip: ""
+	}
+
+	ColosseumChampionPlate: {
+		DisplayName: Colosseum Champion Plate
+		Tooltip: ""
+	}
+
+	CoreOfTheWarGolem: {
+		DisplayName: Core Of The War Golem
+		Tooltip: ""
+	}
+
+	ObsidianHeartOfTonatiuh: {
+		DisplayName: Obsidian Heart Of Tonatiuh
+		Tooltip: ""
+	}
+
+	SpursOfTheUndefeatedKing: {
+		DisplayName: Spurs Of The Undefeated King
+		Tooltip: ""
+	}
+
+	SunForgedCuirass: {
+		DisplayName: Sun Forged Cuirass
+		Tooltip: ""
+	}
+
+	SunForgedGreaves: {
+		DisplayName: Sun Forged Greaves
+		Tooltip: ""
+	}
+
+	SunForgedMask: {
+		DisplayName: Sun Forged Mask
+		Tooltip: ""
+	}
+
+	WarForgedCarapace: {
+		DisplayName: War Forged Carapace
+		Tooltip: ""
+	}
+
+	WarForgedTreads: {
+		DisplayName: War Forged Treads
+		Tooltip: ""
+	}
+
+	WarForgedVisor: {
+		DisplayName: War Forged Visor
+		Tooltip: ""
+	}
+
+	WraithTouchedShroud: {
+		DisplayName: Wraith Touched Shroud
+		Tooltip: ""
+	}
+
+	FangOfTheBloodMoon: {
+		DisplayName: Fang Of The Blood Moon
+		Tooltip: ""
+	}
+
+	MoonboundClaw: {
+		DisplayName: Moonbound Claw
+		Tooltip: ""
+	}
+
+	ObsidianAtlatl: {
+		DisplayName: Obsidian Atlatl
+		Tooltip: ""
+	}
+
+	SpearOfTheFiveSuns: {
+		DisplayName: Spear Of The Five Suns
+		Tooltip: ""
+	}
+
+	AlphasEclipse: {
+		DisplayName: Alphas Eclipse
+		Tooltip: ""
+	}
+
+	BronzePilum: {
+		DisplayName: Bronze Pilum
+		Tooltip: ""
+	}
+
+	FenrirsMaw: {
+		DisplayName: Fenrirs Maw
+		Tooltip: ""
+	}
+
+	GlacialTrident: {
+		DisplayName: Glacial Trident
+		Tooltip: ""
+	}
+
+	HallowedSkewer: {
+		DisplayName: Hallowed Skewer
+		Tooltip: ""
+	}
+
+	JackalsMuzzle: {
+		DisplayName: Jackals Muzzle
+		Tooltip: ""
+	}
+
+	SilvermoonCrescent: {
+		DisplayName: Silvermoon Crescent
+		Tooltip: ""
+	}
+
+	StormTippedJavelin: {
+		DisplayName: Storm Tipped Javelin
+		Tooltip: ""
+	}
+
+	SunPiercerJavelin: {
+		DisplayName: Sun Piercer Javelin
+		Tooltip: ""
+	}
+
+	TectonicHide: {
+		DisplayName: Tectonic Hide
+		Tooltip: ""
+	}
+
+	TlalocsFury: {
+		DisplayName: Tlalocs Fury
+		Tooltip: ""
+	}
+
+	VenomfangPelt: {
+		DisplayName: Venomfang Pelt
+		Tooltip: ""
+	}
+
+	GreatOnesCowl: {
+		DisplayName: Great Ones Cowl
+		Tooltip: ""
+	}
+
+	GreatOnesPelt: {
+		DisplayName: Great Ones Pelt
+		Tooltip: ""
+	}
+
+	GreatOnesTreads: {
+		DisplayName: Great Ones Treads
+		Tooltip: ""
+	}
+
+	MantleOfLegendsCirclet: {
+		DisplayName: Mantle Of Legends Circlet
+		Tooltip: ""
+	}
+
+	MantleOfLegendsCuirass: {
+		DisplayName: Mantle Of Legends Cuirass
+		Tooltip: ""
+	}
+
+	MantleOfLegendsTreads: {
+		DisplayName: Mantle Of Legends Treads
+		Tooltip: ""
+	}
+
+	ThousandScreamsGreaves: {
+		DisplayName: Thousand Screams Greaves
+		Tooltip: ""
+	}
+
+	ThousandScreamsHarness: {
+		DisplayName: Thousand Screams Harness
+		Tooltip: ""
+	}
+
+	ThousandScreamsVisage: {
+		DisplayName: Thousand Screams Visage
+		Tooltip: ""
+	}
+
+	AstralSpireMask: {
+		DisplayName: Astral Spire Mask
+		Tooltip: ""
+	}
+
+	AstralSpirePants: {
+		DisplayName: Astral Spire Pants
+		Tooltip: ""
+	}
+
+	AstralSpireRobe: {
+		DisplayName: Astral Spire Robe
+		Tooltip: ""
+	}
+
+	FifthSunCrown: {
+		DisplayName: Fifth Sun Crown
+		Tooltip: ""
+	}
+
+	FifthSunLeggings: {
+		DisplayName: Fifth Sun Leggings
+		Tooltip: ""
+	}
+
+	FifthSunMantle: {
+		DisplayName: Fifth Sun Mantle
+		Tooltip: ""
+	}
+
+	ForbiddenLibraryHat: {
+		DisplayName: Forbidden Library Hat
+		Tooltip: ""
+	}
+
+	ForbiddenLibraryRobe: {
+		DisplayName: Forbidden Library Robe
+		Tooltip: ""
+	}
+
+	ForbiddenLibraryTrousers: {
+		DisplayName: Forbidden Library Trousers
+		Tooltip: ""
+	}
+
+	MictlanChoirGreaves: {
+		DisplayName: Mictlan Choir Greaves
+		Tooltip: ""
+	}
+
+	MictlanChoirHood: {
+		DisplayName: Mictlan Choir Hood
+		Tooltip: ""
+	}
+
+	MictlanChoirVestment: {
+		DisplayName: Mictlan Choir Vestment
+		Tooltip: ""
+	}
+
+	EndlessHiveCarapace: {
+		DisplayName: Endless Hive Carapace
+		Tooltip: ""
+	}
+
+	EndlessHiveGreaves: {
+		DisplayName: Endless Hive Greaves
+		Tooltip: ""
+	}
+
+	EndlessHiveMask: {
+		DisplayName: Endless Hive Mask
+		Tooltip: ""
+	}
+
+	FeatheredGaleGreaves: {
+		DisplayName: Feathered Gale Greaves
+		Tooltip: ""
+	}
+
+	FeatheredGaleHood: {
+		DisplayName: Feathered Gale Hood
+		Tooltip: ""
+	}
+
+	FeatheredGaleTunic: {
+		DisplayName: Feathered Gale Tunic
+		Tooltip: ""
+	}
+
+	LoneHarbingerCrown: {
+		DisplayName: Lone Harbinger Crown
+		Tooltip: ""
+	}
+
+	LoneHarbingerGreaves: {
+		DisplayName: Lone Harbinger Greaves
+		Tooltip: ""
+	}
+
+	LoneHarbingerPlate: {
+		DisplayName: Lone Harbinger Plate
+		Tooltip: ""
+	}
+
+	MenagerieGarb: {
+		DisplayName: Menagerie Garb
+		Tooltip: ""
+	}
+
+	MenagerieMask: {
+		DisplayName: Menagerie Mask
+		Tooltip: ""
+	}
+
+	MenageriePants: {
+		DisplayName: Menagerie Pants
+		Tooltip: ""
+	}
+
+	ObsidianArbalestBrigandine: {
+		DisplayName: Obsidian Arbalest Brigandine
+		Tooltip: ""
+	}
+
+	ObsidianArbalestGreaves: {
+		DisplayName: Obsidian Arbalest Greaves
+		Tooltip: ""
+	}
+
+	ObsidianArbalestHelm: {
+		DisplayName: Obsidian Arbalest Helm
+		Tooltip: ""
+	}
+
+	PaleHorizonCoat: {
+		DisplayName: Pale Horizon Coat
+		Tooltip: ""
+	}
+
+	PaleHorizonGreaves: {
+		DisplayName: Pale Horizon Greaves
+		Tooltip: ""
+	}
+
+	PaleHorizonScope: {
+		DisplayName: Pale Horizon Scope
+		Tooltip: ""
+	}
+
+	SearingCrucibleBoots: {
+		DisplayName: Searing Crucible Boots
+		Tooltip: ""
+	}
+
+	SearingCrucibleMask: {
+		DisplayName: Searing Crucible Mask
+		Tooltip: ""
+	}
+
+	SearingCrucibleRig: {
+		DisplayName: Searing Crucible Rig
+		Tooltip: ""
+	}
+
+	SovereignLashGreaves: {
+		DisplayName: Sovereign Lash Greaves
+		Tooltip: ""
+	}
+
+	SovereignLashHelm: {
+		DisplayName: Sovereign Lash Helm
+		Tooltip: ""
+	}
+
+	SovereignLashMail: {
+		DisplayName: Sovereign Lash Mail
+		Tooltip: ""
+	}
+
+	AlphaFangNecklace: {
+		DisplayName: Alpha Fang Necklace
+		Tooltip: ""
+	}
+
+	AtlatlWristguard: {
+		DisplayName: Atlatl Wristguard
+		Tooltip: ""
+	}
+
+	BrambleFangClaw: {
+		DisplayName: Bramble Fang Claw
+		Tooltip: ""
+	}
+
+	BrambleStalkerTotem: {
+		DisplayName: Bramble Stalker Totem
+		Tooltip: ""
+	}
+
+	BriarhideGreaves: {
+		DisplayName: Briarhide Greaves
+		Tooltip: ""
+	}
+
+	BriarhideHarness: {
+		DisplayName: Briarhide Harness
+		Tooltip: ""
+	}
+
+	BriarhideMask: {
+		DisplayName: Briarhide Mask
+		Tooltip: ""
+	}
+
+	EclipseTotem: {
+		DisplayName: Eclipse Totem
+		Tooltip: ""
+	}
+
+	HeartOfTheFeralPack: {
+		DisplayName: Heart Of The Feral Pack
+		Tooltip: ""
+	}
+
+	HuntressBrigandine: {
+		DisplayName: Huntress Brigandine
+		Tooltip: ""
+	}
+
+	HuntressGreaves: {
+		DisplayName: Huntress Greaves
+		Tooltip: ""
+	}
+
+	HuntressHeadband: {
+		DisplayName: Huntress Headband
+		Tooltip: ""
+	}
+
+	IronJavelinSpear: {
+		DisplayName: Iron Javelin Spear
+		Tooltip: ""
+	}
+
+	IronWolfClaw: {
+		DisplayName: Iron Wolf Claw
+		Tooltip: ""
+	}
+
+	LancerEmblem: {
+		DisplayName: Lancer Emblem
+		Tooltip: ""
+	}
+
+	LunarAlphaTotem: {
+		DisplayName: Lunar Alpha Totem
+		Tooltip: ""
+	}
+
+	MoonbarkCrown: {
+		DisplayName: Moonbark Crown
+		Tooltip: ""
+	}
+
+	MoonbarkMantle: {
+		DisplayName: Moonbark Mantle
+		Tooltip: ""
+	}
+
+	MoonbarkTreads: {
+		DisplayName: Moonbark Treads
+		Tooltip: ""
+	}
+
+	MoonlitPeltCharm: {
+		DisplayName: Moonlit Pelt Charm
+		Tooltip: ""
+	}
+
+	ObsidianBearMaul: {
+		DisplayName: Obsidian Bear Maul
+		Tooltip: ""
+	}
+
+	ObsidianLanceSpear: {
+		DisplayName: Obsidian Lance Spear
+		Tooltip: ""
+	}
+
+	PrimalEmblem: {
+		DisplayName: Primal Emblem
+		Tooltip: ""
+	}
+
+	QuetzalHarpoonSpear: {
+		DisplayName: Quetzal Harpoon Spear
+		Tooltip: ""
+	}
+
+	QuiverOfTheAtlatl: {
+		DisplayName: Quiver Of The Atlatl
+		Tooltip: ""
+	}
+
+	SkirmisherCuirass: {
+		DisplayName: Skirmisher Cuirass
+		Tooltip: ""
+	}
+
+	SkirmisherHelm: {
+		DisplayName: Skirmisher Helm
+		Tooltip: ""
+	}
+
+	SkirmisherTreads: {
+		DisplayName: Skirmisher Treads
+		Tooltip: ""
+	}
+
+	SolarLupineClaw: {
+		DisplayName: Solar Lupine Claw
+		Tooltip: ""
+	}
+
+	SolarPartisanSpear: {
+		DisplayName: Solar Partisan Spear
+		Tooltip: ""
+	}
+
+	StormcallerBracer: {
+		DisplayName: Stormcaller Bracer
+		Tooltip: ""
+	}
+
+	TimberWolfTotem: {
+		DisplayName: Timber Wolf Totem
+		Tooltip: ""
+	}
+
+	UrsineHeartstone: {
+		DisplayName: Ursine Heartstone
+		Tooltip: ""
+	}
+
+	ValkyrieCirclet: {
+		DisplayName: Valkyrie Circlet
+		Tooltip: ""
+	}
+
+	ValkyrieGreaves: {
+		DisplayName: Valkyrie Greaves
+		Tooltip: ""
+	}
+
+	ValkyriePlate: {
+		DisplayName: Valkyrie Plate
+		Tooltip: ""
+	}
+
+	ValkyriePlume: {
+		DisplayName: Valkyrie Plume
+		Tooltip: ""
+	}
+
+	ValkyriesGaleMantle: {
+		DisplayName: Valkyries Gale Mantle
+		Tooltip: ""
+	}
+
+	WildpeltCowl: {
+		DisplayName: Wildpelt Cowl
+		Tooltip: ""
+	}
+
+	WildpeltJerkin: {
+		DisplayName: Wildpelt Jerkin
+		Tooltip: ""
+	}
+
+	WildpeltLeggings: {
+		DisplayName: Wildpelt Leggings
+		Tooltip: ""
+	}
+
+	BoneCrusherMace: {
+		DisplayName: Bone Crusher Mace
+		Tooltip: ""
+	}
+
+	CrimsonCleaverAxe: {
+		DisplayName: Crimson Cleaver Axe
+		Tooltip: ""
+	}
+
+	HallowedWarhammer: {
+		DisplayName: Hallowed Warhammer
+		Tooltip: ""
+	}
+
+	IronGreatmaul: {
+		DisplayName: Iron Greatmaul
+		Tooltip: ""
+	}
+
+	IronWarAxe: {
+		DisplayName: Iron War Axe
+		Tooltip: ""
+	}
+
+	ObsidianGreatAxe: {
+		DisplayName: Obsidian Great Axe
+		Tooltip: ""
+	}
+
+	SolarReaverAxe: {
+		DisplayName: Solar Reaver Axe
+		Tooltip: ""
+	}
+
+	TitanBreakerMaul: {
+		DisplayName: Titan Breaker Maul
+		Tooltip: ""
+	}
+
+	AncestorsWaraxe: {
+		DisplayName: Ancestors Waraxe
+		Tooltip: ""
+	}
+
+	BonecleaverHatchets: {
+		DisplayName: Bonecleaver Hatchets
+		Tooltip: ""
+	}
+
+	CataclysmGreatmaul: {
+		DisplayName: Cataclysm Greatmaul
+		Tooltip: ""
+	}
+
+	ChoirBreakerMace: {
+		DisplayName: Choir Breaker Mace
+		Tooltip: ""
+	}
+
+	GaleSplitterAxe: {
+		DisplayName: Gale Splitter Axe
+		Tooltip: ""
+	}
+
+	GlacialTomahawk: {
+		DisplayName: Glacial Tomahawk
+		Tooltip: ""
+	}
+
+	StonebreakerMaul: {
+		DisplayName: Stonebreaker Maul
+		Tooltip: ""
+	}
+
+	XibalbaWorldbreaker: {
+		DisplayName: Xibalba Worldbreaker
+		Tooltip: ""
+	}
+
+	FrostguardClaymore: {
+		DisplayName: Frostguard Claymore
+		Tooltip: ""
+	}
+
+	RunicShortsword: {
+		DisplayName: Runic Shortsword
+		Tooltip: ""
+	}
+
+	SealOfRetribution: {
+		DisplayName: Seal Of Retribution
+		Tooltip: ""
+	}
+
+	SealOfSanctuary: {
+		DisplayName: Seal Of Sanctuary
+		Tooltip: ""
+	}
+
+	SolarPaladinGreatsword: {
+		DisplayName: Solar Paladin Greatsword
+		Tooltip: ""
+	}
+
+	TempestRuneblade: {
+		DisplayName: Tempest Runeblade
+		Tooltip: ""
+	}
+
+	AstralPiercerEstoc: {
+		DisplayName: Astral Piercer Estoc
+		Tooltip: ""
+	}
+
+	CobaltRunicEstoc: {
+		DisplayName: Cobalt Runic Estoc
+		Tooltip: ""
+	}
+
+	GlacialAegisFlail: {
+		DisplayName: Glacial Aegis Flail
+		Tooltip: ""
+	}
+
+	MythrilRunicHalberd: {
+		DisplayName: Mythril Runic Halberd
+		Tooltip: ""
+	}
+
+	SolarAegisMorningstar: {
+		DisplayName: Solar Aegis Morningstar
+		Tooltip: ""
+	}
+
+	SovereignArcaneGlaive: {
+		DisplayName: Sovereign Arcane Glaive
+		Tooltip: ""
+	}
+
+	AethericNeedle: {
+		DisplayName: Aetheric Needle
+		Tooltip: ""
+	}
+
+	CrucibleFlail: {
+		DisplayName: Crucible Flail
+		Tooltip: ""
+	}
+
+	DawnbreakerSigil: {
+		DisplayName: Dawnbreaker Sigil
+		Tooltip: ""
+	}
+
+	EclipseSovereignHalberd: {
+		DisplayName: Eclipse Sovereign Halberd
+		Tooltip: ""
+	}
+
+	MirageRapier: {
+		DisplayName: Mirage Rapier
+		Tooltip: ""
+	}
+
+	PermafrostOath: {
+		DisplayName: Permafrost Oath
+		Tooltip: ""
+	}
+
+	SeraphicPartisan: {
+		DisplayName: Seraphic Partisan
+		Tooltip: ""
+	}
+
+	TectonicCenser: {
+		DisplayName: Tectonic Censer
+		Tooltip: ""
+	}
+
+	AegisBrooch: {
+		DisplayName: Aegis Brooch
+		Tooltip: ""
+	}
+
+	AmuletOfTheUnbrokenOath: {
+		DisplayName: Amulet Of The Unbroken Oath
+		Tooltip: ""
+	}
+
+	CatalystOfTheEmptyWell: {
+		DisplayName: Catalyst Of The Empty Well
+		Tooltip: ""
+	}
+
+	InitiateRunemailCuirass: {
+		DisplayName: Initiate Runemail Cuirass
+		Tooltip: ""
+	}
+
+	InitiateRunemailGreaves: {
+		DisplayName: Initiate Runemail Greaves
+		Tooltip: ""
+	}
+
+	InitiateRunemailHood: {
+		DisplayName: Initiate Runemail Hood
+		Tooltip: ""
+	}
+
+	RunicFocusRing: {
+		DisplayName: Runic Focus Ring
+		Tooltip: ""
+	}
+
+	SealOfTheSovereign: {
+		DisplayName: Seal Of The Sovereign
+		Tooltip: ""
+	}
+
+	SealOfTheTempest: {
+		DisplayName: Seal Of The Tempest
+		Tooltip: ""
+	}
+
+	SovereignSpellplateArmor: {
+		DisplayName: Sovereign Spellplate Armor
+		Tooltip: ""
+	}
+
+	SovereignSpellplateGreaves: {
+		DisplayName: Sovereign Spellplate Greaves
+		Tooltip: ""
+	}
+
+	SovereignSpellplateVisor: {
+		DisplayName: Sovereign Spellplate Visor
+		Tooltip: ""
+	}
+
+	SpellbladeEmblem: {
+		DisplayName: Spellblade Emblem
+		Tooltip: ""
+	}
+
+	TemplarAegisGreaves: {
+		DisplayName: Templar Aegis Greaves
+		Tooltip: ""
+	}
+
+	TemplarAegisHelm: {
+		DisplayName: Templar Aegis Helm
+		Tooltip: ""
+	}
+
+	TemplarAegisPlate: {
+		DisplayName: Templar Aegis Plate
+		Tooltip: ""
+	}
+
+	WeavingBracer: {
+		DisplayName: Weaving Bracer
+		Tooltip: ""
+	}
+
+	RunicCovenantCuirass: {
+		DisplayName: Runic Covenant Cuirass
+		Tooltip: ""
+	}
+
+	RunicCovenantGreaves: {
+		DisplayName: Runic Covenant Greaves
+		Tooltip: ""
+	}
+
+	RunicCovenantHood: {
+		DisplayName: Runic Covenant Hood
+		Tooltip: ""
+	}
+
+	SealOfTheRunicCovenant: {
+		DisplayName: Seal Of The Runic Covenant
+		Tooltip: ""
+	}
+
+	SunDevourersSeal: {
+		DisplayName: Sun Devourers Seal
+		Tooltip: ""
+	}
+
+	AwakenedHeartStoneOfBlood: {
+		DisplayName: Awakened Heart Stone Of Blood
+		Tooltip: ""
+	}
+
+	AwakenedHeartStoneOfFury: {
+		DisplayName: Awakened Heart Stone Of Fury
+		Tooltip: ""
+	}
+
+	AwakenedHeartStoneOfGales: {
+		DisplayName: Awakened Heart Stone Of Gales
+		Tooltip: ""
+	}
+
+	AwakenedHeartStoneOfPrecision: {
+		DisplayName: Awakened Heart Stone Of Precision
+		Tooltip: ""
+	}
+
+	AwakenedHeartStoneOfTheAegis: {
+		DisplayName: Awakened Heart Stone Of The Aegis
+		Tooltip: ""
+	}
+
+	AwakenedHeartStoneOfThePyre: {
+		DisplayName: Awakened Heart Stone Of The Pyre
+		Tooltip: ""
+	}
+
+	AwakenedHeartStoneOfTheSwarm: {
+		DisplayName: Awakened Heart Stone Of The Swarm
+		Tooltip: ""
+	}
+
+	AwakenedHeartStoneOfThunder: {
+		DisplayName: Awakened Heart Stone Of Thunder
+		Tooltip: ""
+	}
+
+	DormantHeartStoneOfBlood: {
+		DisplayName: Dormant Heart Stone Of Blood
+		Tooltip: ""
+	}
+
+	DormantHeartStoneOfFury: {
+		DisplayName: Dormant Heart Stone Of Fury
+		Tooltip: ""
+	}
+
+	DormantHeartStoneOfGales: {
+		DisplayName: Dormant Heart Stone Of Gales
+		Tooltip: ""
+	}
+
+	DormantHeartStoneOfPrecision: {
+		DisplayName: Dormant Heart Stone Of Precision
+		Tooltip: ""
+	}
+
+	DormantHeartStoneOfTheAegis: {
+		DisplayName: Dormant Heart Stone Of The Aegis
+		Tooltip: ""
+	}
+
+	DormantHeartStoneOfThePyre: {
+		DisplayName: Dormant Heart Stone Of The Pyre
+		Tooltip: ""
+	}
+
+	DormantHeartStoneOfTheSwarm: {
+		DisplayName: Dormant Heart Stone Of The Swarm
+		Tooltip: ""
+	}
+
+	DormantHeartStoneOfThunder: {
+		DisplayName: Dormant Heart Stone Of Thunder
+		Tooltip: ""
+	}
+
+	SovereignHeartStoneOfBlood: {
+		DisplayName: Sovereign Heart Stone Of Blood
+		Tooltip: ""
+	}
+
+	SovereignHeartStoneOfFury: {
+		DisplayName: Sovereign Heart Stone Of Fury
+		Tooltip: ""
+	}
+
+	SovereignHeartStoneOfGales: {
+		DisplayName: Sovereign Heart Stone Of Gales
+		Tooltip: ""
+	}
+
+	SovereignHeartStoneOfPrecision: {
+		DisplayName: Sovereign Heart Stone Of Precision
+		Tooltip: ""
+	}
+
+	SovereignHeartStoneOfTheAegis: {
+		DisplayName: Sovereign Heart Stone Of The Aegis
+		Tooltip: ""
+	}
+
+	SovereignHeartStoneOfThePyre: {
+		DisplayName: Sovereign Heart Stone Of The Pyre
+		Tooltip: ""
+	}
+
+	SovereignHeartStoneOfTheSwarm: {
+		DisplayName: Sovereign Heart Stone Of The Swarm
+		Tooltip: ""
+	}
+
+	SovereignHeartStoneOfThunder: {
+		DisplayName: Sovereign Heart Stone Of Thunder
+		Tooltip: ""
+	}
+
+	Vesperbloom: {
+		DisplayName: Vesperbloom
+		Tooltip: ""
+	}
+
+	HillKingCleaver: {
+		DisplayName: Hill King Cleaver
+		Tooltip: ""
+	}
+
+	BulKathosSolemnVow: {
+		Tooltip: ""
+		DisplayName: Bul Kathos Solemn Vow
+	}
+
+	BulKathosWarriorBlood: {
+		DisplayName: Bul Kathos Warrior Blood
+		Tooltip: ""
+	}
+
+	ImmortalKingBoulderBreaker: {
+		DisplayName: Immortal King Boulder Breaker
+		Tooltip: ""
+	}
+
+	ImmortalKingEternalReign: {
+		DisplayName: Immortal King Eternal Reign
+		Tooltip: ""
+	}
+
+	ImmortalKingStride: {
+		DisplayName: Immortal King Stride
+		Tooltip: ""
+	}
+
+	ImmortalKingTriumph: {
+		DisplayName: Immortal King Triumph
+		Tooltip: ""
+	}
+
+	Oathkeeper: {
+		DisplayName: Oathkeeper
+		Tooltip: ""
+	}
+
+	CuauhtliSunVow: {
+		DisplayName: Cuauhtli Sun Vow
+		Tooltip: ""
+	}
+
+	OcelotlBloodfang: {
+		DisplayName: Ocelotl Bloodfang
+		Tooltip: ""
+	}
 }
 
 Buffs: {
@@ -629,12 +1710,92 @@ Buffs: {
 		DisplayName: Xochiquetzal Bloom Buff
 		Description: Mods.WarpedAtlas.Buffs.XochiquetzalBloomBuff.Description
 	}
+
+	WhirlwindBuff: {
+		DisplayName: Whirlwind Buff
+		Description: Mods.WarpedAtlas.Buffs.WhirlwindBuff.Description
+	}
+
+	SolarSovereignBuff: {
+		DisplayName: Solar Sovereign Buff
+		Description: Mods.WarpedAtlas.Buffs.SolarSovereignBuff.Description
+	}
+
+	WerewolfFormBuff: {
+		Description: Mods.WarpedAtlas.Buffs.WerewolfFormBuff.Description
+		DisplayName: Werewolf Form Buff
+	}
+
+	WerebearFormBuff: {
+		DisplayName: Werebear Form Buff
+		Description: Mods.WarpedAtlas.Buffs.WerebearFormBuff.Description
+	}
+
+	AmazonLethalCounterBuff: {
+		DisplayName: Amazon Lethal Counter Buff
+		Description: Mods.WarpedAtlas.Buffs.AmazonLethalCounterBuff.Description
+	}
+
+	AmazonPhantomReflexBuff: {
+		DisplayName: Amazon Phantom Reflex Buff
+		Description: Mods.WarpedAtlas.Buffs.AmazonPhantomReflexBuff.Description
+	}
+
+	DruidFrenzyBuff: {
+		DisplayName: Druid Frenzy Buff
+		Description: Mods.WarpedAtlas.Buffs.DruidFrenzyBuff.Description
+	}
+
+	DruidPackInstinctBuff: {
+		DisplayName: Druid Pack Instinct Buff
+		Description: Mods.WarpedAtlas.Buffs.DruidPackInstinctBuff.Description
+	}
+
+	DruidRiposteBuff: {
+		DisplayName: Druid Riposte Buff
+		Description: Mods.WarpedAtlas.Buffs.DruidRiposteBuff.Description
+	}
+
+	DruidPackWolfBuff: {
+		DisplayName: Druid Pack Wolf Buff
+		Description: Mods.WarpedAtlas.Buffs.DruidPackWolfBuff.Description
+	}
+
+	BarbarianExertedBuff: {
+		DisplayName: Barbarian Exerted Buff
+		Description: Mods.WarpedAtlas.Buffs.BarbarianExertedBuff.Description
+	}
+
+	BarbarianRageBuff: {
+		DisplayName: Barbarian Rage Buff
+		Description: Mods.WarpedAtlas.Buffs.BarbarianRageBuff.Description
+	}
+
+	BarbarianTrophyBuff: {
+		DisplayName: Barbarian Trophy Buff
+		Description: Mods.WarpedAtlas.Buffs.BarbarianTrophyBuff.Description
+	}
+
+	RunicSealBuff: {
+		DisplayName: Runic Seal Buff
+		Description: Mods.WarpedAtlas.Buffs.RunicSealBuff.Description
+	}
+
+	SpellbladeImbuementBuff: {
+		DisplayName: Spellblade Imbuement Buff
+		Description: Mods.WarpedAtlas.Buffs.SpellbladeImbuementBuff.Description
+	}
+
+	CovenantConvergenceBuff: {
+		DisplayName: Covenant Convergence Buff
+		Description: Mods.WarpedAtlas.Buffs.CovenantConvergenceBuff.Description
+	}
 }
 
 Tiles: {
 	MapAltarTile.MapEntry: Map Altar
 	ExtractionPortalTile.MapEntry: Extraction Portal
-	ApexAltarTile.MapEntry: Apex Altar
+	ApexAltarTile.MapEntry: Boss Altar
 }
 
 Keybinds: {
@@ -643,6 +1804,7 @@ Keybinds: {
 	"Open Character Sheet.DisplayName": Open Character Sheet
 	"Open Ascendancy Matrix.DisplayName": Open  Ascendancy  Matrix
 	"Activate Ascendancy Ultimate.DisplayName": Activate  Ascendancy  Ultimate
+	ToggleCompanionRoster.DisplayName: Toggle Companion Roster
 }
 
 NPCs: {
@@ -655,15 +1817,35 @@ NPCs: {
 	GraniteGuardianNPC.DisplayName: Granite Guardian
 	FungalGuardianNPC.DisplayName: Fungal Guardian
 	CryoFrostGuardianNPC.DisplayName: Cryo-Frost Guardian
-	ApexSovereignNPC.DisplayName: Apex Sovereign
-	ApexSeraphNPC.DisplayName: Apex Seraph
-	ApexPharaohNPC.DisplayName: Apex Pharaoh
-	ApexInfernalNPC.DisplayName: Apex Infernal
-	ApexGraniteCoreNPC.DisplayName: Apex Granite Core
-	ApexFungalLordNPC.DisplayName: Apex Fungal Lord
-	ApexColossusNPC.DisplayName: Apex Colossus
-	ApexCryoTitanNPC.DisplayName: Apex Cryo Titan
-	EscalationAnchorNPC.DisplayName: Escalation Anchor N P C
+	ApexSovereignNPC.DisplayName: Ossuary of Mictlan
+	ApexSeraphNPC.DisplayName: Quetzal's High Priest
+	ApexPharaohNPC.DisplayName: Ehecatl, Sovereign of Gales
+	ApexInfernalNPC.DisplayName: Xiuhtecuhtli, Molten Rancor
+	ApexGraniteCoreNPC.DisplayName: Ollin, the Buried Blade
+	ApexFungalLordNPC.DisplayName: Hun-Came, Swift Lord of Xibalba
+	ApexColossusNPC.DisplayName: Tepeyollotl, Heart of Stone
+	ApexCryoTitanNPC.DisplayName: Tri-Crest Quetzal
+	EscalationAnchorNPC.DisplayName: Temporal Escalation Anchor
+	AtlasActorNPC.DisplayName: Atlas Actor N P C
+	ArenaWerewolfNPC.DisplayName: Arena Werewolf N P C
+	GladiatorKingExileNPC.DisplayName: Gladiator King Exile N P C
+	LunarWraithNPC.DisplayName: Lunar Wraith N P C
+	SuperPaladinNPC.DisplayName: Super Paladin
+	WarGolemBossNPC.DisplayName: The Unchained War Golem
+	GildedJaguarSentinelNPC.DisplayName: Gilded Jaguar Sentinel N P C
+	ObsidianSunPriestNPC.DisplayName: Obsidian Sun Priest N P C
+	SolarDeityBossNPC.DisplayName: Tonatiuh, the Solar Deity
+	ApexItztliQueenNPC.DisplayName: Apex Itztli Queen N P C
+	ApexMictlanLordNPC.DisplayName: Apex Mictlan Lord N P C
+	ApexOllinTitanNPC.DisplayName: Apex Ollin Titan N P C
+	ApexQuetzalSeraphNPC.DisplayName: Apex Quetzal Seraph N P C
+	ApexTepeyollotlNPC.DisplayName: Apex Tepeyollotl N P C
+	ApexToltecPharaohNPC.DisplayName: Apex Toltec Pharaoh N P C
+	ApexTzitzimitlNPC.DisplayName: Apex Tzitzimitl N P C
+	ApexXiuhtecuhtliNPC.DisplayName: Xiuhtecuhtli, Crucible Sovereign
+	QuetzalDeityHeadNPC.DisplayName: Effigy of the Triad
+	XibalbaCrusherLordNPC.DisplayName: Vucub-Came, Heavy Lord of Xibalba
+	CursedReliquaryNPC.DisplayName: Cursed Reliquary N P C
 }
 
 Projectiles: {
@@ -681,7 +1863,48 @@ Projectiles: {
 	ExpandingVoidCloudProj.DisplayName: Expanding Void Cloud Proj
 	GlacialShatterBoulderProj.DisplayName: Glacial Shatter Boulder Proj
 	RisingMagmaGeyserProj.DisplayName: Rising Magma Geyser Proj
-	TectonicShockwaveProj.DisplayName: Tectonic Shockwave Proj
+	BoneBoulderDropProj.DisplayName: Bone Boulder
+	GalePillarTornadoProj.DisplayName: Gale Pillar
+	ReflectableGaleWaveProj.DisplayName: Gale Crescent
+	MoltenAftershockProj.DisplayName: Molten Aftershock
+	BuriedWeaponWaveProj.DisplayName: Obsidian Wave
+	TectonicShockwaveProj.DisplayName: Tectonic Shockwave
 	EhecatlTempestCycloneProj.DisplayName: Ehecatl Tempest Cyclone Proj
 	XochiquetzalBriarSpikeProj.DisplayName: Xochiquetzal Briar Spike Proj
+	WhirlwindProj.DisplayName: Whirlwind Proj
+	FiveSunsSpearProj.DisplayName: Five Suns Spear Proj
+	ObsidianAtlatlProj.DisplayName: Obsidian Atlatl Proj
+	AmazonLightningArcProj.DisplayName: Amazon Lightning Arc Proj
+	BronzePilumProj.DisplayName: Bronze Pilum Proj
+	DruidLunarSlashProj.DisplayName: Druid Lunar Slash Proj
+	DruidPhantomWolfProj.DisplayName: Druid Phantom Wolf Proj
+	GlacialTridentProj.DisplayName: Glacial Trident Proj
+	HallowedSkewerProj.DisplayName: Hallowed Skewer Proj
+	StormTippedJavelinProj.DisplayName: Storm Tipped Javelin Proj
+	SunPiercerJavelinProj.DisplayName: Sun Piercer Javelin Proj
+	TlalocsFuryProj.DisplayName: Tlalocs Fury Proj
+	CampaignSpearProj.DisplayName: Campaign Spear Proj
+	DruidPackWolfMinion.DisplayName: Druid Pack Wolf Minion
+	BarbarianEarthshatterProj.DisplayName: Barbarian Earthshatter Proj
+	BarbarianThrownAxeProj.DisplayName: Barbarian Thrown Axe Proj
+	BarbarianAncestralEchoProj.DisplayName: Barbarian Ancestral Echo Proj
+	BarbarianFissureProj.DisplayName: Barbarian Fissure Proj
+	AegisMorningstarOrbProj.DisplayName: Aegis Morningstar Orb Proj
+	ArcaneHalberdWaveProj.DisplayName: Arcane Halberd Wave Proj
+	RunicEstocThrustProj.DisplayName: Runic Estoc Thrust Proj
+	AegisMorningstarFlailProj.DisplayName: Aegis Morningstar Flail Proj
+	TlalocRainLightningProj.DisplayName: Tlaloc Rain Lightning Proj
+	TlalocRainBeamProj.DisplayName: Tlaloc Rain Beam Proj
+	TlalocVerticalLightningProj.DisplayName: Tlaloc Vertical Lightning Proj
+	TlalocYellowLightningArcProj.DisplayName: Tlaloc Yellow Lightning Arc Proj
+	VesperbloomSpore.DisplayName: Vesperbloom Spore
+	KineticCrusherArc.DisplayName: Kinetic Crusher Arc
+	MightyWeaponSwingProjectile.DisplayName: Mighty Weapon Swing Projectile
+}
+
+DamageClasses: {
+	AmazonSpearDamageClass.DisplayName: Amazon Spear Damage Class
+	DruidPrimalDamageClass.DisplayName: Druid Primal Damage Class
+	BarbarianDamageClass.DisplayName: Barbarian Damage Class
+	SpellbladeDamageClass.DisplayName: Spellblade Damage Class
 }

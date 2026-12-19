@@ -3,7 +3,7 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Content.Players;
-using static WarpedAtlas.Content.Systems.PassiveTreeRegistry; 
+using static WarpedAtlas.Content.Systems.PassiveTreeRegistry;
 
 namespace WarpedAtlas.Content.Systems
 {
@@ -12,7 +12,7 @@ namespace WarpedAtlas.Content.Systems
         public static void Build() {
             int rootId = 1000;
             AddNode(rootId, "Warrior's Origin", "+5% Melee Damage, +4 Defense", new Point(0, 0), ItemID.CopperBroadsword, NodeType.Origin, p => p.statDefense += 4, p => p.GetDamage(DamageClass.Melee) += 0.05f);
-            
+
             int id = 1001;
             int[] lifeIcons = { ItemID.LifeCrystal, ItemID.LifeFruit, ItemID.Heart };
             int[] dmgRedIcons = { ItemID.WormScarf, ItemID.EndurancePotion };
@@ -23,7 +23,7 @@ namespace WarpedAtlas.Content.Systems
             int[] moveIcons = { ItemID.HermesBoots, ItemID.FlurryBoots, ItemID.SailfishBoots, ItemID.SpectreBoots };
 
             // --- DIR 0: JUGGERNAUT (NORTH) ---
-            int t0 = BuildClassBranch(rootId, ref id, 0, new BranchBlueprint { 
+            int t0 = BuildClassBranch(rootId, ref id, 0, new BranchBlueprint {
                 R1BaseName = "+10 Max Life", R1BaseIcons = lifeIcons, R1BaseStats = p => p.statLifeMax2 += 10,
                 R1LeftName = "+1% Damage Reduction", R1LeftIcons = dmgRedIcons, R1LeftStats = p => p.endurance += 0.01f,
                 R1RightName = "+2 Defense", R1RightIcons = defIcons, R1RightStats = p => p.statDefense += 2,
@@ -47,7 +47,7 @@ namespace WarpedAtlas.Content.Systems
             });
 
             // --- DIR 1: BERSERKER (NORTHEAST) ---
-            int t1 = BuildClassBranch(rootId, ref id, 1, new BranchBlueprint { 
+            int t1 = BuildClassBranch(rootId, ref id, 1, new BranchBlueprint {
                 R1BaseName = "+2% Melee Damage", R1BaseIcons = meleeDmgIcons, R1BaseStats = p => p.GetDamage(DamageClass.Melee) += 0.02f,
                 R1LeftName = "+1% Melee Attack Speed", R1LeftIcons = atkSpeedIcons, R1LeftStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
                 R1RightName = "+1% Melee Crit Chance", R1RightIcons = meleeCritIcons, R1RightStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
@@ -67,11 +67,11 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+1% Melee Crit Chance", R2BaseIcons = meleeCritIcons, R2BaseStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
                 R2LeftName = "+1% Melee Crit Chance", R2LeftIcons = meleeCritIcons, R2LeftStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
                 R2RightName = "+1% Melee Crit Chance", R2RightIcons = meleeCritIcons, R2RightStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
-                MajorKeyName = "Executioner", MajorKeyDesc = "Gain up to +100% Melee Damage based on your missing Life.", MajorKeyIcon = ItemID.PsychoKnife, MajorKeyStats = p => { float missing = 1f - ((float)p.statLife / p.statLifeMax2); p.GetDamage(DamageClass.Melee) += missing; }
+                MajorKeyName = "Executioner", MajorKeyDesc = "Gain up to +100% Melee Damage based on your missing Life.", MajorKeyIcon = ItemID.PsychoKnife, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_Executioner = true
             });
 
             // --- DIR 2: GLADIATOR (EAST) ---
-            int t2 = BuildClassBranch(rootId, ref id, 2, new BranchBlueprint { 
+            int t2 = BuildClassBranch(rootId, ref id, 2, new BranchBlueprint {
                 R1BaseName = "+1% Melee Crit Chance", R1BaseIcons = meleeCritIcons, R1BaseStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
                 R1LeftName = "+2% Movement Speed", R1LeftIcons = moveIcons, R1LeftStats = p => p.moveSpeed += 0.02f,
                 R1RightName = "+1% Melee Attack Speed", R1RightIcons = atkSpeedIcons, R1RightStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
@@ -91,35 +91,35 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+1% Melee Attack Speed", R2BaseIcons = atkSpeedIcons, R2BaseStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
                 R2LeftName = "+1% Melee Attack Speed", R2LeftIcons = atkSpeedIcons, R2LeftStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
                 R2RightName = "+1% Melee Attack Speed", R2RightIcons = atkSpeedIcons, R2RightStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
-                MajorKeyName = "Blade Dancer", MajorKeyDesc = "Converts all Movement Speed bonuses into Evasion Chance.", MajorKeyIcon = ItemID.CobaltNaginata, MajorKeyStats = p => { float bonus = p.moveSpeed - 1f; if (bonus > 0) { p.GetModPlayer<AtlasProgressionPlayer>().EvasionChance += bonus; p.moveSpeed = 1f; } }
+                MajorKeyName = "Blade Dancer", MajorKeyDesc = "Converts all Movement Speed bonuses into Evasion Chance.", MajorKeyIcon = ItemID.CobaltNaginata, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_BladeDancer = true
             });
 
             // --- DIR 3: HEAVY BLADE (SOUTHEAST) ---
-            int t3 = BuildClassBranch(rootId, ref id, 3, new BranchBlueprint { 
+            int t3 = BuildClassBranch(rootId, ref id, 3, new BranchBlueprint {
                 R1BaseName = "+2 Armor Penetration", R1BaseIcons = new int[] { ItemID.SharkToothNecklace, ItemID.StingerNecklace }, R1BaseStats = p => p.GetArmorPenetration(DamageClass.Generic) += 2f,
                 R1LeftName = "+2% Melee Damage", R1LeftIcons = meleeDmgIcons, R1LeftStats = p => p.GetDamage(DamageClass.Melee) += 0.02f,
-                R1RightName = "Increased Weapon Size", R1RightIcons = new int[] { ItemID.BreakerBlade, ItemID.SlapHand }, R1RightStats = p => {},
+                R1RightName = "+2% Melee Weapon Size", R1RightIcons = new int[] { ItemID.BreakerBlade, ItemID.SlapHand }, R1RightStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusWeaponScale += 0.02f,
                 MinorKeyName = "Warlord's Reach", MinorKeyDesc = "+30% Melee Damage, -10 Defense.", MinorKeyIcon = ItemID.Keybrand, MinorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_WarlordsReach = true,
                 R2BaseName = "+2 Armor Penetration", R2BaseIcons = new int[] { ItemID.SharkToothNecklace, ItemID.StingerNecklace }, R2BaseStats = p => p.GetArmorPenetration(DamageClass.Generic) += 2f,
                 R2LeftName = "+2% Melee Damage", R2LeftIcons = meleeDmgIcons, R2LeftStats = p => p.GetDamage(DamageClass.Melee) += 0.02f,
-                R2RightName = "Increased Weapon Size", R2RightIcons = new int[] { ItemID.BreakerBlade, ItemID.SlapHand }, R2RightStats = p => {},
+                R2RightName = "+2% Melee Weapon Size", R2RightIcons = new int[] { ItemID.BreakerBlade, ItemID.SlapHand }, R2RightStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusWeaponScale += 0.02f,
                 MajorKeyName = "Titan's Grip", MajorKeyDesc = "Grants Knockback Immunity, -15% Melee Attack Speed.", MajorKeyIcon = ItemID.TitanGlove, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_TitansGrip = true
             });
 
             // Outer Fork 3: The Colossus
             BuildClassBranch(t3, ref id, 3, new BranchBlueprint {
-                R1BaseName = "Increased Weapon Size", R1BaseIcons = new int[] { ItemID.BreakerBlade }, R1BaseStats = p => {},
-                R1LeftName = "Increased Weapon Size", R1LeftIcons = new int[] { ItemID.BreakerBlade }, R1LeftStats = p => {},
-                R1RightName = "Increased Weapon Size", R1RightIcons = new int[] { ItemID.BreakerBlade }, R1RightStats = p => {},
-                MinorKeyName = "Giant's Reach", MinorKeyDesc = "+20% Melee Damage.", MinorKeyIcon = ItemID.WarriorEmblem, MinorKeyStats = p => p.GetDamage(DamageClass.Melee) += 0.20f,
-                R2BaseName = "Increased Weapon Size", R2BaseIcons = new int[] { ItemID.BreakerBlade }, R2BaseStats = p => {},
-                R2LeftName = "Increased Weapon Size", R2LeftIcons = new int[] { ItemID.BreakerBlade }, R2LeftStats = p => {},
-                R2RightName = "Increased Weapon Size", R2RightIcons = new int[] { ItemID.BreakerBlade }, R2RightStats = p => {},
-                MajorKeyName = "Colossus", MajorKeyDesc = "+50% Melee Damage, but completely disables Critical Strikes.", MajorKeyIcon = ItemID.PaladinsHammer, MajorKeyStats = p => { p.GetDamage(DamageClass.Melee) += 0.50f; p.GetCritChance(DamageClass.Melee) = -1000f; }
+                R1BaseName = "+2% Melee Weapon Size", R1BaseIcons = new int[] { ItemID.BreakerBlade }, R1BaseStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusWeaponScale += 0.02f,
+                R1LeftName = "+2% Melee Weapon Size", R1LeftIcons = new int[] { ItemID.BreakerBlade }, R1LeftStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusWeaponScale += 0.02f,
+                R1RightName = "+2% Melee Weapon Size", R1RightIcons = new int[] { ItemID.BreakerBlade }, R1RightStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusWeaponScale += 0.02f,
+                MinorKeyName = "Giant's Reach", MinorKeyDesc = "+20% Melee Damage, +10% Melee Weapon Size.", MinorKeyIcon = ItemID.WarriorEmblem, MinorKeyStats = p => { p.GetDamage(DamageClass.Melee) += 0.20f; p.GetModPlayer<AtlasProgressionPlayer>().BonusWeaponScale += 0.10f; },
+                R2BaseName = "+2% Melee Weapon Size", R2BaseIcons = new int[] { ItemID.BreakerBlade }, R2BaseStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusWeaponScale += 0.02f,
+                R2LeftName = "+2% Melee Weapon Size", R2LeftIcons = new int[] { ItemID.BreakerBlade }, R2LeftStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusWeaponScale += 0.02f,
+                R2RightName = "+2% Melee Weapon Size", R2RightIcons = new int[] { ItemID.BreakerBlade }, R2RightStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusWeaponScale += 0.02f,
+                MajorKeyName = "Colossus", MajorKeyDesc = "+50% Melee Damage, but completely disables Critical Strikes.", MajorKeyIcon = ItemID.PaladinsHammer, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_Colossus = true
             });
 
             // --- DIR 4: CENTRIFUGAL (SOUTH) ---
-            int t4 = BuildClassBranch(rootId, ref id, 4, new BranchBlueprint { 
+            int t4 = BuildClassBranch(rootId, ref id, 4, new BranchBlueprint {
                 R1BaseName = "+2% Yoyo Damage", R1BaseIcons = new int[] { ItemID.WoodYoyo, ItemID.Rally, ItemID.Chik }, R1BaseStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusYoyoDamage += 0.02f,
                 R1LeftName = "+1% Melee Attack Speed", R1LeftIcons = atkSpeedIcons, R1LeftStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
                 R1RightName = "+1% Melee Crit Chance", R1RightIcons = meleeCritIcons, R1RightStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
@@ -127,7 +127,7 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+2% Yoyo Damage", R2BaseIcons = new int[] { ItemID.WoodYoyo, ItemID.Rally, ItemID.Chik }, R2BaseStats = p => p.GetModPlayer<AtlasProgressionPlayer>().BonusYoyoDamage += 0.02f,
                 R2LeftName = "+1% Melee Attack Speed", R2LeftIcons = atkSpeedIcons, R2LeftStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
                 R2RightName = "+1% Melee Crit Chance", R2RightIcons = meleeCritIcons, R2RightStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
-                MajorKeyName = "Centrifugal Master", MajorKeyDesc = "+20% Yoyo Damage.", MajorKeyIcon = ItemID.Terrarian, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_CentrifugalForce = true
+                MajorKeyName = "Centrifugal Master", MajorKeyDesc = "+20% Yoyo Damage. Non-Yoyo Melee weapons deal 0 damage.", MajorKeyIcon = ItemID.Terrarian, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_CentrifugalForce = true
             });
 
             // Outer Fork 4: Kinetic Dynamo
@@ -139,19 +139,19 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+2% Movement Speed", R2BaseIcons = moveIcons, R2BaseStats = p => p.moveSpeed += 0.02f,
                 R2LeftName = "+2% Movement Speed", R2LeftIcons = moveIcons, R2LeftStats = p => p.moveSpeed += 0.02f,
                 R2RightName = "+2% Movement Speed", R2RightIcons = moveIcons, R2RightStats = p => p.moveSpeed += 0.02f,
-                MajorKeyName = "Inertia", MajorKeyDesc = "Converts movement speed directly into massive Melee Damage multipliers.", MajorKeyIcon = ItemID.MasterNinjaGear, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_Inertia = true
+                MajorKeyName = "Inertia", MajorKeyDesc = "Horizontal velocity adds directly to Melee Damage.", MajorKeyIcon = ItemID.MasterNinjaGear, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_Inertia = true
             });
 
             // --- DIR 5: EARTHSHAKER (SOUTHWEST) ---
-            int t5 = BuildClassBranch(rootId, ref id, 5, new BranchBlueprint { 
+            int t5 = BuildClassBranch(rootId, ref id, 5, new BranchBlueprint {
                 R1BaseName = "+10 Max Life", R1BaseIcons = lifeIcons, R1BaseStats = p => p.statLifeMax2 += 10,
                 R1LeftName = "+2% Melee Damage", R1LeftIcons = meleeDmgIcons, R1LeftStats = p => p.GetDamage(DamageClass.Melee) += 0.02f,
                 R1RightName = "+2 Defense", R1RightIcons = defIcons, R1RightStats = p => p.statDefense += 2,
-                MinorKeyName = "Mountain Stance", MinorKeyDesc = "+30% Melee Damage while standing perfectly still.", MinorKeyIcon = ItemID.StoneBlock, MinorKeyStats = p => { if(p.velocity == Vector2.Zero) p.GetDamage(DamageClass.Melee) += 0.30f; },
+                MinorKeyName = "Mountain Stance", MinorKeyDesc = "+30% Melee Damage while standing perfectly still.", MinorKeyIcon = ItemID.StoneBlock, MinorKeyStats = p => { if (p.velocity == Vector2.Zero) p.GetDamage(DamageClass.Melee) += 0.30f; },
                 R2BaseName = "+10 Max Life", R2BaseIcons = lifeIcons, R2BaseStats = p => p.statLifeMax2 += 10,
                 R2LeftName = "+2% Melee Damage", R2LeftIcons = meleeDmgIcons, R2LeftStats = p => p.GetDamage(DamageClass.Melee) += 0.02f,
                 R2RightName = "+2 Defense", R2RightIcons = defIcons, R2RightStats = p => p.statDefense += 2,
-                MajorKeyName = "Earthshaker", MajorKeyDesc = "Removes Knockback. Slower swings.", MajorKeyIcon = ItemID.PaladinsHammer, MajorKeyStats = p => p.noKnockback = true
+                MajorKeyName = "Earthshaker", MajorKeyDesc = "Grants Knockback Immunity, -20% Melee Attack Speed.", MajorKeyIcon = ItemID.PaladinsHammer, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_Earthshaker = true
             });
 
             // Outer Fork 5: The Vanguard
@@ -159,15 +159,15 @@ namespace WarpedAtlas.Content.Systems
                 R1BaseName = "+2 Defense", R1BaseIcons = defIcons, R1BaseStats = p => p.statDefense += 2,
                 R1LeftName = "+10 Max Life", R1LeftIcons = lifeIcons, R1LeftStats = p => p.statLifeMax2 += 10,
                 R1RightName = "+1% Damage Reduction", R1RightIcons = dmgRedIcons, R1RightStats = p => p.endurance += 0.01f,
-                MinorKeyName = "Phalanx", MinorKeyDesc = "+15 Defense while moving.", MinorKeyIcon = ItemID.CobaltShield, MinorKeyStats = p => { if(p.velocity != Vector2.Zero) p.statDefense += 15; },
+                MinorKeyName = "Phalanx", MinorKeyDesc = "+15 Defense while moving.", MinorKeyIcon = ItemID.CobaltShield, MinorKeyStats = p => { if (p.velocity != Vector2.Zero) p.statDefense += 15; },
                 R2BaseName = "+2 Defense", R2BaseIcons = defIcons, R2BaseStats = p => p.statDefense += 2,
                 R2LeftName = "+10 Max Life", R2LeftIcons = lifeIcons, R2LeftStats = p => p.statLifeMax2 += 10,
                 R2RightName = "+1% Damage Reduction", R2RightIcons = dmgRedIcons, R2RightStats = p => p.endurance += 0.01f,
-                MajorKeyName = "Vanguard", MajorKeyDesc = "Converts all Endurance (Damage Reduction) into Armor Penetration.", MajorKeyIcon = ItemID.SquireShield, MajorKeyStats = p => { p.GetArmorPenetration(DamageClass.Generic) += (p.endurance * 100f); p.endurance = 0f; }
+                MajorKeyName = "Vanguard", MajorKeyDesc = "Converts all Endurance (Damage Reduction) into Armor Penetration.", MajorKeyIcon = ItemID.SquireShield, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_WarriorVanguard = true
             });
 
             // --- DIR 6: ZEALOT (WEST) ---
-            int t6 = BuildClassBranch(rootId, ref id, 6, new BranchBlueprint { 
+            int t6 = BuildClassBranch(rootId, ref id, 6, new BranchBlueprint {
                 R1BaseName = "+1% Melee Attack Speed", R1BaseIcons = atkSpeedIcons, R1BaseStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
                 R1LeftName = "+1% Melee Attack Speed", R1LeftIcons = atkSpeedIcons, R1LeftStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
                 R1RightName = "+1% Melee Attack Speed", R1RightIcons = atkSpeedIcons, R1RightStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
@@ -175,7 +175,7 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+1% Melee Attack Speed", R2BaseIcons = atkSpeedIcons, R2BaseStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
                 R2LeftName = "+1% Melee Attack Speed", R2LeftIcons = atkSpeedIcons, R2LeftStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
                 R2RightName = "+1% Melee Attack Speed", R2RightIcons = atkSpeedIcons, R2RightStats = p => p.GetAttackSpeed(DamageClass.Melee) += 0.01f,
-                MajorKeyName = "Zealotry", MajorKeyDesc = "Taking damage spikes attack speed.", MajorKeyIcon = ItemID.StarCloak, MajorKeyStats = p => { if(p.immune) p.GetAttackSpeed(DamageClass.Melee) += 0.50f; }
+                MajorKeyName = "Zealotry", MajorKeyDesc = "Taking damage spikes Melee Attack Speed by +50%.", MajorKeyIcon = ItemID.StarCloak, MajorKeyStats = p => { if (p.immune) p.GetAttackSpeed(DamageClass.Melee) += 0.50f; }
             });
 
             // Outer Fork 6: The Blood Knight
@@ -187,11 +187,11 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+1 Life Regeneration", R2BaseIcons = new int[] { ItemID.BandofRegeneration }, R2BaseStats = p => p.lifeRegen += 1,
                 R2LeftName = "+10 Max Life", R2LeftIcons = lifeIcons, R2LeftStats = p => p.statLifeMax2 += 10,
                 R2RightName = "+1 Life Regeneration", R2RightIcons = new int[] { ItemID.BandofRegeneration }, R2RightStats = p => p.lifeRegen += 1,
-                MajorKeyName = "Blood Knight", MajorKeyDesc = "Life Regeneration is doubled while attacking, but you have 0 Defense.", MajorKeyIcon = ItemID.VampireKnives, MajorKeyStats = p => { if (p.itemAnimation > 0) p.lifeRegen *= 2; p.statDefense -= (int)p.statDefense; }
+                MajorKeyName = "Blood Knight", MajorKeyDesc = "Life Regeneration is doubled while attacking, but you have 0 Defense.", MajorKeyIcon = ItemID.VampireKnives, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_BloodKnight = true
             });
 
             // --- DIR 7: DUELIST (NORTHWEST) ---
-            int t7 = BuildClassBranch(rootId, ref id, 7, new BranchBlueprint { 
+            int t7 = BuildClassBranch(rootId, ref id, 7, new BranchBlueprint {
                 R1BaseName = "+1% Melee Crit Chance", R1BaseIcons = meleeCritIcons, R1BaseStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
                 R1LeftName = "+2 Armor Penetration", R1LeftIcons = new int[] { ItemID.SharkToothNecklace, ItemID.StingerNecklace }, R1LeftStats = p => p.GetArmorPenetration(DamageClass.Generic) += 2f,
                 R1RightName = "+1% Melee Crit Chance", R1RightIcons = meleeCritIcons, R1RightStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
@@ -199,7 +199,7 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+1% Melee Crit Chance", R2BaseIcons = meleeCritIcons, R2BaseStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
                 R2LeftName = "+2 Armor Penetration", R2LeftIcons = new int[] { ItemID.SharkToothNecklace, ItemID.StingerNecklace }, R2LeftStats = p => p.GetArmorPenetration(DamageClass.Generic) += 2f,
                 R2RightName = "+1% Melee Crit Chance", R2RightIcons = meleeCritIcons, R2RightStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
-                MajorKeyName = "Duelist", MajorKeyDesc = "Armor Penetration converts into Crit Multiplier.", MajorKeyIcon = ItemID.Katana, MajorKeyStats = p => { }
+                MajorKeyName = "Duelist", MajorKeyDesc = "Converts all Armor Penetration into +1% Critical Strike Damage per point.", MajorKeyIcon = ItemID.Katana, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_Duelist = true
             });
 
             // Outer Fork 7: The Assassin
@@ -211,7 +211,7 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+2% Melee Damage", R2BaseIcons = meleeDmgIcons, R2BaseStats = p => p.GetDamage(DamageClass.Melee) += 0.02f,
                 R2LeftName = "+1% Melee Crit Chance", R2LeftIcons = meleeCritIcons, R2LeftStats = p => p.GetCritChance(DamageClass.Melee) += 1f,
                 R2RightName = "+2% Movement Speed", R2RightIcons = moveIcons, R2RightStats = p => p.moveSpeed += 0.02f,
-                MajorKeyName = "Assassin", MajorKeyDesc = "Melee weapons deal double damage to enemies at full health.", MajorKeyIcon = ItemID.PsychoKnife, MajorKeyStats = p => { }
+                MajorKeyName = "Assassin", MajorKeyDesc = "Melee weapons deal double damage to enemies at full health.", MajorKeyIcon = ItemID.PsychoKnife, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_Assassin = true
             });
         }
     }

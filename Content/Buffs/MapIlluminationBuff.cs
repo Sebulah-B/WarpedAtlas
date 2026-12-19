@@ -3,7 +3,7 @@ using Terraria.ModLoader;
 using SubworldLibrary;
 using WarpedAtlas.Content.Subworlds;
 
-namespace WarpedAtlas
+namespace WarpedAtlas.Content.Buff
 {
 	public class MapIlluminationBuff : ModBuff
 	{

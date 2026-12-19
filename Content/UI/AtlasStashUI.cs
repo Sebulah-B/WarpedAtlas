@@ -16,7 +16,7 @@ namespace WarpedAtlas.Content.UI
     {
         private const int Columns = 10;
         private const int Rows = 10;
-        private const int SlotSize = 46;
+        private const int SlotSize = 44;
         private const int SlotGap = 4;
 
         public override void Draw(SpriteBatch spriteBatch) {
@@ -44,10 +44,12 @@ namespace WarpedAtlas.Content.UI
             int gridWidth = Columns * SlotSize + (Columns - 1) * SlotGap;
             int gridHeight = Rows * SlotSize + (Rows - 1) * SlotGap;
             int panelWidth = gridWidth + 40;
-            int panelHeight = gridHeight + 96;
+            int panelHeight = gridHeight + 92;
 
             int panelX = (Main.screenWidth - panelWidth) / 2;
-            int panelY = Math.Max(260, (Main.screenHeight - panelHeight) / 2 + 40);
+            int minSafeY = 256;
+            int maxSafeY = Math.Max(minSafeY, Main.screenHeight - panelHeight - 12);
+            int panelY = Math.Clamp((Main.screenHeight - panelHeight) / 2 + 60, minSafeY, maxSafeY);
 
             Rectangle panelRect = new Rectangle(panelX, panelY, panelWidth, panelHeight);
             Point mousePoint = Main.MouseScreen.ToPoint();
@@ -58,9 +60,10 @@ namespace WarpedAtlas.Content.UI
 
             DrawBox(spriteBatch, panelRect, new Color(15, 20, 35, 245), new Color(200, 160, 60, 255), 3);
 
-            Utils.DrawBorderStringBig(spriteBatch, "THE SACRED VAULT (100 SLOTS)", new Vector2(panelX + panelWidth / 2f - 40f, panelY + 28f), new Color(255, 215, 0), 0.52f, 0.5f, 0.5f);
+            // Left-aligned header so it never collides with Deposit Orbs or X on the right
+            Utils.DrawBorderStringBig(spriteBatch, "THE SACRED VAULT", new Vector2(panelX + 20f, panelY + 26f), new Color(255, 215, 0), 0.50f, 0f, 0.5f);
 
-            Rectangle sortBtn = new Rectangle(panelX + panelWidth - 190, panelY + 12, 135, 28);
+            Rectangle sortBtn = new Rectangle(panelX + panelWidth - 184, panelY + 12, 130, 28);
             bool hoverSort = sortBtn.Contains(mousePoint);
             DrawBox(spriteBatch, sortBtn, hoverSort ? new Color(60, 110, 160) : new Color(35, 65, 100), Color.Gold, 1);
             Utils.DrawBorderString(spriteBatch, "Deposit Orbs", sortBtn.Center.ToVector2(), Color.White, 0.78f, 0.5f, 0.45f);
@@ -68,7 +71,7 @@ namespace WarpedAtlas.Content.UI
                 DepositCraftingCurrencies(player, prog);
             }
 
-            Rectangle closeBtn = new Rectangle(panelX + panelWidth - 44, panelY + 12, 28, 28);
+            Rectangle closeBtn = new Rectangle(panelX + panelWidth - 46, panelY + 12, 28, 28);
             bool hoverClose = closeBtn.Contains(mousePoint);
             DrawBox(spriteBatch, closeBtn, hoverClose ? new Color(190, 50, 50) : new Color(100, 30, 30), Color.White, 1);
             Utils.DrawBorderString(spriteBatch, "X", closeBtn.Center.ToVector2(), Color.White, 0.85f, 0.5f, 0.45f);
@@ -79,7 +82,7 @@ namespace WarpedAtlas.Content.UI
             }
 
             int startX = panelX + 20;
-            int startY = panelY + 52;
+            int startY = panelY + 50;
             int hoveredSlot = -1;
 
             for (int i = 0; i < 100; i++) {
@@ -118,7 +121,7 @@ namespace WarpedAtlas.Content.UI
 
                     float scale = 1f;
                     int maxDim = Math.Max(frame.Width, frame.Height);
-                    if (maxDim > 34) scale = 34f / maxDim;
+                    if (maxDim > 32) scale = 32f / maxDim;
 
                     Vector2 drawCenter = slotRect.Center.ToVector2();
                     spriteBatch.Draw(itemTex, drawCenter, frame, item.GetAlpha(Color.White), 0f, frame.Size() * 0.5f, scale, SpriteEffects.None, 0f);
@@ -147,7 +150,7 @@ namespace WarpedAtlas.Content.UI
                 }
             }
 
-            Utils.DrawBorderString(spriteBatch, "Left-Click: Place/Swap | Shift-Click: Quick Transfer to Inventory | Right-Click: Take 1", new Vector2(panelX + panelWidth / 2f, panelRect.Bottom - 18f), Color.LightGray, 0.78f, 0.5f, 0.5f);
+            Utils.DrawBorderString(spriteBatch, "L-Click: Place/Swap  |  Shift-Click: Quick Move  |  R-Click: Take 1", new Vector2(panelX + panelWidth / 2f, panelRect.Bottom - 16f), Color.LightGray, 0.72f, 0.5f, 0.5f);
         }
 
         private void HandleLeftClick(Player player, AtlasProgressionPlayer prog, int index) {

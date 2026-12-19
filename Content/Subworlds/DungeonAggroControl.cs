@@ -4,7 +4,7 @@ using SubworldLibrary;
 using WarpedAtlas.Content.Subworlds;
 using Microsoft.Xna.Framework;
 
-namespace WarpedAtlas.Content.NPCs
+namespace WarpedAtlas.Content.Subworlds
 {
 	public class DungeonAggroControl : GlobalNPC
 	{
@@ -51,14 +51,12 @@ namespace WarpedAtlas.Content.NPCs
 				hasMovedOrAttacked = true; 
 			}
 
-			// --- Original Linear Room Proximity Activation Code ---
-			// Calculate the absolute distance in blocks between this monster and the player
-			float blockDistanceX = System.Math.Abs(npc.Center.X - player.Center.X) / 16f;
+			// 2D Room Proximity Activation (supports vertical descents, Grand Courtyards, and Cenotes)
+			float blockDistance = Vector2.Distance(npc.Center, player.Center) / 16f;
 
-			// If the player hasn't progressed to their room yet (more than 45 blocks away)
-			if (blockDistanceX > 45f) {
+			if (blockDistance > 68f) {
 				FreezeNPC(npc);
-				return false; 
+				return false;
 			}
 
 			// Player is inside their room trigger threshold! Wake up and attack!

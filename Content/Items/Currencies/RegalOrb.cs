@@ -9,7 +9,7 @@ namespace WarpedAtlas.Content.Items.Currencies
 {
     public class RegalOrb : ModItem
     {
-        public override string Texture => "Terraria/Images/Item_" + ItemID.FragmentNebula;
+        public override string Texture => "WarpedAtlas/Content/Assets/AmethystRegalOrb";
         
         public override void SetDefaults() {
             Item.width = 22;

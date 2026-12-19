@@ -125,6 +125,8 @@ namespace WarpedAtlas.Content.Items.Uniques
         
         public override void HoldItem(Player player) {
             var prog = player.GetModPlayer<AtlasProgressionPlayer>();
+            prog.HasSovereignChain = true;
+            prog.WardOvercapMultiplier = 2f;
             player.maxMinions += 1;
             if (prog.CurrentWard > 0) {
                 player.GetDamage(DamageClass.Summon) += (prog.CurrentWard * 0.002f);

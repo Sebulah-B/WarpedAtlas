@@ -37,6 +37,10 @@ namespace WarpedAtlas.Content.UI
                 "Ranger" => 2000,
                 "Sorcerer" => 3000,
                 "Summoner" => 4000,
+                "Druid" => 5000,
+                "Amazon" => 6000,
+                "Spellblade" => 7000,
+                "Barbarian" => 8000,
                 _ => 0
             };
 
@@ -110,10 +114,14 @@ namespace WarpedAtlas.Content.UI
             // Shifted visibility constraints to the new 1,000-block scale
             int minId = 0, maxId = 9999;
             switch (prog.ChosenClass) {
-                case "Warrior": minId = 1000; maxId = 1999; break;
-                case "Ranger": minId = 2000; maxId = 2999; break;
-                case "Sorcerer": minId = 3000; maxId = 3999; break;
-                case "Summoner": minId = 4000; maxId = 4999; break;
+                case "Warrior":    minId = 1000; maxId = 1999; break;
+                case "Ranger":     minId = 2000; maxId = 2999; break;
+                case "Sorcerer":   minId = 3000; maxId = 3999; break;
+                case "Summoner":   minId = 4000; maxId = 4999; break;
+                case "Druid":      minId = 5000; maxId = 5999; break;
+                case "Amazon":     minId = 6000; maxId = 6999; break;
+                case "Spellblade": minId = 7000; maxId = 7999; break;
+                case "Barbarian":  minId = 8000; maxId = 8999; break;
             }
 
             // 1. DRAW CONNECTIONS

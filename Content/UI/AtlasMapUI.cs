@@ -2,16 +2,17 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using SubworldLibrary;
 using Terraria;
-using Terraria.UI;
-using Terraria.ModLoader;
+using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
-using Terraria.Audio;
-using WarpedAtlas.Content.Subworlds;
+using Terraria.ModLoader;
+using Terraria.UI;
+using WarpedAtlas.Content.Endgame;
 using WarpedAtlas.Content.Players;
-using SubworldLibrary;
+using WarpedAtlas.Content.Subworlds;
 
 namespace WarpedAtlas.Content.UI
 {
@@ -30,7 +31,10 @@ namespace WarpedAtlas.Content.UI
                 Color lineColor = Nodes[i + 1].State == NodeState.Locked
                     ? new Color(60, 60, 60, 150)
                     : new Color(200, 160, 60, 255);
-                Terraria.Utils.DrawLine(spriteBatch, start, end, lineColor, lineColor, 4f);
+                Vector2 edge = end - start;
+                if (edge.LengthSquared() >= 1f) {
+                    spriteBatch.Draw(TextureAssets.MagicPixel.Value, start, new Rectangle(0, 0, 1, 1), lineColor, (float)Math.Atan2(edge.Y, edge.X), new Vector2(0f, 0.5f), new Vector2(edge.Length(), 4f), SpriteEffects.None, 0f);
+                }
             }
         }
     }
@@ -112,12 +116,112 @@ namespace WarpedAtlas.Content.UI
         }
     }
 
+    public class UIEndgameActivityCard : UIPanel
+    {
+        private readonly string _hoverDescription;
+        private readonly string _defaultFooter;
+        private readonly UIText _tooltipRef;
+        private readonly Color _baseBg;
+        private readonly Color _baseBorder;
+        private readonly bool _isUnlocked;
+
+        public UIEndgameActivityCard(
+            int iconItemId,
+            string title,
+            string subtitle,
+            string statusTag,
+            string hoverDescription,
+            string defaultFooter,
+            bool isUnlocked,
+            Color accentColor,
+            UIText tooltipRef,
+            Action onClick)
+        {
+            _hoverDescription = hoverDescription;
+            _defaultFooter = defaultFooter;
+            _tooltipRef = tooltipRef;
+            _isUnlocked = isUnlocked;
+
+            _baseBg = isUnlocked ? new Color(30, 24, 38, 238) : new Color(20, 20, 24, 225);
+            _baseBorder = isUnlocked ? accentColor : new Color(75, 75, 85, 220);
+
+            SetPadding(8f);
+            Width.Set(142f, 0f);
+            Height.Set(152f, 0f);
+            BackgroundColor = _baseBg;
+            BorderColor = _baseBorder;
+
+            Main.instance.LoadItem(iconItemId);
+            var icon = new UIImage(TextureAssets.Item[iconItemId])
+            {
+                HAlign = 0.5f,
+                IgnoresMouseInteraction = true,
+                Color = isUnlocked ? Color.White : Color.Gray * 0.55f
+            };
+            icon.Top.Set(10f, 0f);
+            Append(icon);
+
+            var titleText = new UIText(title, 0.78f)
+            {
+                HAlign = 0.5f,
+                IgnoresMouseInteraction = true,
+                TextColor = isUnlocked ? accentColor : Color.Gray
+            };
+            titleText.Top.Set(64f, 0f);
+            Append(titleText);
+
+            var subText = new UIText(subtitle, 0.70f)
+            {
+                HAlign = 0.5f,
+                IgnoresMouseInteraction = true,
+                TextColor = isUnlocked ? Color.LightGray : Color.DimGray
+            };
+            subText.Top.Set(88f, 0f);
+            Append(subText);
+
+            var statusText = new UIText(statusTag, 0.68f)
+            {
+                HAlign = 0.5f,
+                IgnoresMouseInteraction = true,
+                TextColor = isUnlocked ? new Color(130, 240, 155) : new Color(215, 110, 100)
+            };
+            statusText.Top.Set(112f, 0f);
+            Append(statusText);
+
+            OnLeftClick += (_, _) => onClick?.Invoke();
+        }
+
+        public override void MouseOver(UIMouseEvent evt)
+        {
+            base.MouseOver(evt);
+            SoundEngine.PlaySound(SoundID.MenuTick);
+            BorderColor = _isUnlocked ? Color.White : new Color(130, 110, 110);
+            BackgroundColor = _isUnlocked ? new Color(46, 36, 56, 248) : new Color(28, 24, 28, 235);
+            _tooltipRef.SetText(_hoverDescription);
+        }
+
+        public override void MouseOut(UIMouseEvent evt)
+        {
+            base.MouseOut(evt);
+            BorderColor = _baseBorder;
+            BackgroundColor = _baseBg;
+            _tooltipRef.SetText(_defaultFooter);
+        }
+    }
+
     public class AtlasMapUI : UIState
     {
+        public const int EndgameTab = 9;
+
+        // Extensibility hooks for Step 4 (Lihzahrd Temple UI) and Step 5 (Boss Rush UI)
+        public static Action OnOpenTempleUI;
+        public static Action OnOpenBossRushUI;
+
         private UIPanel panel;
         private MapLineCanvas lineCanvas;
         private UIText descriptionText;
         private UIText actTitleText;
+        private UIText progressSubtitleText;
         private UIText prevButton;
         private UIText nextButton;
 
@@ -125,35 +229,44 @@ namespace WarpedAtlas.Content.UI
 
         public override void OnInitialize() {
             panel = new UIPanel();
+            panel.SetPadding(14f);
             panel.Width.Set(660f, 0f);
-            panel.Height.Set(340f, 0f);
+            panel.Height.Set(356f, 0f);
             panel.HAlign = 0.5f;
-            panel.VAlign = 0.5f;
+            panel.VAlign = 0.48f;
             Append(panel);
 
-            actTitleText = new UIText("Campaign: Act I", 1.3f, large: false);
-            actTitleText.Top.Set(20f, 0f);
+            // Row 1 (Y = 8): Main Act / Endgame Header & Close Button
+            actTitleText = new UIText("Campaign: Act 1", 1.15f, large: false);
+            actTitleText.Top.Set(8f, 0f);
             actTitleText.HAlign = 0.5f;
             panel.Append(actTitleText);
 
-            descriptionText = new UIText("Select a destination on the sacred web...", 0.95f);
-            descriptionText.Top.Set(280f, 0f);
-            descriptionText.HAlign = 0.5f;
-            descriptionText.TextColor = Color.LightGray;
-            panel.Append(descriptionText);
+            var closeButton = new UIText("X", 1.0f);
+            closeButton.Top.Set(8f, 0f);
+            closeButton.Left.Set(-18f, 1f);
+            closeButton.TextColor = new Color(235, 100, 90);
+            closeButton.OnMouseOver += (_, _) => closeButton.TextColor = Color.White;
+            closeButton.OnMouseOut += (_, _) => closeButton.TextColor = new Color(235, 100, 90);
+            closeButton.OnLeftClick += (_, _) => {
+                SoundEngine.PlaySound(SoundID.MenuClose);
+                ModContent.GetInstance<Systems.AtlasUISystem>().AtlasMapInterface.SetState(null);
+            };
+            panel.Append(closeButton);
 
-            lineCanvas = new MapLineCanvas();
-            lineCanvas.Width.Set(0f, 1f);
-            lineCanvas.Height.Set(200f, 0f);
-            lineCanvas.Top.Set(60f, 0f);
-            panel.Append(lineCanvas);
+            // Row 2 (Y = 42): Dedicated Navigation & Progress Row
+            progressSubtitleText = new UIText("Unlocked: Act 1, Zone 1", 0.82f);
+            progressSubtitleText.Top.Set(42f, 0f);
+            progressSubtitleText.HAlign = 0.5f;
+            progressSubtitleText.TextColor = new Color(185, 205, 235);
+            panel.Append(progressSubtitleText);
 
-            prevButton = new UIText("< Previous Act", 1f);
-            prevButton.Top.Set(20f, 0f);
-            prevButton.Left.Set(20f, 0f);
-            prevButton.OnMouseOver += (evt, el) => prevButton.TextColor = Color.Gold;
-            prevButton.OnMouseOut += (evt, el) => prevButton.TextColor = Color.White;
-            prevButton.OnLeftClick += (evt, element) => {
+            prevButton = new UIText("< Previous Act", 0.90f);
+            prevButton.Top.Set(42f, 0f);
+            prevButton.Left.Set(10f, 0f);
+            prevButton.OnMouseOver += (_, _) => prevButton.TextColor = Color.Gold;
+            prevButton.OnMouseOut += (_, _) => prevButton.TextColor = Color.White;
+            prevButton.OnLeftClick += (_, _) => {
                 if (CurrentActTab > 1) {
                     CurrentActTab--;
                     BuildActNodes();
@@ -161,26 +274,54 @@ namespace WarpedAtlas.Content.UI
                 }
             };
 
-            nextButton = new UIText("Next Act >", 1f);
-            nextButton.Top.Set(20f, 0f);
-            nextButton.Left.Set(-120f, 1f);
-            nextButton.OnMouseOver += (evt, el) => nextButton.TextColor = Color.Gold;
-            nextButton.OnMouseOut += (evt, el) => nextButton.TextColor = Color.White;
-            nextButton.OnLeftClick += (evt, element) => {
+            nextButton = new UIText("Next Act >", 0.90f);
+            nextButton.Top.Set(42f, 0f);
+            nextButton.Left.Set(-96f, 1f);
+            nextButton.OnMouseOver += (_, _) => nextButton.TextColor = Color.Gold;
+            nextButton.OnMouseOut += (_, _) => nextButton.TextColor = Color.White;
+            nextButton.OnLeftClick += (_, _) => {
                 var prog = Main.LocalPlayer.GetModPlayer<AtlasProgressionPlayer>();
-                if (CurrentActTab < 8 && prog.HighestUnlockedAct > CurrentActTab) {
+                int maxTab = IsEndgameUnlocked(prog) ? EndgameTab : Math.Clamp(prog.HighestUnlockedAct, 1, 8);
+                if (CurrentActTab < maxTab) {
                     CurrentActTab++;
                     BuildActNodes();
                     SoundEngine.PlaySound(SoundID.MenuTick);
                 }
             };
+
+            // Row 3 (Y = 76..270): Node / Activity Card Canvas
+            lineCanvas = new MapLineCanvas();
+            lineCanvas.Width.Set(0f, 1f);
+            lineCanvas.Height.Set(194f, 0f);
+            lineCanvas.Top.Set(76f, 0f);
+            panel.Append(lineCanvas);
+
+            // Row 4 (Y = 290): Destination Tooltip Footer
+            descriptionText = new UIText("Select a destination on the sacred web...", 0.88f);
+            descriptionText.Top.Set(290f, 0f);
+            descriptionText.HAlign = 0.5f;
+            descriptionText.TextColor = Color.LightGray;
+            panel.Append(descriptionText);
+        }
+
+        private static bool IsEndgameUnlocked(AtlasProgressionPlayer prog)
+        {
+            return prog.HighestUnlockedAct > 8 || (prog.HighestUnlockedAct == 8 && prog.HighestUnlockedZone > 4);
+        }
+
+        public override void Update(GameTime gameTime) {
+            base.Update(gameTime);
+
+            if (panel != null && panel.ContainsPoint(Main.MouseScreen) && Main.LocalPlayer != null && Main.LocalPlayer.active) {
+                Main.LocalPlayer.mouseInterface = true;
+            }
         }
 
         public override void OnActivate() {
             base.OnActivate();
             if (Main.LocalPlayer != null && Main.LocalPlayer.active) {
                 var prog = Main.LocalPlayer.GetModPlayer<AtlasProgressionPlayer>();
-                CurrentActTab = Math.Clamp(prog.HighestUnlockedAct, 1, 8);
+                CurrentActTab = IsEndgameUnlocked(prog) ? EndgameTab : Math.Clamp(prog.HighestUnlockedAct, 1, 8);
                 BuildActNodes();
             }
         }
@@ -192,23 +333,18 @@ namespace WarpedAtlas.Content.UI
             lineCanvas.Nodes.Clear();
 
             var prog = Main.LocalPlayer.GetModPlayer<AtlasProgressionPlayer>();
-            int activeTab = CurrentActTab;
-
-            bool actCompleted = prog.HighestUnlockedAct > activeTab;
-            panel.BackgroundColor = actCompleted ? new Color(30, 25, 15, 245) : new Color(15, 20, 35, 245);
-            panel.BorderColor = actCompleted ? new Color(255, 180, 50, 255) : new Color(100, 140, 200, 255);
-            actTitleText.TextColor = actCompleted ? new Color(255, 215, 0) : Color.White;
-            actTitleText.SetText($"Campaign: Act {activeTab} (Unlocked: Act {prog.HighestUnlockedAct}, Zone {prog.HighestUnlockedZone})");
+            bool endgameUnlocked = IsEndgameUnlocked(prog);
 
             prevButton.Remove();
             nextButton.Remove();
 
-            if (activeTab > 1) {
-                panel.Append(prevButton);
+            if (CurrentActTab >= EndgameTab)
+            {
+                BuildEndgamePage(prog);
+                return;
             }
-            if (activeTab < 8 && actCompleted) {
-                panel.Append(nextButton);
-            }
+
+            int activeTab = Math.Clamp(CurrentActTab, 1, 8);
 
             MapProfile actProfile = activeTab switch {
                 1 => new DungeonProfile(),
@@ -223,11 +359,34 @@ namespace WarpedAtlas.Content.UI
             };
 
             string actName = actProfile.DisplayName;
+            bool actCompleted = prog.HighestUnlockedAct > activeTab || (activeTab == 8 && endgameUnlocked);
 
-            var node1 = CreateNode(60f, 100f, GetIcon(activeTab, 1), actProfile, activeTab, 1, $"{actName} - Outskirts", false);
-            var node2 = CreateNode(200f, 30f, GetIcon(activeTab, 2), actProfile, activeTab, 2, $"{actName} - Depths", false);
-            var node3 = CreateNode(340f, 100f, GetIcon(activeTab, 3), actProfile, activeTab, 3, $"{actName} - Sanctum", false);
-            var bossNode = CreateNode(480f, 30f, GetIcon(activeTab, 4), actProfile, activeTab, 4, $"{actName} - Apex Domain", true);
+            panel.BackgroundColor = actCompleted ? new Color(30, 25, 15, 245) : new Color(15, 20, 35, 245);
+            panel.BorderColor = actCompleted ? new Color(255, 180, 50, 255) : new Color(100, 140, 200, 255);
+            actTitleText.TextColor = actCompleted ? new Color(255, 215, 0) : Color.White;
+            actTitleText.SetText($"Act {activeTab}: {actName}");
+            progressSubtitleText.SetText($"Campaign Progress: Act {prog.HighestUnlockedAct}, Zone {prog.HighestUnlockedZone}");
+            descriptionText.SetText("Select a destination on the sacred web...");
+
+            if (activeTab > 1) {
+                prevButton.SetText("< Previous Act");
+                panel.Append(prevButton);
+            }
+            if (activeTab < 8 && actCompleted) {
+                nextButton.SetText("Next Act >");
+                nextButton.Left.Set(-96f, 1f);
+                panel.Append(nextButton);
+            } else if (activeTab == 8 && endgameUnlocked) {
+                nextButton.SetText("Endgame >");
+                nextButton.Left.Set(-98f, 1f);
+                panel.Append(nextButton);
+            }
+
+            // Inner canvas width = 632px; 4 nodes (56px wide) spaced evenly from X = 56 to X = 520
+            var node1 = CreateNode(56f, 102f, GetIcon(activeTab, 1), actProfile, activeTab, 1, $"{actName} - Outskirts", false);
+            var node2 = CreateNode(210f, 30f, GetIcon(activeTab, 2), actProfile, activeTab, 2, $"{actName} - Depths", false);
+            var node3 = CreateNode(366f, 102f, GetIcon(activeTab, 3), actProfile, activeTab, 3, $"{actName} - Sanctum", false);
+            var bossNode = CreateNode(520f, 30f, GetIcon(activeTab, 4), actProfile, activeTab, 4, $"{actName} - Apex Domain", true);
 
             lineCanvas.Append(node1);
             lineCanvas.Append(node2);
@@ -238,6 +397,176 @@ namespace WarpedAtlas.Content.UI
             lineCanvas.Nodes.Add(node2);
             lineCanvas.Nodes.Add(node3);
             lineCanvas.Nodes.Add(bossNode);
+        }
+
+        private void BuildEndgamePage(AtlasProgressionPlayer prog)
+        {
+            const string defaultFooter = "Choose an Endgame activity to forge Tier 9+ gear, Set Armor & Uniques...";
+
+            panel.BackgroundColor = new Color(24, 16, 28, 248);
+            panel.BorderColor = new Color(235, 175, 65, 255);
+
+            actTitleText.TextColor = new Color(255, 210, 95);
+            actTitleText.SetText("Endgame Atlas: Eternal Realms");
+
+            string rushStatus = prog.WarGolemSurvived ? "Unlocked" : "Sealed";
+            progressSubtitleText.SetText($"Colosseum: Rank {prog.ColosseumCurrentRank} (P{prog.ColosseumPrestigeTier})  |  Temple: Layer {prog.TempleHighestLayer}  |  Rush: {rushStatus}");
+            descriptionText.SetText(defaultFooter);
+
+            prevButton.SetText("< Act 8");
+            panel.Append(prevButton);
+
+            // 4 cards (142px wide, 14px gap = 610px total) centered inside 632px canvas
+            float cardW = 142f;
+            float gap = 14f;
+            float startX = 11f;
+            float cardY = 20f;
+
+            // 1. Scalable Atlas Maps (Tier 9+)
+            int suggestedMapTier = 9 + Math.Max(0, prog.TempleHighestLayer - 1) + prog.ColosseumPrestigeTier;
+            var atlasMapsCard = new UIEndgameActivityCard(
+                ItemID.CelestialSigil,
+                "Atlas Maps",
+                $"Tier {suggestedMapTier}+",
+                "[Click to Launch]",
+                $"Launch a scalable Tier {suggestedMapTier} Endgame Map with Magic/Rare packs, Traps & Exiles.",
+                defaultFooter,
+                isUnlocked: true,
+                accentColor: new Color(110, 210, 255),
+                tooltipRef: descriptionText,
+                onClick: () =>
+                {
+                    SoundEngine.PlaySound(SoundID.Chat);
+                    ModContent.GetInstance<Systems.AtlasUISystem>().AtlasMapInterface.SetState(null);
+
+                    MapProfile[] pool =
+                    {
+                        new DungeonProfile(), new LihzahrdProfile(), new SandstoneProfile(), new HallowedProfile(),
+                        new CryoFrostProfile(), new HellforgeProfile(), new GraniteProfile(), new FungalProfile()
+                    };
+                    MapProfile chosen = pool[Main.rand.Next(pool.Length)];
+                    MapRunContext ctx = MapRunContext.CreateEndgameMap(
+                        chosen,
+                        suggestedMapTier,
+                        MapModifierId.AllMagicMinimum,
+                        MapModifierId.LabyrinthDeadEnds
+                    );
+                    EndgameRunManager.BeginRun(ctx);
+                    SubworldSystem.Enter<BaseDungeonSubworld>();
+                }
+            );
+            atlasMapsCard.Left.Set(startX, 0f);
+            atlasMapsCard.Top.Set(cardY, 0f);
+            lineCanvas.Append(atlasMapsCard);
+
+            // 2. Blood & Glory Colosseum
+            var colosseumCard = new UIEndgameActivityCard(
+                ItemID.GladiatorHelmet,
+                "Colosseum",
+                $"Rank {prog.ColosseumCurrentRank} / 25",
+                prog.ColosseumPrestigeTier > 0 ? $"Prestige {prog.ColosseumPrestigeTier}" : "[Arena Open]",
+                "Enter the Blood & Glory Colosseum ladder, Shark Pit bouts & the War Golem's trial.",
+                defaultFooter,
+                isUnlocked: true,
+                accentColor: new Color(255, 195, 75),
+                tooltipRef: descriptionText,
+                onClick: () =>
+                {
+                    SoundEngine.PlaySound(SoundID.MenuOpen);
+                    ModContent.GetInstance<Systems.AtlasUISystem>().AtlasMapInterface.SetState(null);
+                    ModContent.GetInstance<ColosseumUISystem>().OpenUI();
+                }
+            );
+            colosseumCard.Left.Set(startX + (cardW + gap), 0f);
+            colosseumCard.Top.Set(cardY, 0f);
+            lineCanvas.Append(colosseumCard);
+
+            // 3. Infinite Lihzahrd Temple (hooks automatically into Step 4)
+            bool templeReady = OnOpenTempleUI != null;
+            var templeCard = new UIEndgameActivityCard(
+                ItemID.LihzahrdPowerCell,
+                "Lihzahrd Temple",
+                $"Layer {prog.TempleHighestLayer}",
+                templeReady ? "[Climb Ready]" : "[Preview Map]",
+                templeReady
+                    ? "Ascend the forking 5x6 Lihzahrd Pyramid, slot Temple Tokens & confront the Solar Deity."
+                    : "Temple Pyramid UI arrives next (Step 4) — Click to run a Tier 10 Lihzahrd Trap preview!",
+                defaultFooter,
+                isUnlocked: true,
+                accentColor: new Color(130, 235, 145),
+                tooltipRef: descriptionText,
+                onClick: () =>
+                {
+                    ModContent.GetInstance<Systems.AtlasUISystem>().AtlasMapInterface.SetState(null);
+                    if (OnOpenTempleUI != null)
+                    {
+                        SoundEngine.PlaySound(SoundID.MenuOpen);
+                        OnOpenTempleUI.Invoke();
+                    }
+                    else
+                    {
+                        SoundEngine.PlaySound(SoundID.Chat);
+                        MapRunContext preview = MapRunContext.CreateEndgameMap(
+                            new LihzahrdProfile(),
+                            10,
+                            MapModifierId.SearingTraps,
+                            MapModifierId.AllMagicMinimum
+                        );
+                        EndgameRunManager.BeginRun(preview);
+                        SubworldSystem.Enter<BaseDungeonSubworld>();
+                    }
+                }
+            );
+            templeCard.Left.Set(startX + (cardW + gap) * 2f, 0f);
+            templeCard.Top.Set(cardY, 0f);
+            lineCanvas.Append(templeCard);
+
+            // 4. War Golem's Boss Rush (unlocks after surviving War Golem at Colosseum Rank 1)
+            bool rushUnlocked = prog.WarGolemSurvived;
+            string rushTag = !rushUnlocked
+                ? "[Sealed]"
+                : (OnOpenBossRushUI != null ? $"Best Tier {prog.BossRushBestTier}" : "[Unlocked]");
+            string rushHover = !rushUnlocked
+                ? "Locked: Claim Rank 1 in the Colosseum and survive the War Golem's Intervention."
+                : (OnOpenBossRushUI != null
+                    ? "Enter the War Golem's Boss Rush gauntlet for Revamped Act Bosses & Colossus loot."
+                    : "Invitation earned! The Boss Rush Arena is being forged in Step 5.");
+
+            var bossRushCard = new UIEndgameActivityCard(
+                ItemID.EyeoftheGolem,
+                "Boss Rush",
+                "War Golem",
+                rushTag,
+                rushHover,
+                defaultFooter,
+                isUnlocked: rushUnlocked,
+                accentColor: new Color(255, 105, 85),
+                tooltipRef: descriptionText,
+                onClick: () =>
+                {
+                    if (!rushUnlocked)
+                    {
+                        SoundEngine.PlaySound(SoundID.MenuTick);
+                        Main.NewText("Defeat the Gladiator King (Colosseum Rank 1) and survive the War Golem to unlock Boss Rush.", 255, 120, 100);
+                        return;
+                    }
+
+                    ModContent.GetInstance<Systems.AtlasUISystem>().AtlasMapInterface.SetState(null);
+                    if (OnOpenBossRushUI != null)
+                    {
+                        SoundEngine.PlaySound(SoundID.Roar);
+                        OnOpenBossRushUI.Invoke();
+                    }
+                    else
+                    {
+                        SoundEngine.PlaySound(SoundID.MenuTick);
+                        Main.NewText("War Golem Invitation verified! Boss Rush Gauntlet unlocks in Step 5.", 255, 215, 90);
+                    }
+                }
+            );
+            bossRushCard.Left.Set(startX + (cardW + gap) * 3f, 0f);
+            bossRushCard.Top.Set(cardY, 0f);
+            lineCanvas.Append(bossRushCard);
         }
 
         private int GetIcon(int act, int zone) {
@@ -277,9 +606,7 @@ namespace WarpedAtlas.Content.UI
                 }
 
                 SoundEngine.PlaySound(SoundID.Chat);
-                BaseDungeonSubworld.ActiveProfile = profile;
-                BaseDungeonSubworld.CurrentMapTier = tier;
-                BaseDungeonSubworld.CurrentZoneIndex = zoneIndex;
+                EndgameRunManager.BeginRun(MapRunContext.CreateCampaignDefault(profile, tier, zoneIndex));
 
                 liveProg.ActiveRunAct = tier;
                 liveProg.ActiveRunZone = zoneIndex;

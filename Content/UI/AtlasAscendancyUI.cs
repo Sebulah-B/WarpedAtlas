@@ -47,7 +47,11 @@ namespace WarpedAtlas.Content.UI
             // Connecting lines to center crest
             Texture2D pixel = TextureAssets.MagicPixel.Value;
             foreach (Vector2 pos in slotCenters) {
-                Utils.DrawLine(spriteBatch, center + new Vector2(0, 10), pos, new Color(80, 160, 220, 120), new Color(140, 220, 255, 180), 3f);
+                Vector2 lineStart = center + new Vector2(0, 10);
+                Vector2 edge = pos - lineStart;
+                if (edge.LengthSquared() >= 1f) {
+                    spriteBatch.Draw(pixel, lineStart, new Rectangle(0, 0, 1, 1), new Color(110, 190, 240, 160), (float)System.Math.Atan2(edge.Y, edge.X), new Vector2(0f, 0.5f), new Vector2(edge.Length(), 3f), SpriteEffects.None, 0f);
+                }
             }
 
             // Center Class Crest

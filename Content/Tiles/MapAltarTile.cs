@@ -7,6 +7,7 @@ using Terraria.ModLoader;
 using Terraria.ObjectData;
 using Terraria.Audio;
 using SubworldLibrary;
+using WarpedAtlas.Content.Endgame;
 using WarpedAtlas.Content.Items;
 using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Subworlds;
@@ -31,6 +32,16 @@ namespace WarpedAtlas.Content.Tiles
         }
 
         public override bool RightClick(int i, int j) {
+            if (SubworldSystem.IsActive<ColosseumArenaSubworld>()
+                || SubworldSystem.IsActive<TempleRoomSubworld>()
+                || SubworldSystem.IsActive<BossRushArenaSubworld>())
+            {
+                SoundEngine.PlaySound(SoundID.Item6, Main.LocalPlayer.Center);
+                Main.NewText("Stepping through the Altar back to the Sky Hub...", 0, 191, 255);
+                SubworldSystem.Exit();
+                return true;
+            }
+
             Player player = Main.LocalPlayer;
 
             int enemiesLeft = 0;

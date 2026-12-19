@@ -13,7 +13,7 @@ namespace WarpedAtlas.Content.Tiles
     public class ApexAltarTile : ModTile
     {
         public override string Texture => "Terraria/Images/Tiles_" + TileID.DemonAltar;
-                 
+
         public override void SetStaticDefaults() {
             Main.tileFrameImportant[Type] = true;
             Main.tileObsidianKill[Type] = true;
@@ -28,13 +28,12 @@ namespace WarpedAtlas.Content.Tiles
                 if (Main.npc[n].active && Main.npc[n].boss) return true;
             }
 
-            // Mathematically calculate the top-left corner of the 3x2 Altar
             Tile tile = Main.tile[i, j];
             int left = i - (tile.TileFrameX / 18);
             int top = j - (tile.TileFrameY / 18);
+            int tier = BaseDungeonSubworld.CurrentMapTier;
 
             if (Main.netMode != NetmodeID.MultiplayerClient) {
-                int tier = BaseDungeonSubworld.CurrentMapTier;
                 int bossId = tier switch {
                     1 => ModContent.NPCType<ApexSovereignNPC>(),
                     2 => ModContent.NPCType<ApexColossusNPC>(),
@@ -46,21 +45,31 @@ namespace WarpedAtlas.Content.Tiles
                     8 => ModContent.NPCType<ApexFungalLordNPC>(),
                     _ => ModContent.NPCType<ApexSovereignNPC>()
                 };
-                
-                int npcIndex = NPC.NewNPC(new Terraria.DataStructures.EntitySource_TileInteraction(Main.LocalPlayer, left, top), left * 16, (top - 10) * 16, bossId);
+
+                int spawnOffsetX = tier == 8 ? -200 : 0;
+                int npcIndex = NPC.NewNPC(new EntitySource_TileInteraction(Main.LocalPlayer, left, top), left * 16 + spawnOffsetX, (top - 10) * 16, bossId);
                 if (npcIndex >= 0 && npcIndex < Main.maxNPCs) {
                     Main.npc[npcIndex].netUpdate = true;
-                    
-                    // Store the uniform top-left anchor in the Boss's memory
                     Main.npc[npcIndex].ai[2] = left;
                     Main.npc[npcIndex].ai[3] = top;
                 }
             }
-            
-            Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, new Microsoft.Xna.Framework.Vector2(i * 16, j * 16));
-            Main.NewText("  The Apex Boss has been awakened! There is no escape.", 255, 50, 50);
 
-            // Instantly shatter the altar to clear the space for the fight and future portal
+            string bossTitle = tier switch {
+                1 => "Ossuary of Mictlan",
+                2 => "Tepeyollotl, Heart of Stone",
+                3 => "Ehecatl, Sovereign of Gales",
+                4 => "Quetzal's High Priest & The Triad",
+                5 => "Tri-Crest Quetzal",
+                6 => "Xiuhtecuhtli, Molten Rancor",
+                7 => "Ollin, the Buried Blade",
+                8 => "Hun-Came & Vucub-Came, Twin Lords of Xibalba",
+                _ => "Guardian of the Rift"
+            };
+
+            SoundEngine.PlaySound(SoundID.Roar, new Vector2(i * 16, j * 16));
+            Main.NewText($"  {bossTitle} has awakened!", 255, 65, 65);
+
             WorldGen.KillTile(i, j, false, false, true);
             if (Main.netMode == NetmodeID.Server) {
                 NetMessage.SendData(MessageID.TileManipulation, -1, -1, null, 0, i, j);

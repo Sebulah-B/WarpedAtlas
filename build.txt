@@ -6,3 +6,4 @@ includeSource = true
 version = 0.1.0
 modDependencies = SubworldLibrary
 modReferences = SubworldLibrary
+buildIgnore = *.csproj, *.sln, *.md, *.pdf, *.py, Documents/*, Tools/*, ArtSource/*, bin/*, obj/*, .git/*

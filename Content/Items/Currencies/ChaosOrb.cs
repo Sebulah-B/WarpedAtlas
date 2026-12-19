@@ -9,7 +9,7 @@ namespace WarpedAtlas.Content.Items.Currencies
 {
     public class ChaosOrb : ModItem
     {
-        public override string Texture => "Terraria/Images/Item_" + ItemID.FragmentSolar;
+        public override string Texture => "WarpedAtlas/Content/Assets/JadeChaosIdol";
         
         public override void SetDefaults() {
             Item.width = 22;
