@@ -1,62 +1,69 @@
 # Warped Atlas — 05: 2.0 Master Roadmap & Implementation Playbook
 
-**Lane:** Phased 2.0 Sequencing, Idea Status Ledger & Tomorrow's Planning Agenda  
-**Status Baseline:** Immediately following **Mighty Weapons** & **Dual Wielding (*King of the Hill*)**  
+**Lane:** Phased 2.0 Sequencing, Idea Status Ledger & Milestone Checklist  
+**Status Baseline:** Post-Phase 0 Baseline Sync (`main` synced, Wiki live, Dual Wielding & Mighty Weapons implemented)  
 **Cross-References:**
-- Narrative, Hubs & Cutscenes: `01_Narrative_and_Thematic_Guide.md`
-- Class Balance & Balance Lab: `02_Class_Balance_and_Progression_Compendium.md`
-- Blood-Forge, Ascendancies & Endgame: `03_Systems_Forge_and_Ascendancy_Blueprint.md`
-- UI Overhaul & Sprite Production: `04_UI_Overhaul_and_Sprite_Production_Bible.md`
-- Technical Guardrails & Subworlds: `06_Architecture_and_Subworld_Engineering_Spec.md`
+- Narrative, Hubs & Cutscenes: `01_narrative_and_thematic_guide.md`
+- Class Balance & Balance Lab: `02_class_balance_and_progression_compendium.md`
+- Blood-Forge, Ascendancies & Endgame: `03_systems_forge_and_ascendancy_blueprint.md`
+- UI Overhaul & Sprite Production: `04_ui_overhaul_and_sprite_production_bible.md`
+- Technical Guardrails & Subworlds: `06_architecture_and_subworld_engineering_spec.md`
 
 ---
 
-## 1. Bird's-Eye Status Ledger (Where We Stand Today)
+## 1. Bird's-Eye Status Ledger (Current `main` Baseline)
 
 | Pillar / System | Current Status | Notes & Lane Reference |
 | :--- | :--- | :--- |
-| **8-Act Campaign & Subworld Dungeon Loop** | `[Implemented]` | `BaseDungeonSubworld`, `MapGridGraph`, `MapTraversability`, `MapAltarTile` exit cages (`Lane 01`, `Lane 06`) |
-| **Dual Wielding & Mighty Weapons** | `[Implemented — Latest]` | *King of the Hill*, `AtlasMightyWeapon`, `MightyWeaponSwingProjectile`, `OffHandDrawLayer` (`Lane 02`, `Lane 06`) |
-| **~800-Node Cartesian Passive Tree** | `[Implemented]` | `PassiveTreeRegistry` (Cardinal/Diagonal templates, `MagicPixel` lines) (`Lane 02`, `Lane 03`) |
-| **Orb Economy & Loot Filter** | `[Implemented]` | `AtlasLootFilter`, PoE-style orbs & Targeted Essences (`Lane 03`) |
-| **Post-Act 8 Endgame Pillars (Page 9)** | `[Implemented Core]` | Infinite Atlas Maps, 25-Rank Colosseum, Infinite Lihzahrd Temple, Boss Rush (`Lane 03`) |
-| **.NET 8 Balance Lab (DuckDB)** | `[Implemented]` | Telemetry exporter + Monte Carlo simulations (`Lane 02`, `Lane 06`) |
-| **Blood-Forge & Weapon Micro-Trees** | `[In Progress]` | `BloodBrazierTile` / `TonalliForgeSystem` active for Mighty Weapons; needs Underworld Smithy + Obsidian Smith + multi-class expansion (`Lane 03`) |
-| **Amazon & Druid Class Depth** | `[In Progress]` | Impale ruptures & Shapeshifting Relics underway; needs weapon micro-trees & Balance Lab parity (`Lane 02`) |
-| **UI Overhaul (Retiring Generic Blue Screens)** | `[2.0 Priority]` | Mesoamerican stone-and-gold 9-slice panels, Blood-Forge UI, Sacred Vault, Class HUD polish (`Lane 04`) |
-| **Itemized Ascendancies** | `[2.0 Priority]` | Socketable Ascendancy Jewels + trial unlocks (`Lane 03`) |
-| **Cutscene Director & Additional Hub Worlds** | `[2.0 Priority]` | Inter-Act narrative transitions + multi-Act Hub progression (`Lane 01`) |
-| **Boss, Weapon & Armor Set Sprites** | `[2.0 Priority]` | Full art pass using `warped-atlas-spriter` 1x/2x & 4-step armor pipeline (`Lane 04`) |
-| **2.0 Archetypes (Jaguar/Eagle Warrior, Nahual) & Roguelike Side Modes** | `[2.0 Suggestion]` | Post-core 2.0 expansion once existing 8 archetypes and UI/art are locked (`Lane 02`, `Lane 03`) |
+| **8-Act Campaign & Subworld Dungeon Loop** | `[Implemented]` | `BaseDungeonSubworld`, `ActLayoutGenerators`, `MapGridGraph`, `MapTraversability`, `MapAltarTile` exit cages (`Lane 01`, `Lane 06`) |
+| **Dual Wielding & Mighty Weapons** | `[Implemented]` | *King of the Hill*, `AtlasMightyWeapon`, `MightyOffhandSlot`, `MightyoffhandDrawLayer` (`Lane 02`, `Lane 06`) |
+| **~800-Node Cartesian Passive Tree** | `[Implemented]` | `PassiveTreeRegistry` + 8 class tree files (`MagicPixel` + `Atan2` lines) (`Lane 02`, `Lane 03`) |
+| **Orb Economy, Smart Loot & Heart Stones** | `[Implemented]` | `AtlasLootFilter`, `AtlasSmartLootService`, crafting orbs, `HeartStones` (`Lane 03`) |
+| **Post-Act 8 Endgame Pillars (Page 9)** | `[Implemented Core]` | Infinite Atlas Maps, 25-Rank Colosseum (`ColoseumCareerEngine`), Infinite Lihzahrd Temple (`LizhardTempleEngine`), Boss Rush, `CursedReliquaryEngine` (`Lane 03`) |
+| **Companion / Actor System** | `[Implemented Core]` | `Content/Actors/` (`AtlasActorNPC`, `ActorCombatAI`, `YaototocacSpawner`, `CompanionGearUIState`) |
+| **Itemized Ascendancies (Foundation)** | `[In Progress]` | 14 Ascendancy Jewels (`Content/Items/Ascendancies/`), `AscendancyRelic`, `AtlasAscendancyUI`, `AtlasAscendancySelectUI`; needs Passive Tree socket integration & Barbarian/Amazon/Druid coverage (`Lane 03`) |
+| **Amazon & Druid Class Depth** | `[In Progress]` | `AmazonSpearArsenal`, `DruidShapeshiftSystem`, `DruidPassivePlayer` in place; needs weapon micro-trees & Balance Lab parity (`Lane 02`) |
+| **.NET 8 Balance Lab (DuckDB)** | `[Implemented]` | `Tools/BalanceSchemaExporter.cs` + offline Monte Carlo simulator (`Lane 02`, `Lane 06`) |
+| **UI Overhaul (Mesoamerican Kit)** | `[2.0 Priority — Phase 1]` | Shared `AtlasUITheme` / `MesoPanel` / `MesoButton` / `MesoBar` retiring generic blue screens globally (`Lane 04`) |
+| **Internal Naming & IP Audit** | `[2.0 Priority — Phase 1B]` | Replace 1-to-1 borrowed PoE/D2 currency, Waystone, and Unique names with original Mictlán/Xibalba naming (`Lane 01`, `Lane 04`) |
+| **Blood-Forge & Weapon Micro-Trees** | `[Planned — Phase 2]` | `BloodBrazierTile`, `TonalliForgeSystem`, Underworld Smithy subworld, The Obsidian Smith, and multi-class weapon micro-trees (`Lane 03`) |
+| **Codebase Consolidation (`Common/` vs. `Content/`)** | `[Planned — Phase 2]` | Separate global hooks/UI into `Common/`, dissolve `Content/Endgame/` overlap, extract shared `Core/` math for Balance Lab |
+| **Cutscene Director & Additional Hub Worlds** | `[2.0 Priority — Phase 3]` | Inter-Act narrative transitions + progressive multi-Act Hub Worlds + Sacred Vault (`Lane 01`) |
+| **Boss, Weapon & Armor Set Sprites** | `[2.0 Priority — Phase 4]` | Full art pass via `warped-atlas-spriter` 1x/2x & 4-step armor pipeline (`Lane 04`) |
+| **2.0 Archetypes (Jaguar/Eagle Warrior, Nahual) & Roguelike Side Modes** | `[2.0 Suggestion — Phase 5]` | Post-core 2.0 expansion once existing 8 archetypes, UI, and art are locked (`Lane 02`, `Lane 03`) |
 
 ---
 
-## 2. Recommended 2.0 Phased Implementation Sequence
+## 2. 2.0 Phased Implementation Sequence
 
-To avoid rework and keep builds playable at every milestone, sequence 2.0 work in **five dependency-ordered phases** starting right after tomorrow's GitHub push:
+Each phase maps to a GitHub Milestone and is developed on feature branches merged into `main` via Pull Request.
 
-### Phase 0: Repo Sync & Dual-Wield Stabilization *(Day 1)*
-- Push latest code dump (Mighty Weapons, Dual Wielding, modular UI player components) to `Sebulah-B/WarpedAtlas` and commit this 6-lane documentation suite into `docs/`.
-- Run a **.NET 8 Balance Lab** pass on *King of the Hill* alternating swings and Mighty Weapon micro-trees to lock baseline DPS curves.
+### Phase 0: Repo Sync & Baseline Hygiene `[Complete]`
+- Synced post-Dual-Wielding codebase to `Sebulah-B/WarpedAtlas` with `Documents/` as canonical design specs and `Tools/` / `ArtSource/` excluded from `.tmod` builds.
+- Resolved namespace mismatches, cleaned `Content/Assets/` runtime textures, and initialized the player-facing GitHub Wiki.
+- **Carry-Over Task:** Run a `.NET 8 Balance Lab` pass on *King of the Hill* alternating swings before tuning Phase 2 weapon micro-trees.
 
-### Phase 1: Shared UI Overhaul Foundation *(High Leverage First)*
-- Build the reusable **Mesoamerican stone-and-gold 9-slice panel system** to eliminate generic blue screens globally.
-- Skin **Atlas Map UI**, **Passive Tree UI**, and the **Blood-Forge UI** first—every subsequent feature (Ascendancies, Hubs, Cutscenes) inherits this visual standard instead of building throwaway blue screens.
-- Finalize **Unified Boss Health Bars** (interpolated damage-drain trail + Twin-Boss stacking) and **Class Resource HUD** frames.
+### Phase 1: Shared UI Overhaul & Naming Audit *(Milestone #1 — Current)*
+- **1A — Shared Mesoamerican UI Kit (`Content/UI/Theme/`):**
+  - Build `AtlasUITheme.cs`, `MesoPanel.cs` (procedural `MagicPixel` bevels ready for a 1-file 9-slice `.png` swap later), `MesoButton.cs`, `MesoTab.cs`, and `MesoBar.cs`.
+  - Skin screens in priority order: `AtlasMapUI` & `AtlasEscalationUI` → `AtlasPassiveUI` & Ascendancy UIs → `AtlasBossBar` (damage-drain trail + Act 8 Twin-Boss stacking) & `AtlasResourceOverlay` → secondary screens (`AtlasCharacterSheetUI`, `AtlasStashUI`, `AtlasIntroUI`, `LizhardTempleUI`, `CompanionGearUIState`).
+- **1B — Internal Naming & IP Audit:**
+  - Audit `Localization/en-US_Mods.WarpedAtlas.hjson`, `Content/Items/Currencies/`, `Content/Items/Uniques/`, and `WaystoneBase.cs` to replace direct 1-to-1 PoE/D2 names (`ChaosOrb`, `NgamahusFlame`, `OniGoroshi`, `ImmortalKingBoulderBreaker`, `WaystoneBase`, etc.) with original Mesoamerican names (keeping mechanical homages intact).
+  - Use `[LegacyName]` on any renamed C# classes to preserve existing saves, and sync updated names to the GitHub Wiki.
 
-### Phase 2: Blood-Forge Completion & Itemized Ascendancies *(Core 2.0 Gameplay Hooks)*
-- Complete the **Underworld Smithy** subworld and **The Obsidian Smith** boss encounter.
-- Extend Weapon Micro-Trees beyond Mighty Weapons to **Amazon Spears/Javelins** and **Druid Shapeshifting Relics**.
-- Implement **Itemized Ascendancy Jewels** (tree socket support + initial Ascendancy clusters for Barbarian, Amazon, and Druid, then remaining 5 archetypes).
+### Phase 2: Blood-Forge, Ascendancy Integration & Folder Consolidation *(Milestone #2)*
+- **Codebase Hygiene Pass:** Consolidate UI/systems into `Common/` vs. `Content/` and extract shared `Core/` stat math for `WarpedAtlas.BalanceLab` before adding new 2.0 systems.
+- **Blood-Forge & Weapon Micro-Trees:** Implement `BloodBrazierTile`, `TonalliForgeSystem`, the **Underworld Smithy** subworld, and **The Obsidian Smith** boss; wire weapon micro-trees for Mighty Weapons, Amazon Spears/Javelins, and Druid Shapeshifting Relics.
+- **Itemized Ascendancies:** Connect the existing Ascendancy Jewels into Passive Tree jewel sockets, add two-stage unlock milestones (Act 4 + Post-Act 8), and round out Barbarian, Amazon, and Druid clusters.
 
-### Phase 3: Campaign Presentation — Additional Hub Worlds & Cutscene Director
-- Build the **Cutscene Director** vertical slice (camera lock, letterbox overlay, skippable dialogue/vignette, phase-transition hooks).
-- Implement **2–3 progressive Campaign Hub Worlds** with Map Altar, Blood-Forge, and **Sacred Vault** access so campaign pacing feels genuinely episodic.
-- Wire key narrative beats (Campaign Intro, Post-Act 4 Blood-Sun Fracture, Post-Act 8 Endgame Unlock).
+### Phase 3: Campaign Presentation — Hub Worlds & Cutscene Director *(Milestone #3)*
+- Build the **Cutscene Director** vertical slice (`ModSystem` camera lock, letterbox overlay, skippable dialogue/vignette, boss phase-transition hooks).
+- Implement **2–3 progressive Campaign Hub Worlds** with Map Altar, Blood-Forge, and **Sacred Vault** access so campaign pacing feels episodic.
+- Wire priority narrative beats (Campaign Opening, Post-Act 4 Blood-Sun Fracture, Post-Act 8 Endgame Unlock).
 
-### Phase 4: Visual Polish — Boss, Weapon & Armor Set Sprite Sprint
+### Phase 4: Visual Polish — Boss, Weapon & Armor Set Sprite Sprint *(Milestone #4)*
 - Execute batched sprite production via `warped-atlas-spriter` (`clean_terraria_sprite.py` + `armor_sheet_packer.py`):
-  1. **Batch 1:** Mighty Weapons, Amazon/Druid core weapons, and Currency Orbs/Ascendancy Jewels.
+  1. **Batch 1:** Mighty Weapons, Amazon/Druid core weapons, and rebranded Currency Idols/Ascendancy Jewels.
   2. **Batch 2:** Campaign Boss sheets (preserving Act 4's 3-Skeletron-Head Triad structure) + The Obsidian Smith.
   3. **Batch 3:** Tiered Archetype Armor Sets (`_Head`, `_Body`, `_Legs`) + `PlayerDrawLayer` animated plumes where needed.
 
@@ -66,19 +73,8 @@ To avoid rework and keep builds playable at every milestone, sequence 2.0 work i
 
 ---
 
-## 3. Consolidated Suggestions from Your Past Ideas
+## 3. Open Design Calls to Lock Before Phase 2–3
 
-- **Unify UI Before Building New Screens `[2.0 Suggestion]`:** Building the 9-slice stone-and-gold UI kit in Phase 1 saves rewriting Blood-Forge, Ascendancy, and Sacred Vault screens later.
-- **Two-Stage Ascendancy Unlocks `[2.0 Suggestion]`:** Grant the first Ascendancy Jewel socket milestone at mid-campaign (Act 4) and an upgraded/second tier at Endgame (Post-Act 8) so Ascendancies elevate both campaign replayability and Page 9 builds.
-- **Nahual as Druid Ascendancy vs. Standalone Class `[2.0 Suggestion]`:** Decide tomorrow whether *Nahual* is a 9th class or Druid's signature Ascendancy—making it an Ascendancy cuts asset/set overhead dramatically while delivering the exact fantasy.
-- **Roslyn Static Analyzer `[Deferred Idea]`:** Keep the previously explored Roslyn C# ID validator as an optional developer-experience side project rather than blocking 2.0 gameplay milestones.
-
----
-
-## 4. Tomorrow's Planning Session Agenda
-
-When you return tomorrow, we can lock decisions in 15 minutes using this checklist:
-1. **Sync GitHub** with the latest code dump and verify any uncommitted file names against Lanes 01–06.
-2. **Pick Phase 1 Starting Target:** Confirm whether to lead with the **UI Overhaul Kit** or **Itemized Ascendancies / Blood-Forge**.
-3. **Lock Scope for 2.0 Vertical Slice:** Choose exact Hub World count, first 2–3 Cutscene beats, and first 3 Ascendancy Jewels.
-4. **Kick Off Sprite Batch 1:** Pick the first boss or weapon/armor set to run through `warped-atlas-spriter`.
+- **Nahual Scope:** Decide whether *Nahual* is a standalone 9th archetype or Druid's signature Ascendancy branch (making it an Ascendancy cuts asset/set overhead significantly while delivering the same fantasy).
+- **Hub World Count & Cutscene Slice:** Lock exact number of Campaign Hub Worlds (recommended: 2–3) and confirm the 2–3 priority Cutscenes for the Phase 3 vertical slice.
+- **Roslyn Static Analyzer `[Deferred]`:** Keep the C# ID validator as an optional dev-experience side project rather than blocking 2.0 gameplay milestones.
