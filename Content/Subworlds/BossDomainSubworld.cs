@@ -8,7 +8,7 @@ using Terraria.Utilities;
 using Terraria.WorldBuilding;
 using Terraria.GameContent.Generation;
 using SubworldLibrary;
-using WarpedAtlas.Content.Endgame;
+using WarpedAtlas.Common.Systems.Endgame;
 
 namespace WarpedAtlas.Content.Subworlds
 {

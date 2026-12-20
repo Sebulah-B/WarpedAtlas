@@ -10,8 +10,8 @@ using WarpedAtlas.Content.Classes;
 using WarpedAtlas.Content.Items.Extraction;
 using WarpedAtlas.Content.Items.Uniques;
 using WarpedAtlas.Content.Items.Weapons;
-using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Projectiles;
+using WarpedAtlas.Common.Players;
 
 namespace WarpedAtlas.Content.Items.Sets
 {

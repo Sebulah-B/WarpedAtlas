@@ -1,7 +1,7 @@
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using WarpedAtlas.Content.Players;
+using WarpedAtlas.Common.Players;
 
 namespace WarpedAtlas.Content.Buffs
 {

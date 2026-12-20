@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
-using WarpedAtlas.Content.Players;
-using WarpedAtlas.Content.Systems.Loot;
+using WarpedAtlas.Common.Loot;
+using WarpedAtlas.Common.Players;
 
 namespace WarpedAtlas.Content.Subworlds
 {

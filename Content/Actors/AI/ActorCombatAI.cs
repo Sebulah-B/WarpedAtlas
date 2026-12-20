@@ -8,7 +8,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Content.Actors.Data;
 using WarpedAtlas.Content.Actors.NPCs;
-using WarpedAtlas.Content.Systems.Loot;
+using WarpedAtlas.Common.Globals;
+using WarpedAtlas.Common.Loot;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Content.Actors.AI
 {

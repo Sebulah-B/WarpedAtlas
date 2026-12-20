@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
-using WarpedAtlas.Content.Endgame;
+using WarpedAtlas.Common.Systems.Endgame;
 
 namespace WarpedAtlas.Content.Subworlds
 {

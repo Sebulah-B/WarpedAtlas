@@ -6,9 +6,9 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
-using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Projectiles;
 using WarpedAtlas.Content.Buffs;
+using WarpedAtlas.Common.Players;
 
 namespace WarpedAtlas.Content.Items.Extraction
 {

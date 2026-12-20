@@ -4,8 +4,8 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using SubworldLibrary;
-using WarpedAtlas.Content.Systems;
-using WarpedAtlas.Content.Players;
+using WarpedAtlas.Common.Players;
+using WarpedAtlas.Common.Systems;
 
 namespace WarpedAtlas.Content.Items
 {

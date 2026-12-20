@@ -13,10 +13,10 @@ using WarpedAtlas.Content.Classes;
 using WarpedAtlas.Content.Items;
 using WarpedAtlas.Content.Items.Currencies;
 using WarpedAtlas.Content.Items.Weapons;
-using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Subworlds;
-using WarpedAtlas.Content.Systems;
 using WarpedAtlas.Content.Items.Extraction;
+using WarpedAtlas.Common.Players;
+using WarpedAtlas.Common.Systems;
 
 namespace WarpedAtlas.Content.NPCs
 {

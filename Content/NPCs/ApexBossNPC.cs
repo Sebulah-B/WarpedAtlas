@@ -10,11 +10,11 @@ using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Content.Classes;
-using WarpedAtlas.Content.Endgame;
 using WarpedAtlas.Content.Items.Uniques;
-using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Projectiles;
 using WarpedAtlas.Content.Subworlds;
+using WarpedAtlas.Common.Players;
+using WarpedAtlas.Common.Systems.Endgame;
 
 namespace WarpedAtlas.Content.NPCs
 {
