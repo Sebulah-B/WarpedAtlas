@@ -329,6 +329,8 @@ namespace WarpedAtlas.Content.Subworlds
                     }
                 }
 
+                global::WarpedAtlas.Common.Systems.TonalliForgeSystem.TrySpawnMapBraziers(graph.Nodes, CurrentMapTier, CurrentZoneIndex);
+
                 // 6. DUNGEON MOB SPAWNING, DEAD-ENDS, EXILES & MINI-BOSSES
                 int monstersSpawned = 0;
                 int exilesRemaining = run.GuaranteedExileCount;
@@ -713,7 +715,7 @@ namespace WarpedAtlas.Content.Subworlds
 
         public override void EditSpawnRate(Player player, ref int spawnRate, ref int maxSpawns)
         {
-            if (BaseDungeonSubworld.ActiveProfile != null || EndgameRunManager.IsEndgameActive || SubworldSystem.IsActive<TempleRoomSubworld>())
+            if (BaseDungeonSubworld.ActiveProfile != null || EndgameRunManager.IsEndgameActive || SubworldSystem.IsActive<TempleRoomSubworld>() || SubworldSystem.IsActive<UnderworldSmithySubworld>())
             {
                 spawnRate = 0;
                 maxSpawns = 0;
@@ -722,7 +724,7 @@ namespace WarpedAtlas.Content.Subworlds
 
         public override void EditSpawnPool(IDictionary<int, float> pool, NPCSpawnInfo spawnInfo)
         {
-            if (BaseDungeonSubworld.ActiveProfile != null || EndgameRunManager.IsEndgameActive || SubworldSystem.IsActive<TempleRoomSubworld>())
+            if (BaseDungeonSubworld.ActiveProfile != null || EndgameRunManager.IsEndgameActive || SubworldSystem.IsActive<TempleRoomSubworld>() || SubworldSystem.IsActive<UnderworldSmithySubworld>())
             {
                 pool.Clear();
             }

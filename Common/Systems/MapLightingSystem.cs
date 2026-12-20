@@ -15,8 +15,9 @@ namespace WarpedAtlas.Common.Systems
             bool inDungeon = SubworldSystem.IsActive<BaseDungeonSubworld>();
             bool inBossDomain = SubworldSystem.IsActive<BossDomainSubworld>();
             bool inHub = SubworldSystem.Current == null;
+            bool inSmithy = SubworldSystem.IsActive<UnderworldSmithySubworld>();
 
-            if (!inDungeon && !inBossDomain && !inHub)
+            if (!inDungeon && !inBossDomain && !inHub && !inSmithy)
                 return;
 
             Player player = Main.LocalPlayer;
@@ -35,6 +36,11 @@ namespace WarpedAtlas.Common.Systems
                 zone = inBossDomain ? 4 : Math.Clamp(BaseDungeonSubworld.CurrentZoneIndex, 1, 4);
                 ambient = profile.GetZoneAmbientLight(zone);
                 lantern = profile.PlayerLanternLight;
+            }
+            else if (inSmithy)
+            {
+                ambient = new Vector3(0.42f, 0.14f, 0.14f);
+                lantern = new Vector3(0.65f, 0.30f, 0.25f);
             }
 
             // Localized personal lantern glow around the player
@@ -57,7 +63,21 @@ namespace WarpedAtlas.Common.Systems
                 }
             }
 
-            if (Main.dedServ || !activeStyle.HasValue)
+            if (Main.dedServ)
+                return;
+
+            if (inSmithy)
+            {
+                if (Main.rand.NextBool(2))
+                {
+                    Vector2 pos = player.Center + new Vector2(Main.rand.NextFloat(-480f, 480f), Main.rand.NextFloat(-120f, 260f));
+                    Dust d = Dust.NewDustPerfect(pos, DustID.CrimsonTorch, new Vector2(Main.rand.NextFloat(-0.5f, 0.5f), Main.rand.NextFloat(-2.2f, -0.8f)), 90, default, 1.35f);
+                    d.noGravity = true;
+                }
+                return;
+            }
+
+            if (!activeStyle.HasValue)
                 return;
 
             // Biome atmospheric particles

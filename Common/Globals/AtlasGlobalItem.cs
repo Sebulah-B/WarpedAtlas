@@ -352,7 +352,7 @@ namespace WarpedAtlas.Common.Globals
             new Affix("of Swift Oaths", "Suffix", minSpd: 0.08f, maxSpd: 0.15f, minMove: 0.06f, maxMove: 0.12f, statClass: "Spellblade")
         };
 
-        private static bool IsTrueAccessory(Item item) => item.accessory && item.ModItem is not AtlasMightyWeapon;
+        private static bool IsTrueAccessory(Item item) => item.accessory && item.ModItem is not AtlasMightyWeapon && item.ModItem is not IMightyWeapon;
 
         public static bool IsValidForAffixes(Item item)
         {
@@ -610,6 +610,13 @@ namespace WarpedAtlas.Common.Globals
                 {
                     OverrideColor = new Color(255, 105, 95)
                 });
+                if (TemperTier > 0)
+                {
+                    tooltips.Add(new TooltipLine(Mod, "TonalliTemperStats", $"[Temper Bonus] +{TemperTier * 4}% Damage | +{TemperTier * 2}% Attack Speed | +{TemperTier}% Crit")
+                    {
+                        OverrideColor = new Color(255, 185, 120)
+                    });
+                }
             }
 
             if (IsBloodTempered)
