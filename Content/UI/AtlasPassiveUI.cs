@@ -214,23 +214,56 @@ namespace WarpedAtlas.Content.UI
         }
 
         private void DrawHudHeader(SpriteBatch sb, AtlasProgressionPlayer prog) {
-            string title = $"Class: {prog.ChosenClass}   |   Passive Points: {prog.TotalPassivePoints}";
+            long currentXp = prog.CurrentExp;
+            long requiredXp = Math.Max(1L, prog.ExpToNextLevel);
+
+            float xpPct = MathHelper.Clamp((float)((double)currentXp / requiredXp), 0f, 1f);
+            string title = $"Class: {prog.ChosenClass} (Lv. {prog.Level})   |   Passive Points: {prog.TotalPassivePoints}";
+            string xpLabel = $"XP: {currentXp:N0} / {requiredXp:N0} ({(int)(xpPct * 100f)}%)";
             string hint = "Drag to Pan  |  Scroll to Zoom  |  Right-Click to Exit";
             var font = FontAssets.MouseText.Value;
 
-            Vector2 titleSize = font.MeasureString(title) * 1.0f;
-            Vector2 hintSize = font.MeasureString(hint) * 0.78f;
-            int boxW = (int)Math.Max(titleSize.X, hintSize.X) + 28;
-            int boxH = 66;
+            Vector2 titleSize = font.MeasureString(title) * 0.96f;
+            Vector2 hintSize = font.MeasureString(hint) * 0.76f;
+            int boxW = (int)Math.Max(Math.Max(titleSize.X, hintSize.X), 340f) + 28;
+            int boxH = 98;
             Rectangle hudRect = new Rectangle(16, 16, boxW, boxH);
 
+            // Outer Mesoamerican frame
             AtlasUITheme.DrawSolidRect(sb, hudRect, AtlasUITheme.ObsidianBg);
             AtlasUITheme.DrawBorder(sb, hudRect, 2, AtlasUITheme.StoneBorderOuter);
             AtlasUITheme.DrawBorder(sb, new Rectangle(hudRect.X + 2, hudRect.Y + 2, hudRect.Width - 4, hudRect.Height - 4), 1, AtlasUITheme.GoldTrimDim);
             AtlasUITheme.DrawCornerAccents(sb, hudRect, 4, AtlasUITheme.GoldTrim);
 
-            Utils.DrawBorderString(sb, title, new Vector2(hudRect.X + 14, hudRect.Y + 12), prog.TotalPassivePoints > 0 ? AtlasUITheme.TextGold : AtlasUITheme.TextPrimary, 1.0f);
-            Utils.DrawBorderString(sb, hint, new Vector2(hudRect.X + 14, hudRect.Y + 38), AtlasUITheme.TextMuted, 0.78f);
+            // Row 1: Class, Level & Passive Points
+            Utils.DrawBorderString(sb, title, new Vector2(hudRect.X + 14, hudRect.Y + 10), prog.TotalPassivePoints > 0 ? AtlasUITheme.TextGold : AtlasUITheme.TextPrimary, 0.96f);
+
+            // Row 2: XP Bar
+            int barX = hudRect.X + 14;
+            int barY = hudRect.Y + 40;
+            int barW = boxW - 28;
+            int barH = 18;
+            Rectangle barRect = new Rectangle(barX, barY, barW, barH);
+
+            AtlasUITheme.DrawSolidRect(sb, barRect, AtlasUITheme.ObsidianBgDeep);
+            int fillW = (int)(barW * xpPct);
+            if (fillW > 0) {
+                AtlasUITheme.DrawSolidRect(sb, new Rectangle(barX, barY, fillW, barH), AtlasUITheme.JadeActive * 0.85f);
+                AtlasUITheme.DrawSolidRect(sb, new Rectangle(barX, barY, fillW, 3), Color.White * 0.25f);
+            }
+            AtlasUITheme.DrawBorder(sb, barRect, 1, AtlasUITheme.GoldTrimDim);
+
+            Vector2 xpSize = font.MeasureString(xpLabel) * 0.72f;
+            Utils.DrawBorderString(
+                sb,
+                xpLabel,
+                new Vector2(barX + (barW - xpSize.X) * 0.5f, barY + (barH - xpSize.Y) * 0.5f + 2f),
+                AtlasUITheme.TextPrimary,
+                0.72f
+            );
+
+            // Row 3: Controls Hint
+            Utils.DrawBorderString(sb, hint, new Vector2(hudRect.X + 14, hudRect.Y + 68), AtlasUITheme.TextMuted, 0.76f);
         }
 
         private void DrawNodeTooltip(SpriteBatch sb, AtlasProgressionPlayer prog, PassiveNode node) {
