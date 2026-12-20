@@ -43,7 +43,6 @@ namespace WarpedAtlas.Content.Endgame
             _panel.VAlign = 0.46f;
             Append(_panel);
 
-            // Row 1: Title & Close
             var title = new UIText("Blood & Glory Colosseum", 1.10f) { HAlign = 0.5f };
             title.Top.Set(2f, 0f);
             title.TextColor = AtlasUITheme.TextGold;
@@ -61,7 +60,6 @@ namespace WarpedAtlas.Content.Endgame
             };
             _panel.Append(close);
 
-            // Row 2: Standing & Prestige Summary
             _rankHeaderText = new UIText("", 0.86f) { HAlign = 0.5f };
             _rankHeaderText.Top.Set(34f, 0f);
             _rankHeaderText.TextColor = AtlasUITheme.TextPrimary;
@@ -72,7 +70,6 @@ namespace WarpedAtlas.Content.Endgame
             _prestigeSummaryText.TextColor = AtlasUITheme.JadeActive;
             _panel.Append(_prestigeSummaryText);
 
-            // Row 3: Selected Bout Card + Prev/Next Rank Nav
             var boutCard = new MesoPanel {
                 BackgroundColor = AtlasUITheme.ObsidianBgDeep,
                 TrimColor = AtlasUITheme.GoldTrimDim,
@@ -123,7 +120,6 @@ namespace WarpedAtlas.Content.Endgame
             _boutMetaText.TextColor = AtlasUITheme.JadeActive;
             boutCard.Append(_boutMetaText);
 
-            // Row 4: Blood Wager Toggle
             _wagerButton = new MesoButton("") { TextScale = 0.74f };
             _wagerButton.Left.Set(0f, 0f);
             _wagerButton.Top.Set(208f, 0f);
@@ -132,7 +128,6 @@ namespace WarpedAtlas.Content.Endgame
             _wagerButton.OnLeftClick += (_, _) => _bloodWager = !_bloodWager;
             _panel.Append(_wagerButton);
 
-            // Row 5: Enter Arena Button
             _fightButton = new MesoButton("") { TextScale = 0.86f, IsActive = true };
             _fightButton.Left.Set(0f, 0f);
             _fightButton.Top.Set(250f, 0f);
@@ -140,6 +135,13 @@ namespace WarpedAtlas.Content.Endgame
             _fightButton.Height.Set(38f, 0f);
             _fightButton.OnLeftClick += (_, _) =>
             {
+                if (SubworldSystem.AnyActive())
+                {
+                    SoundEngine.PlaySound(SoundID.MenuTick);
+                    Main.NewText("Return to the Sky Hub (Map Altar or Settings -> Return) before entering a new bout.", 255, 160, 90);
+                    return;
+                }
+
                 var prog = Main.LocalPlayer.GetModPlayer<AtlasProgressionPlayer>();
                 SoundEngine.PlaySound(SoundID.Roar);
                 ModContent.GetInstance<ColosseumUISystem>().CloseUI();
@@ -147,8 +149,7 @@ namespace WarpedAtlas.Content.Endgame
             };
             _panel.Append(_fightButton);
 
-            // Row 6: Prestige / Exit Arena Split Row
-            float innerW = 520f - 32f; // 488px
+            float innerW = 520f - 32f;
             float splitW = (innerW - 10f) * 0.5f;
 
             _prestigeButton = new MesoButton("") { TextScale = 0.80f };

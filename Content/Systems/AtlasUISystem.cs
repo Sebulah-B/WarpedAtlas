@@ -162,6 +162,10 @@ namespace WarpedAtlas.Content.Systems
                 return;
             }
 
+            if (SubworldSystem.AnyActive() && AtlasMapInterface?.CurrentState != null) {
+                AtlasMapInterface.SetState(null);
+            }
+
             if (AtlasMapInterface?.CurrentState != null) AtlasMapInterface.Update(gameTime);
             if (AtlasPassiveInterface?.CurrentState != null) AtlasPassiveInterface.Update(gameTime);
             if (AtlasAscendancyInterface?.CurrentState != null) AtlasAscendancyInterface.Update(gameTime);
@@ -209,6 +213,12 @@ namespace WarpedAtlas.Content.Systems
 
             if (AtlasUISystem.ToggleMapKey.JustPressed) {
                 if (uiSystem.AtlasMapInterface.CurrentState == null) {
+                    if (SubworldSystem.AnyActive()) {
+                        SoundEngine.PlaySound(SoundID.MenuTick);
+                        Main.NewText("Return to the Sky Hub (Map Altar or Settings -> Return) to chart a new realm.", 255, 160, 90);
+                        return;
+                    }
+
                     uiSystem.AtlasPassiveInterface.SetState(null);
                     uiSystem.AtlasAscendancyInterface.SetState(null);
                     uiSystem.AtlasAscendancySelectInterface.SetState(null);

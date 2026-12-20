@@ -460,44 +460,72 @@ namespace WarpedAtlas.Content.Subworlds
 
         #endregion
 
-        #region Act 4: Quetzal's Domain (Open-Sky Templo Mayor Stepped Ziggurats)
+        #region Act 4: Quetzal's Domain (Farum Azula — Accessible Disintegrating Spires & Grounded Bounds)
 
         private static MapGridGraph BuildCelestialArchipelago(MapProfile profile, MapRunContext run, int width, int height, UnifiedRandom rng)
         {
             MapGridGraph graph = new MapGridGraph();
-            int structureCount = Math.Clamp(rng.Next(6, 9), 6, 8);
+            int zone = Math.Clamp(run.ZoneIndex, 1, 3);
+            int structureCount = 6;
 
-            // Place strictly in the upper half (Y ~ 400..540) while BaseDungeonSubworld sets worldSurface = 880
-            // so genuine bright blue Sky & Clouds render cleanly behind every Templo Mayor Ziggurat!
-            int cursorX = 240;
-            int baseLineY = 470;
-            int vaultIdx = rng.Next(1, structureCount - 1);
-            int escalationIdx = (vaultIdx == 2) ? 3 : 2;
+            int cursorX = 220;
+            int baseLineY = 490;
+            int vaultIdx = rng.Next(2, structureCount - 1);
+            int escalationIdx = vaultIdx == 2 ? 3 : 2;
             RoomNode prev = null;
 
             for (int i = 0; i < structureCount; i++)
             {
                 bool isFirst = i == 0;
                 bool isLast = i == structureCount - 1;
-                bool hollowZiggurat = !isFirst && !isLast && (i % 2 == 1 || i == vaultIdx || i == escalationIdx);
 
-                int baseW = isFirst ? 44 : (isLast ? 64 : (hollowZiggurat ? rng.Next(56, 66) : rng.Next(48, 58)));
-                int zigguratH = isLast ? 34 : (hollowZiggurat ? 30 : 28);
+                string styleTag;
+                int rw;
+                if (isFirst)
+                {
+                    styleTag = "EntryPlaza";
+                    rw = 44;
+                }
+                else if (isLast)
+                {
+                    styleTag = "EpicenterSanctum";
+                    rw = 64;
+                }
+                else
+                {
+                    int roll = (i + zone) % 3;
+                    if (roll == 0 || i == vaultIdx)
+                    {
+                        styleTag = "BrokenCitadel";
+                        rw = rng.Next(56, 66);
+                    }
+                    else if (roll == 1)
+                    {
+                        styleTag = "ShatteredSpire";
+                        rw = rng.Next(46, 54);
+                    }
+                    else
+                    {
+                        styleTag = "RuinedColonnade";
+                        rw = rng.Next(52, 60);
+                    }
+                }
 
                 if (!isFirst)
                 {
-                    baseLineY = Math.Clamp(baseLineY + rng.Next(-14, 15), 370, 560);
+                    baseLineY = Math.Clamp(baseLineY + rng.Next(-16, 15), 390, 560);
                 }
 
-                // TileBounds covers the playable footprint of the ziggurat (from base plaza up over the twin summit)
-                Rectangle bounds = new Rectangle(cursorX, baseLineY - zigguratH, baseW, zigguratH);
-
+                // Keep TileBounds strictly scoped to the playable ground envelope (rh = 20)
+                // so Escalation Anchors & mob spawns always land on the main island floor!
+                int playableH = isLast ? 24 : 20;
+                Rectangle bounds = new Rectangle(cursorX, baseLineY - playableH, rw, playableH);
                 var node = new RoomNode
                 {
                     GridCoords = new Point(i, 0),
                     TileBounds = bounds,
                     Type = isFirst ? RoomType.Entrance : (isLast ? RoomType.BossArena : (i == vaultIdx ? RoomType.Vault : RoomType.Standard)),
-                    StyleTag = isFirst ? "CourtyardPlaza" : (isLast ? "GrandTemploSummit" : (hollowZiggurat ? "HollowZiggurat" : "SolidTwinZiggurat")),
+                    StyleTag = styleTag,
                     Encounter = (!isFirst && !isLast && i == escalationIdx && i != vaultIdx) ? "Escalation" : "None"
                 };
 
@@ -512,251 +540,395 @@ namespace WarpedAtlas.Content.Subworlds
 
                 graph.Nodes.Add(node);
                 prev = node;
-                cursorX += baseW + rng.Next(14, 22);
+                cursorX += rw + rng.Next(22, 30);
             }
 
-            // Build each Templo Mayor Stepped Ziggurat (white limestone/pearlstone, red terracotta & jade green friezes, twin shrines!)
+            int frameMinX = width, frameMaxX = 0, frameMinY = height, frameMaxY = 0;
+
             for (int i = 0; i < graph.Nodes.Count; i++)
             {
                 RoomNode node = graph.Nodes[i];
                 Rectangle b = node.TileBounds;
-                int baseY = b.Bottom;
-                int cx = b.Center.X;
+                int floorY = b.Bottom;
 
-                // 1. Wide Stepped Foundation Plinth beneath every plaza/ziggurat
-                for (int dy = 0; dy < 5; dy++)
+                frameMinX = Math.Min(frameMinX, b.Left - 14);
+                frameMaxX = Math.Max(frameMaxX, b.Right + 32);
+                frameMinY = Math.Min(frameMinY, floorY - 95);
+                frameMaxY = Math.Max(frameMaxY, floorY + 46);
+
+                float progressT = i / (float)Math.Max(1, graph.Nodes.Count - 1);
+                float epicenterT = Math.Clamp(((zone - 1) * 0.34f) + (progressT * 0.48f), 0f, 1f);
+
+                ushort primaryBrick = epicenterT < 0.35f ? TileID.StoneSlab : (epicenterT < 0.70f ? TileID.MarbleBlock : TileID.PearlstoneBrick);
+                ushort secondaryBrick = epicenterT < 0.45f ? TileID.GrayBrick : TileID.PearlstoneBrick;
+                ushort accentBrick = epicenterT > 0.55f ? TileID.GoldBrick : TileID.MarbleBlock;
+                ushort ruinWall = epicenterT < 0.40f ? WallID.StoneSlab : (epicenterT < 0.75f ? WallID.MarbleUnsafe : WallID.HallowUnsafe1);
+                int torchStyle = epicenterT > 0.60f ? profile.TorchStyle : 0;
+
+                // 1. Deep Crumbling Island Underside + Falling Masonry Chunks
+                for (int x = b.Left; x < b.Right; x++)
                 {
-                    int inset = dy * 2;
-                    for (int x = b.Left + inset; x < b.Right - inset; x++)
+                    float u = (x - b.Left) / (float)Math.Max(1, b.Width - 1);
+                    float edgeFactor = MathF.Sin(u * MathHelper.Pi);
+                    int jag = (int)Math.Round(MathF.Sin(x * 0.42f) * 4f + MathF.Cos(x * 0.17f) * 3.5f);
+                    int depth = Math.Max(5, (int)(edgeFactor * 22f) + jag);
+
+                    for (int dy = 0; dy < depth; dy++)
                     {
-                        ushort mat = (dy == 0 && (x - b.Left) % 6 == 0) ? TileID.GoldBrick : (dy % 2 == 0 ? TileID.MarbleBlock : TileID.PearlstoneBrick);
-                        byte paint = dy == 1 ? PaintRed : (dy == 2 ? PaintGreen : (byte)0);
-                        PlaceSolidPaintedBlock(x, baseY + dy, mat, paint, width, height);
+                        ushort mat = dy == 0 ? primaryBrick : (dy < 4 ? secondaryBrick : TileID.GrayBrick);
+                        PlaceSolidBlock(x, floorY + dy, mat, width, height);
                     }
                 }
 
-                if (node.StyleTag == "CourtyardPlaza")
+                // Actuated drifting rubble beneath the island (purely atmospheric, never catches spawns)
+                int underChunks = rng.Next(5, 9);
+                for (int c = 0; c < underChunks; c++)
                 {
-                    // Entry ceremonial plaza with frieze balustrades & glowing braziers
-                    PlacePlatformSpan(b.Left + 6, b.Right - 7, baseY - 9, profile.PlatformStyle, width, height);
-                    for (int x = b.Left + 4; x < b.Right - 4; x += 10)
+                    int cx = rng.Next(b.Left + 3, b.Right - 6);
+                    int cy = floorY + rng.Next(18, 38);
+                    int cw = rng.Next(2, 6);
+                    int ch = rng.Next(2, 5);
+                    for (int dx = 0; dx < cw; dx++)
                     {
-                        PlaceTorchSafe(x, baseY - 2, profile.TorchStyle, width, height);
-                    }
-                }
-                else if (node.StyleTag == "SolidTwinZiggurat")
-                {
-                    // Blocked-out Monumental Stepped Pyramid (4 terraces) crowned by Twin Templo Mayor Shrines
-                    int tiers = 4;
-                    int tierH = 4;
-                    int curLeft = b.Left + 2;
-                    int curRight = b.Right - 3;
-                    int curY = baseY;
-
-                    for (int t = 0; t < tiers; t++)
-                    {
-                        int topY = curY - tierH;
-                        for (int y = topY; y < curY; y++)
+                        for (int dy = 0; dy < ch; dy++)
                         {
-                            byte paint = (y == topY) ? PaintRed : ((y == topY + 1 && t % 2 == 1) ? PaintGreen : (byte)0);
-                            for (int x = curLeft; x <= curRight; x++)
+                            if (rng.NextFloat() < 0.8f)
+                                PlaceActuatedBlock(cx + dx, cy + dy, dy == 0 ? primaryBrick : secondaryBrick, width, height);
+                        }
+                    }
+                }
+
+                // 2. Sculpt Towering, Climbable Disintegrating Ruins
+                if (node.StyleTag == "EntryPlaza")
+                {
+                    BuildDisintegratingTower(b.Left + 3, floorY, 12, 34, primaryBrick, secondaryBrick, accentBrick, ruinWall, profile.PlatformStyle, width, height, rng, allowGroundPass: true);
+                    BuildBrokenPillar(b.Right - 8, floorY, 20, primaryBrick, accentBrick, ruinWall, width, height);
+                    PlacePlatformSpan(b.Left + 8, b.Right - 9, floorY - 8, profile.PlatformStyle, width, height);
+                    for (int x = b.Left + 6; x < b.Right - 6; x += 10)
+                        PlaceTorchSafe(x, floorY - 3, torchStyle, width, height);
+                }
+                else if (node.StyleTag == "ShatteredSpire")
+                {
+                    // Massive 50-58 tile watchtower with climbable internal breach up into the sheared crown
+                    int towerW = Math.Min(28, b.Width - 14);
+                    int towerLeft = b.Center.X - towerW / 2;
+                    int towerH = rng.Next(50, 58);
+                    BuildDisintegratingTower(towerLeft, floorY, towerW, towerH, primaryBrick, secondaryBrick, accentBrick, ruinWall, profile.PlatformStyle, width, height, rng, allowGroundPass: true);
+
+                    BuildBrokenPillar(b.Left + 3, floorY, rng.Next(16, 24), primaryBrick, accentBrick, ruinWall, width, height);
+                    BuildBrokenPillar(b.Right - 5, floorY, rng.Next(16, 24), primaryBrick, accentBrick, ruinWall, width, height);
+
+                    PlaceTorchSafe(b.Center.X - 5, floorY - 4, torchStyle, width, height);
+                    PlaceTorchSafe(b.Center.X + 5, floorY - 4, torchStyle, width, height);
+                    PlaceTorchSafe(b.Center.X, floorY - 12, torchStyle, width, height);
+                }
+                else if (node.StyleTag == "BrokenCitadel")
+                {
+                    // Vaulted nave + soaring climbable bell-tower rising 32-40 tiles above one wing
+                    int hallH = 18;
+                    int roofY = floorY - hallH;
+                    int breachStart = b.Center.X - rng.Next(5, 8);
+                    int breachEnd = b.Center.X + rng.Next(5, 8);
+
+                    for (int x = b.Left + 4; x < b.Right - 4; x++)
+                    {
+                        bool inBreach = x >= breachStart && x <= breachEnd;
+                        int wallTop = inBreach ? roofY + rng.Next(3, 8) : roofY;
+                        for (int y = wallTop; y < floorY; y++)
+                        {
+                            if (InSafeBounds(x, y, width, height))
                             {
-                                ushort mat = (y == topY && (x == curLeft || x == curRight)) ? TileID.GoldBrick : TileID.MarbleBlock;
-                                PlaceSolidPaintedBlock(x, y, mat, paint, width, height);
+                                Tile bg = Main.tile[x, y];
+                                bg.WallType = ruinWall;
                             }
                         }
-
-                        // Step-up platforms flanking each terrace ledge so climbing the exterior feels fluid
-                        PlacePlatformSpan(curLeft - 3, curLeft - 1, topY, profile.PlatformStyle, width, height);
-                        PlacePlatformSpan(curRight + 1, curRight + 3, topY, profile.PlatformStyle, width, height);
-                        PlaceTorchSafe(curLeft + 1, topY - 1, profile.TorchStyle, width, height);
-                        PlaceTorchSafe(curRight - 1, topY - 1, profile.TorchStyle, width, height);
-
-                        curLeft += 4;
-                        curRight -= 4;
-                        curY = topY;
+                        if (!inBreach)
+                        {
+                            PlaceSolidBlock(x, roofY, primaryBrick, width, height);
+                            if (x % 4 == 0) PlaceSolidBlock(x, roofY - 1, accentBrick, width, height);
+                        }
                     }
 
-                    // Twin Summit Shrines (Left & Right sanctuary towers atop the plateau, matching Templo Mayor!)
-                    BuildTwinSummitShrines(cx, curY, width, height, profile.TorchStyle, profile.PlatformStyle);
-                }
-                else if (node.StyleTag == "HollowZiggurat")
-                {
-                    // Monumental Stepped Ziggurat with a CARVED INTERIOR SANCTUARY ROOM inside the pyramid base!
-                    int tiers = 4;
-                    int tierH = 4;
-                    int curLeft = b.Left + 2;
-                    int curRight = b.Right - 3;
-                    int curY = baseY;
-
-                    for (int t = 0; t < tiers; t++)
+                    for (int y = roofY; y < floorY; y++)
                     {
-                        int topY = curY - tierH;
-                        for (int y = topY; y < curY; y++)
+                        if (y >= floorY - 7)
                         {
-                            byte paint = (y == topY) ? PaintRed : ((y == topY + 1) ? PaintGreen : (byte)0);
-                            for (int x = curLeft; x <= curRight; x++)
-                            {
-                                ushort mat = (y == topY && (x == curLeft || x == curRight)) ? TileID.GoldBrick : TileID.PearlstoneBrick;
-                                PlaceSolidPaintedBlock(x, y, mat, paint, width, height);
-                                if (InSafeBounds(x, y, width, height))
-                                {
-                                    Tile bg = Main.tile[x, y];
-                                    bg.WallType = WallID.HallowUnsafe1;
-                                }
-                            }
+                            PlaceActuatedBlock(b.Left + 4, y, primaryBrick, width, height);
+                            PlaceActuatedBlock(b.Right - 5, y, primaryBrick, width, height);
                         }
-
-                        PlacePlatformSpan(curLeft - 3, curLeft - 1, topY, profile.PlatformStyle, width, height);
-                        PlacePlatformSpan(curRight + 1, curRight + 3, topY, profile.PlatformStyle, width, height);
-                        curLeft += 4;
-                        curRight -= 4;
-                        curY = topY;
+                        else
+                        {
+                            PlaceSolidBlock(b.Left + 4, y, primaryBrick, width, height);
+                            PlaceSolidBlock(b.Right - 5, y, primaryBrick, width, height);
+                        }
                     }
 
-                    // Carve the Interior Vaulted Sanctuary Chamber (with left & right doorway portals at ground level!)
-                    int innerLeft = b.Left + 10;
-                    int innerRight = b.Right - 11;
-                    int innerTop = baseY - 12;
-                    for (int x = innerLeft; x <= innerRight; x++)
+                    int towerLeft = (i % 2 == 0) ? (b.Left + 6) : (b.Right - 22);
+                    // Carve a climbable shaft up from the nave into the bell-tower base
+                    for (int tx = towerLeft + 4; tx <= towerLeft + 10; tx++)
                     {
-                        for (int y = innerTop; y < baseY; y++)
+                        if (InSafeBounds(tx, roofY, width, height))
                         {
-                            if (!InSafeBounds(x, y, width, height)) continue;
-                            Tile ct = Main.tile[x, y];
-                            ct.HasTile = false;
-                            ct.WallType = WallID.HallowUnsafe1;
+                            Tile r1 = Main.tile[tx, roofY]; r1.HasTile = false;
+                            Tile r2 = Main.tile[tx, roofY - 1]; r2.HasTile = false;
                         }
                     }
+                    PlacePlatformSpan(towerLeft + 4, towerLeft + 10, roofY, profile.PlatformStyle, width, height);
+                    PlacePlatformSpan(towerLeft + 4, towerLeft + 10, roofY + 6, profile.PlatformStyle, width, height);
 
-                    // Carve clean 6-tile-tall arched entrance tunnels on both sides of the pyramid base
-                    for (int y = baseY - 6; y < baseY; y++)
-                    {
-                        for (int x = b.Left; x <= innerLeft; x++)
-                        {
-                            if (!InSafeBounds(x, y, width, height)) continue;
-                            Tile t = Main.tile[x, y]; t.HasTile = false; t.WallType = WallID.HallowUnsafe1;
-                        }
-                        for (int x = innerRight; x < b.Right; x++)
-                        {
-                            if (!InSafeBounds(x, y, width, height)) continue;
-                            Tile t = Main.tile[x, y]; t.HasTile = false; t.WallType = WallID.HallowUnsafe1;
-                        }
-                    }
+                    BuildDisintegratingTower(towerLeft, roofY, 16, rng.Next(32, 40), primaryBrick, secondaryBrick, accentBrick, ruinWall, profile.PlatformStyle, width, height, rng, allowGroundPass: true);
 
-                    // Interior torch sconces + middle platform + Twin Shrines on top of the hollow pyramid
-                    PlacePlatformSpan(innerLeft + 4, innerRight - 4, baseY - 6, profile.PlatformStyle, width, height);
-                    for (int x = innerLeft + 4; x <= innerRight - 4; x += 8)
-                        PlaceTorchSafe(x, baseY - 4, profile.TorchStyle, width, height);
+                    PlacePlatformSpan(b.Left + 8, b.Right - 9, floorY - 7, profile.PlatformStyle, width, height);
+                    PlacePlatformSpan(breachStart - 2, breachEnd + 2, roofY, profile.PlatformStyle, width, height);
 
-                    BuildTwinSummitShrines(cx, curY, width, height, profile.TorchStyle, profile.PlatformStyle);
+                    for (int x = b.Left + 8; x < b.Right - 7; x += 10)
+                        PlaceTorchSafe(x, floorY - 4, torchStyle, width, height);
 
                     if (node.Type == RoomType.Vault)
+                        PlaceVaultChestAt(b.Center.X - 1, floorY - 2, profile, rng);
+                }
+                else if (node.StyleTag == "RuinedColonnade")
+                {
+                    // Tall actuated broken aqueduct arches + climbable upper platform tiers
+                    for (int x = b.Left + 6; x < b.Right - 8; x += 12)
                     {
-                        PlaceVaultChestAt(cx - 1, baseY - 2, profile, rng);
+                        int h = rng.Next(18, 28);
+                        BuildBrokenPillar(x, floorY, h, primaryBrick, accentBrick, ruinWall, width, height);
+                        for (int ax = 1; ax <= 5; ax++)
+                            PlaceActuatedBlock(x + 1 + ax, floorY - h + (ax / 2), secondaryBrick, width, height);
+
+                        PlaceTorchSafe(x + 2, floorY - 3, torchStyle, width, height);
                     }
+
+                    ScatterFloatingDebrisAbove(b.Left + 4, b.Right - 4, floorY - 26, floorY - 44, primaryBrick, secondaryBrick, width, height, rng, count: 8);
+                    PlacePlatformSpan(b.Left + 6, b.Right - 7, floorY - 8, profile.PlatformStyle, width, height);
+                    PlacePlatformSpan(b.Left + 12, b.Right - 13, floorY - 16, profile.PlatformStyle, width, height);
+                    PlacePlatformSpan(b.Left + 18, b.Right - 19, floorY - 23, profile.PlatformStyle, width, height);
                 }
                 else
                 {
-                    // Final Boss Altar Sanctuary: Wide ceremonial ziggurat terrace with Twin Shrines flanking the altar
-                    BuildTwinSummitShrines(b.Left + 14, baseY, width, height, profile.TorchStyle, profile.PlatformStyle, singleTower: true);
-                    BuildTwinSummitShrines(b.Right - 14, baseY, width, height, profile.TorchStyle, profile.PlatformStyle, singleTower: true);
-                    PlacePlatformSpan(b.Left + 8, b.Right - 9, baseY - 10, profile.PlatformStyle, width, height);
-                    PlacePlatformSpan(cx - 12, cx + 12, baseY - 19, profile.PlatformStyle, width, height);
+                    // EpicenterSanctum: Twin 44-tile disintegrating cathedral spires flanking the Altar
+                    BuildDisintegratingTower(b.Left + 4, floorY, 13, 44, primaryBrick, secondaryBrick, TileID.GoldBrick, WallID.HallowUnsafe1, profile.PlatformStyle, width, height, rng, allowGroundPass: true);
+                    BuildDisintegratingTower(b.Right - 17, floorY, 13, 44, primaryBrick, secondaryBrick, TileID.GoldBrick, WallID.HallowUnsafe1, profile.PlatformStyle, width, height, rng, allowGroundPass: true);
+                    PlacePlatformSpan(b.Left + 8, b.Right - 9, floorY - 9, profile.PlatformStyle, width, height);
+                    PlacePlatformSpan(b.Center.X - 12, b.Center.X + 12, floorY - 17, profile.PlatformStyle, width, height);
                     for (int x = b.Left + 6; x < b.Right - 6; x += 10)
-                        PlaceTorchSafe(x, baseY - 2, profile.TorchStyle, width, height);
+                        PlaceTorchSafe(x, floorY - 3, profile.TorchStyle, width, height);
                 }
 
-                // Connect to Next Ziggurat via Stepped Celestial Causeway Bridge
+                // 3. Floating Broken-Brick Debris Bridge (safe for double-jump)
                 if (i < graph.Nodes.Count - 1)
                 {
                     RoomNode next = graph.Nodes[i + 1];
-                    int startX = b.Right;
-                    int endX = next.TileBounds.Left - 1;
+                    int gapStartX = b.Right;
+                    int gapEndX = next.TileBounds.Left - 1;
                     int startY = b.Bottom;
                     int endY = next.TileBounds.Bottom;
-                    int span = Math.Max(1, endX - startX);
+                    int totalGap = Math.Max(1, gapEndX - gapStartX);
 
-                    for (int x = startX; x <= endX; x++)
+                    int stepCursor = gapStartX + 3;
+                    while (stepCursor < gapEndX - 2)
                     {
-                        float t = (x - startX) / (float)span;
-                        int y = (int)Math.Round(MathHelper.Lerp(startY, endY, t));
-                        PlacePlatformSingle(x, y, profile.PlatformStyle, width, height);
-                        if ((x - startX) % 6 == 3)
-                            PlaceTorchSafe(x, y - 2, profile.TorchStyle, width, height);
+                        int slabW = rng.Next(3, 6);
+                        if (stepCursor + slabW > gapEndX - 1)
+                            slabW = Math.Max(2, gapEndX - stepCursor);
+
+                        float t = (stepCursor - gapStartX) / (float)totalGap;
+                        int slabY = (int)Math.Round(MathHelper.Lerp(startY, endY, t)) + rng.Next(-1, 2);
+                        int slabH = rng.Next(2, 4);
+
+                        for (int sx = stepCursor; sx < stepCursor + slabW; sx++)
+                        {
+                            for (int sy = 0; sy < slabH; sy++)
+                            {
+                                PlaceSolidBlock(sx, slabY + sy, sy == 0 ? primaryBrick : secondaryBrick, width, height);
+                            }
+                        }
+
+                        if (rng.NextBool())
+                        {
+                            PlaceActuatedBlock(stepCursor + slabW / 2, slabY + slabH + rng.Next(3, 7), secondaryBrick, width, height);
+                        }
+
+                        stepCursor += slabW + rng.Next(3, 5);
                     }
                 }
             }
 
-            ReframeGraphBounds(graph, width, height, pad: 14);
+            // Explicitly frame full height including soaring spires above TileBounds
+            int fx1 = Math.Max(42, frameMinX);
+            int fx2 = Math.Min(width - 43, frameMaxX);
+            int fy1 = Math.Max(42, frameMinY);
+            int fy2 = Math.Min(height - 43, frameMaxY);
+            for (int x = fx1; x <= fx2; x++)
+            {
+                for (int y = fy1; y <= fy2; y++)
+                {
+                    if (Main.tile[x, y].HasTile)
+                        WorldGen.SquareTileFrame(x, y, true);
+                }
+            }
+
             return graph;
         }
 
         /// <summary>
-        /// Builds the iconic twin-shrine silhouette atop a Templo Mayor Ziggurat (white limestone towers
-        /// with red terracotta & jade green horizontal frieze bands, open doorways, and summit braziers).
+        /// Builds a towering spire whose upper section is actively shearing off mid-air,
+        /// with a climbable central breach and platforms bridging the rift into the upper chamber.
         /// </summary>
-        private static void BuildTwinSummitShrines(int centerX, int summitY, int width, int height, int torchStyle, int platformStyle, bool singleTower = false)
+        private static void BuildDisintegratingTower(
+            int leftX, int baseY, int towerW, int towerH,
+            ushort primaryBrick, ushort secondaryBrick, ushort accentBrick, ushort wallType,
+            int platformStyle, int width, int height, UnifiedRandom rng, bool allowGroundPass)
         {
-            int[] offsets = singleTower ? new[] { 0 } : new[] { -7, 7 };
+            int rightX = leftX + towerW - 1;
+            int centerX = (leftX + rightX) / 2;
+            int slopeDir = rng.NextBool() ? 1 : -1;
+            int riftBaseH = Math.Max(22, (int)(towerH * 0.56f)); // Keeps rift above the 20-tile playable spawn box
+            int driftX = slopeDir * rng.Next(2, 4);
+            int driftY = rng.Next(4, 6);
 
-            foreach (int off in offsets)
+            // Lower grounded body (with a 6-tile central climb breach through its torn top!)
+            for (int x = leftX; x <= rightX; x++)
             {
-                int tx = centerX + off;
-                int halfW = 4;
-                int towerH = 9;
+                float u = (x - leftX) / (float)Math.Max(1, towerW - 1);
+                int shearOffset = (int)Math.Round((slopeDir > 0 ? u : (1f - u)) * 6f);
+                int lowerH = Math.Max(12, riftBaseH - shearOffset + rng.Next(-1, 2));
+                int topY = baseY - lowerH;
+                bool inClimbBreach = Math.Abs(x - centerX) <= 2;
 
-                for (int dy = 1; dy <= towerH; dy++)
+                for (int y = topY; y < baseY; y++)
                 {
-                    int y = summitY - dy;
-                    int rowHalf = dy >= 7 ? halfW - 1 : halfW; // Tapered capstone crown
+                    if (!InSafeBounds(x, y, width, height)) continue;
+                    Tile bg = Main.tile[x, y];
+                    bg.WallType = wallType;
 
-                    for (int x = tx - rowHalf; x <= tx + rowHalf; x++)
+                    bool isEdge = x == leftX || x == rightX;
+                    bool isDoorway = allowGroundPass && y >= baseY - 7;
+
+                    if (isEdge)
                     {
-                        if (!InSafeBounds(x, y, width, height)) continue;
-
-                        // Open ceremonial doorway at bottom 4 tiles (rendered as background wall so players walk right through!)
-                        bool isDoorway = dy <= 4 && Math.Abs(x - tx) <= 1;
-                        if (isDoorway)
-                        {
-                            Tile doorBg = Main.tile[x, y];
-                            doorBg.HasTile = false;
-                            doorBg.WallType = WallID.HallowUnsafe1;
-                            continue;
-                        }
-
-                        // Decorative background-wall shrine silhouette (non-blocking above doorway, solid roof cap)
-                        Tile t = Main.tile[x, y];
-                        t.WallType = WallID.HallowUnsafe1;
-                        if (dy == 5 || dy == 6 || dy == towerH)
-                        {
-                            ushort mat = (dy == 6) ? TileID.GoldBrick : TileID.MarbleBlock;
-                            byte paint = (dy == 5) ? PaintRed : (dy == towerH ? PaintGreen : (byte)0);
-                            PlaceSolidPaintedBlock(x, y, mat, paint, width, height);
-                        }
+                        if (isDoorway || (baseY - y) % 14 is >= 8 and <= 12)
+                            PlaceActuatedBlock(x, y, primaryBrick, width, height);
+                        else
+                            PlaceSolidBlock(x, y, (y == topY) ? accentBrick : primaryBrick, width, height);
+                    }
+                    else if (y == topY && !inClimbBreach && rng.NextFloat() < 0.65f)
+                    {
+                        PlaceSolidBlock(x, y, accentBrick, width, height);
                     }
                 }
+            }
 
-                // Smoking summit brazier flame & platform roof step
-                PlaceTorchSafe(tx, summitY - towerH - 1, torchStyle, width, height);
-                PlacePlatformSpan(tx - 3, tx + 3, summitY - towerH, platformStyle, width, height);
+            // Upper sheared-off crown (climbable through the rift breach & open actuated side exits!)
+            int upperH = Math.Max(12, towerH - riftBaseH);
+            int upperCenterX = centerX + driftX;
+            int upperFloorRef = baseY - riftBaseH - driftY;
+
+            for (int x = leftX; x <= rightX; x++)
+            {
+                float u = (x - leftX) / (float)Math.Max(1, towerW - 1);
+                int shearOffset = (int)Math.Round((slopeDir > 0 ? u : (1f - u)) * 6f);
+                int uBottomY = baseY - (riftBaseH - shearOffset) - driftY;
+                int uColH = Math.Max(6, upperH - (int)(u * 5f) + rng.Next(-2, 2));
+                int uTopY = uBottomY - uColH;
+                int wx = x + driftX;
+                bool inEntryBreach = Math.Abs(wx - upperCenterX) <= 2;
+
+                for (int y = uTopY; y <= uBottomY; y++)
+                {
+                    if (!InSafeBounds(wx, y, width, height)) continue;
+                    Tile bg = Main.tile[wx, y];
+                    bg.WallType = wallType;
+
+                    bool isEdge = x == leftX || x == rightX;
+                    bool isUpperExit = isEdge && y >= uBottomY - 7 && y < uBottomY;
+
+                    if (isUpperExit)
+                    {
+                        PlaceActuatedBlock(wx, y, primaryBrick, width, height);
+                    }
+                    else if (isEdge || (y == uTopY && !inEntryBreach) || (y == uBottomY && !inEntryBreach))
+                    {
+                        if (rng.NextFloat() < 0.85f)
+                            PlaceSolidBlock(wx, y, y == uTopY ? accentBrick : primaryBrick, width, height);
+                    }
+                }
+            }
+
+            // Continuous climbable platform rungs from ground floor -> across the mid-air rift -> into the upper crown
+            for (int fy = baseY - 7; fy > baseY - riftBaseH + 2; fy -= 7)
+            {
+                PlacePlatformSpan(leftX + 1, rightX - 1, fy, platformStyle, width, height);
+            }
+
+            // Rift-bridging platform step so players can jump straight up into the floating upper tower
+            PlacePlatformSpan(centerX - 3, upperCenterX + 3, baseY - riftBaseH - 1, platformStyle, width, height);
+            PlacePlatformSpan(leftX + driftX + 1, rightX + driftX - 1, upperFloorRef - 5, platformStyle, width, height);
+            if (upperH >= 16)
+                PlacePlatformSpan(leftX + driftX + 1, rightX + driftX - 1, upperFloorRef - 12, platformStyle, width, height);
+
+            // Trailing actuated masonry chunks drifting off the shattered crown
+            ScatterFloatingDebrisAbove(leftX + driftX - 4, rightX + driftX + 4, baseY - towerH - driftY - 2, baseY - towerH - driftY - 18, primaryBrick, secondaryBrick, width, height, rng, count: 8);
+        }
+
+        private static void ScatterFloatingDebrisAbove(int x1, int x2, int yLow, int yHigh, ushort primary, ushort secondary, int width, int height, UnifiedRandom rng, int count)
+        {
+            int minY = Math.Min(yLow, yHigh);
+            int maxY = Math.Max(yLow, yHigh);
+            for (int i = 0; i < count; i++)
+            {
+                int cx = rng.Next(x1, Math.Max(x1 + 1, x2));
+                int cy = rng.Next(minY, Math.Max(minY + 1, maxY));
+                int cw = rng.Next(2, 5);
+                int ch = rng.Next(1, 4);
+                for (int dx = 0; dx < cw; dx++)
+                {
+                    for (int dy = 0; dy < ch; dy++)
+                    {
+                        if (rng.NextFloat() < 0.78f)
+                            PlaceActuatedBlock(cx + dx, cy + dy, dy == 0 ? primary : secondary, width, height);
+                    }
+                }
+            }
+        }
+
+        private static void BuildBrokenPillar(int x, int floorY, int pillarH, ushort mainBrick, ushort trimBrick, ushort wallType, int width, int height)
+        {
+            for (int dy = 1; dy <= pillarH; dy++)
+            {
+                int y = floorY - dy;
+                if (!InSafeBounds(x, y, width, height)) continue;
+
+                // Keep entire pillar actuated (including broken cap) so Escalation Anchors & mobs never strand on top
+                ushort mat = dy == pillarH ? trimBrick : mainBrick;
+                PlaceActuatedBlock(x, y, mat, width, height);
+                Tile t1 = Main.tile[x, y];
+                t1.WallType = wallType;
+
+                if (InSafeBounds(x + 1, y, width, height))
+                {
+                    PlaceActuatedBlock(x + 1, y, mainBrick, width, height);
+                    Tile t2 = Main.tile[x + 1, y];
+                    t2.WallType = wallType;
+                }
             }
         }
 
         #endregion
 
 
-        #region Act 5: Itztli Frost Peaks (Open-Sky Alpine Mountain Ascent + Glacial Cave Cut-Throughs)
+        #region Act 5: Itztli Frost Peaks (Felwinter Peak — Extended Mountain Aprons, Clean Corridors & Stray-Block Cleanup)
 
         private static MapGridGraph BuildAlpinePeakAscent(MapProfile profile, MapRunContext run, int width, int height, UnifiedRandom rng)
         {
             MapGridGraph graph = new MapGridGraph();
-            int segmentCount = 7;
+            int zone = Math.Clamp(run.ZoneIndex, 1, 3);
+            int segmentCount = 6;
 
-            // Continuous mountainside ascent climbing upward from Foothills (Y ~ 590) -> High Summit Ridge (Y ~ 310),
-            // strictly above Main.worldSurface (880) so bright alpine sky & snow flurries fill the skyline!
-            int cursorX = 220;
-            int surfaceY = 580;
+            int startX = 260;
+            int cursorX = startX;
+            int baseY = zone == 1 ? 560 : (zone == 2 ? 550 : 570);
             int vaultIdx = 3;
             int escalationIdx = 4;
             RoomNode prev = null;
@@ -765,21 +937,32 @@ namespace WarpedAtlas.Content.Subworlds
             {
                 bool isFirst = i == 0;
                 bool isLast = i == segmentCount - 1;
-                bool isCaveCut = i == 2 || i == 5; // 2 carved glacial cave tunnels breaking up the open ridge climb
 
-                int segW = isFirst ? 44 : (isLast ? 62 : (isCaveCut ? 54 : rng.Next(54, 66)));
-                int climbStep = isFirst ? 0 : rng.Next(26, 42);
-                surfaceY = Math.Clamp(surfaceY - climbStep, 260, 620);
+                bool isInterior = !isFirst && !isLast && zone switch
+                {
+                    1 => i == 3,
+                    2 => i >= 1 && i <= 4,
+                    _ => i == 2
+                };
 
-                int airH = isCaveCut ? 24 : 34;
-                Rectangle bounds = new Rectangle(cursorX, surfaceY - airH, segW, airH);
+                int segW = isFirst ? 44 : (isLast ? 60 : (zone == 2 && isInterior ? 52 : rng.Next(54, 64)));
+                int climbStep = isFirst ? 0 : zone switch
+                {
+                    1 => (i % 2 == 1 ? rng.Next(12, 20) : rng.Next(-10, 8)),
+                    2 => rng.Next(14, 20),
+                    _ => rng.Next(22, 32)
+                };
+
+                baseY = Math.Clamp(baseY - climbStep, 250, 610);
+                int segH = isInterior ? 26 : 32;
+                Rectangle bounds = new Rectangle(cursorX, baseY - segH, segW, segH);
 
                 var node = new RoomNode
                 {
                     GridCoords = new Point(i, 0),
                     TileBounds = bounds,
                     Type = isFirst ? RoomType.Entrance : (isLast ? RoomType.BossArena : (i == vaultIdx ? RoomType.Vault : RoomType.Standard)),
-                    StyleTag = isFirst ? "FoothillTrail" : (isLast ? "SummitPlateau" : (isCaveCut ? "GlacialCaveCut" : "AlpineRidge")),
+                    StyleTag = isFirst ? "MountainApproach" : (isLast ? "SummitTerrace" : (isInterior ? (zone == 2 ? "AscendingHall" : "MountainHallInterior") : "AlpinePeakExterior")),
                     Encounter = (i == escalationIdx) ? "Escalation" : "None"
                 };
 
@@ -794,116 +977,299 @@ namespace WarpedAtlas.Content.Subworlds
 
                 graph.Nodes.Add(node);
                 prev = node;
-                cursorX += segW + rng.Next(8, 15); // Crevasse / stepped cliff gap between ridge segments
+                cursorX += segW + (zone == 2 && isInterior && i < 4 ? 10 : rng.Next(12, 16));
             }
 
-            // Carve & sculpt the mountainside silhouette
+            // Extend mountain aprons 120 tiles past both ends so players never see an artificial cliff drop-off
+            int mountainLeftX = Math.Max(44, graph.Nodes[0].TileBounds.Left - 120);
+            int mountainRightX = Math.Min(width - 45, graph.Nodes[^1].TileBounds.Right + 120);
+            int mountainSpan = mountainRightX - mountainLeftX + 1;
+
+            // 2. Smooth Continuous Surface Heightmap
+            int[] surfaceY = new int[mountainSpan];
+            int lowestFloorY = 0;
+
+            for (int lx = 0; lx < mountainSpan; lx++)
+            {
+                int wx = mountainLeftX + lx;
+                int targetY = SampleMountainFloorY(wx, graph.Nodes);
+
+                int interiorLift = ComputeSmoothMountainOverhang(wx, graph.Nodes);
+                if (interiorLift > 0)
+                {
+                    targetY -= interiorLift;
+                }
+                else if (FindNodeContainingX(wx, graph.Nodes, null) == null)
+                {
+                    targetY += (int)Math.Round(MathF.Sin(wx * 0.06f) * 3f);
+                }
+
+                surfaceY[lx] = Math.Clamp(targetY, 110, height - 150);
+                if (surfaceY[lx] > lowestFloorY) lowestFloorY = surfaceY[lx];
+            }
+
+            // 3. Fill Deep Continuous Mountain Massif
+            int baseBottomY = Math.Min(height - 46, lowestFloorY + 115);
+            for (int lx = 0; lx < mountainSpan; lx++)
+            {
+                int wx = mountainLeftX + lx;
+                int topY = surfaceY[lx];
+
+                int rootJag = (int)Math.Round(MathF.Sin(wx * 0.10f) * 7f + MathF.Cos(wx * 0.04f) * 5f);
+                int colBottom = Math.Min(height - 44, baseBottomY + rootJag);
+
+                for (int y = topY; y <= colBottom; y++)
+                {
+                    int depth = y - topY;
+                    ushort mat;
+                    if (depth < 5) mat = TileID.SnowBlock;
+                    else if (depth < 16) mat = TileID.IceBlock;
+                    else
+                    {
+                        int strata = (y + (int)(MathF.Sin(wx * 0.04f) * 4f)) % 18;
+                        mat = strata < 3 ? TileID.StoneSlab : TileID.IceBrick;
+                    }
+                    PlaceSolidBlock(wx, y, mat, width, height);
+                }
+            }
+
+            // 4. Carve Smooth Interiors, Actuated Thresholds & Exterior Terraces
             for (int i = 0; i < graph.Nodes.Count; i++)
             {
                 RoomNode node = graph.Nodes[i];
                 Rectangle b = node.TileBounds;
                 int floorY = b.Bottom;
+                bool isInterior = node.StyleTag is "MountainHallInterior" or "AscendingHall";
 
-                // 1. Deep Mountain Massif under every segment (Snow crust -> Ice strata -> IceBrick crag bedrock)
-                int massifDepth = 48;
-                for (int x = b.Left - 2; x <= b.Right + 2; x++)
+                if (isInterior)
                 {
-                    // Gentle organic mountain slope undulation across each open ridge
-                    float localT = (x - b.Left) / (float)Math.Max(1, b.Width);
-                    int ridgeWave = (node.StyleTag == "AlpineRidge")
-                        ? (int)Math.Round(Math.Sin(localT * MathHelper.Pi * 2f) * 2.5f - localT * 6f)
-                        : 0;
-                    int topY = floorY + ridgeWave;
+                    int hallH = node.StyleTag == "AscendingHall" ? 21 : 18;
+                    int hallTop = floorY - hallH;
 
-                    for (int dy = 0; dy < massifDepth; dy++)
+                    for (int x = b.Left; x < b.Right; x++)
                     {
-                        int y = topY + dy;
-                        int taper = dy > 26 ? (dy - 26) / 2 : 0;
-                        if (x < b.Left - 2 + taper || x > b.Right + 2 - taper)
-                            continue;
+                        float u = (x - b.Left) / (float)Math.Max(1, b.Width - 1);
+                        int vaultLift = (int)Math.Round(MathF.Sin(u * MathHelper.Pi) * 3f);
+                        int localTop = hallTop - vaultLift;
 
-                        ushort mat = dy < 4 ? TileID.SnowBlock : (dy < 14 ? TileID.IceBlock : TileID.IceBrick);
-                        PlaceSolidBlock(x, y, mat, width, height);
-                    }
-                }
-
-                // 2. If Glacial Cave Cut-Through, arch a rugged snowy ice-mountain peak OVER the path!
-                if (node.StyleTag == "GlacialCaveCut")
-                {
-                    int caveTop = floorY - 17;
-                    for (int x = b.Left + 2; x < b.Right - 2; x++)
-                    {
-                        float u = (x - (b.Left + 2)) / (float)Math.Max(1, b.Width - 4);
-                        int archLift = (int)Math.Round(Math.Sin(u * MathHelper.Pi) * 16f);
-
-                        // Back wall inside the tunnel
-                        for (int y = caveTop; y < floorY; y++)
+                        for (int y = localTop; y < floorY; y++)
                         {
-                            if (InSafeBounds(x, y, width, height))
-                            {
-                                Tile bg = Main.tile[x, y];
-                                bg.HasTile = false;
-                                bg.WallType = WallID.IceUnsafe;
-                            }
+                            if (!InSafeBounds(x, y, width, height)) continue;
+                            Tile t = Main.tile[x, y];
+                            t.HasTile = false;
+                            t.WallType = ((x - b.Left) % 10 < 2) ? WallID.StoneSlab : WallID.IceUnsafe;
                         }
 
-                        // Thick mountain peak roof above the tunnel
-                        int roofThickness = 5 + archLift;
-                        for (int dy = 1; dy <= roofThickness; dy++)
+                        PlaceSolidBlock(x, floorY, TileID.StoneSlab, width, height);
+                        PlaceSolidBlock(x, localTop - 1, TileID.StoneSlab, width, height);
+
+                        if ((x - b.Left) % 10 == 0 && x > b.Left + 3 && x < b.Right - 4)
                         {
-                            int ry = caveTop - dy;
-                            ushort mat = dy >= roofThickness - 3 ? TileID.SnowBlock : (dy >= roofThickness - 7 ? TileID.IceBlock : TileID.IceBrick);
-                            PlaceSolidBlock(x, ry, mat, width, height);
+                            for (int py = localTop; py < floorY; py++)
+                                PlaceActuatedBlock(x, py, TileID.StoneSlab, width, height);
                         }
                     }
+
+                    BuildActuatedThreshold(b.Left, floorY, 9, width, height);
+                    BuildActuatedThreshold(b.Right - 1, floorY, 9, width, height);
 
                     PlacePlatformSpan(b.Left + 6, b.Right - 7, floorY - 8, profile.PlatformStyle, width, height);
+                    if (node.StyleTag == "AscendingHall")
+                        PlacePlatformSpan(b.Left + 14, b.Right - 15, floorY - 15, profile.PlatformStyle, width, height);
+
                     for (int x = b.Left + 6; x < b.Right - 5; x += 10)
                         PlaceTorchSafe(x, floorY - 4, profile.TorchStyle, width, height);
                 }
                 else
                 {
-                    // Open-Sky Alpine Ridge: Stepped ice crag platforms & wind-beaten ice beacons
-                    PlacePlatformSpan(b.Left + 6, b.Right - 7, floorY - 10, profile.PlatformStyle, width, height);
-                    if (b.Width >= 52)
-                        PlacePlatformSpan(b.Center.X - 12, b.Center.X + 12, floorY - 19, profile.PlatformStyle, width, height);
+                    for (int x = b.Left + 2; x < b.Right - 2; x++)
+                    {
+                        if ((x - b.Left) % 4 == 0)
+                            PlaceSolidBlock(x, floorY, TileID.StoneSlab, width, height);
+                    }
 
-                    for (int x = b.Left + 8; x < b.Right - 6; x += 14)
-                        PlaceTorchSafe(x, floorY - 5, profile.TorchStyle, width, height);
+                    PlacePlatformSpan(b.Left + 6, b.Right - 7, floorY - 9, profile.PlatformStyle, width, height);
+                    if (b.Width >= 52)
+                        PlacePlatformSpan(b.Center.X - 12, b.Center.X + 12, floorY - 17, profile.PlatformStyle, width, height);
+
+                    for (int x = b.Left + 6; x < b.Right - 6; x += 12)
+                        PlaceTorchSafe(x, floorY - 3, profile.TorchStyle, width, height);
                 }
 
                 if (node.Type == RoomType.Vault)
                 {
-                    PlaceVaultChestAt(b.Center.X - 1, floorY - 4, profile, rng);
+                    PlaceVaultChestAt(b.Center.X - 1, floorY - 2, profile, rng);
                 }
 
-                // 3. Connect to Next Higher Mountain Ridge with a Stepped Rope/Platform Alpine Climb Bridge
+                // 5. Connect Segments with Anchored Stone Stairs & Clean Corridors (Zero Floating Blocks / Hanging Ice)
                 if (i < graph.Nodes.Count - 1)
                 {
                     RoomNode next = graph.Nodes[i + 1];
-                    int x1 = b.Right - 2;
-                    int x2 = next.TileBounds.Left + 2;
-                    int y1 = b.Bottom - 2;
-                    int y2 = next.TileBounds.Bottom - 2;
-                    int steps = Math.Max(1, x2 - x1);
+                    int x1 = b.Right;
+                    int x2 = next.TileBounds.Left - 1;
+                    int y1 = b.Bottom;
+                    int y2 = next.TileBounds.Bottom;
+                    int span = Math.Max(1, x2 - x1);
+                    bool nextIsInterior = next.StyleTag is "MountainHallInterior" or "AscendingHall";
+                    bool bothInterior = isInterior && nextIsInterior;
 
-                    for (int x = x1; x <= x2; x++)
+                    for (int x = x1 - 1; x <= x2 + 1; x++)
                     {
-                        float t = (x - x1) / (float)steps;
-                        int py = (int)Math.Round(MathHelper.Lerp(y1, y2, t));
-                        PlacePlatformSingle(x, py, profile.PlatformStyle, width, height);
-                        // Also add an intermediate step-up shelf when the climb is steep
-                        if (Math.Abs(y1 - y2) > 14 && (x - x1) == steps / 2)
+                        float t = Math.Clamp((x - x1) / (float)span, 0f, 1f);
+                        int stepY = (int)Math.Round(MathHelper.Lerp(y1, y2, t));
+                        int lx = x - mountainLeftX;
+                        int mTop = (lx >= 0 && lx < surfaceY.Length) ? surfaceY[lx] : stepY;
+
+                        // Clear full 10-tile corridor headroom (and if exterior, clear all the way up to open sky so zero stray snow hangs above!)
+                        int clearTop = bothInterior ? (stepY - 10) : Math.Min(stepY - 10, mTop - 2);
+                        for (int clearY = clearTop; clearY < stepY; clearY++)
                         {
-                            PlacePlatformSpan(x - 3, x + 3, (y1 + y2) / 2, profile.PlatformStyle, width, height);
-                            PlaceRopeColumn(x, Math.Min(y1, y2) - 2, Math.Max(y1, y2) + 2, width, height);
+                            if (!InSafeBounds(x, clearY, width, height)) continue;
+                            Tile clear = Main.tile[x, clearY];
+                            clear.HasTile = false;
+                            if (bothInterior || clearY > mTop + 3)
+                                clear.WallType = WallID.StoneSlab;
+                            else
+                                clear.WallType = WallID.None;
+                        }
+
+                        // Solid ceiling cap for tight interior ascending corridors
+                        if (bothInterior)
+                        {
+                            PlaceSolidBlock(x, stepY - 11, TileID.StoneSlab, width, height);
+                            PlaceSolidBlock(x, stepY - 12, TileID.StoneSlab, width, height);
+                        }
+
+                        // Anchor the stair step solidly down into the mountain (no floating 1x1 dots!)
+                        for (int fillY = stepY; fillY <= stepY + 12; fillY++)
+                        {
+                            if (!InSafeBounds(x, fillY, width, height)) break;
+                            if (fillY > stepY + 1 && Main.tile[x, fillY].HasTile) break;
+                            PlaceSolidBlock(x, fillY, fillY == stepY ? TileID.StoneSlab : TileID.IceBrick, width, height);
+                        }
+
+                        if (Math.Abs(y1 - y2) > 14 && (x - x1) % 4 == 0 && x >= x1 && x <= x2)
+                        {
+                            PlacePlatformSpan(x - 2, x + 2, stepY - 5, profile.PlatformStyle, width, height);
                         }
                     }
                 }
             }
 
-            ReframeGraphBounds(graph, width, height, pad: 24);
+            // 6. Post-Carve Stray Block Cleanup Pass (eliminates isolated 1-2 tile floating snow/ice flecks)
+            CleanupStrayFloatingTiles(mountainLeftX, mountainRightX, 100, lowestFloorY + 20, width, height);
+
+            ReframeGraphBounds(graph, width, height, pad: 42);
             return graph;
+        }
+
+        private static void CleanupStrayFloatingTiles(int x1, int x2, int y1, int y2, int width, int height)
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int x = Math.Max(45, x1); x <= Math.Min(width - 46, x2); x++)
+                {
+                    for (int y = Math.Max(45, y1); y <= Math.Min(height - 46, y2); y++)
+                    {
+                        Tile t = Main.tile[x, y];
+                        if (!t.HasTile || t.IsActuated || Main.tileSolidTop[t.TileType] || t.TileType == TileID.Torches || t.TileType == TileID.Containers)
+                            continue;
+
+                        int solidNeighbors = 0;
+                        if (Main.tile[x - 1, y].HasTile && !Main.tile[x - 1, y].IsActuated && !Main.tileSolidTop[Main.tile[x - 1, y].TileType]) solidNeighbors++;
+                        if (Main.tile[x + 1, y].HasTile && !Main.tile[x + 1, y].IsActuated && !Main.tileSolidTop[Main.tile[x + 1, y].TileType]) solidNeighbors++;
+                        if (Main.tile[x, y - 1].HasTile && !Main.tile[x, y - 1].IsActuated && !Main.tileSolidTop[Main.tile[x, y - 1].TileType]) solidNeighbors++;
+                        if (Main.tile[x, y + 1].HasTile && !Main.tile[x, y + 1].IsActuated && !Main.tileSolidTop[Main.tile[x, y + 1].TileType]) solidNeighbors++;
+
+                        if (solidNeighbors <= 1)
+                        {
+                            t.HasTile = false;
+                        }
+                    }
+                }
+            }
+        }
+
+        private static int ComputeSmoothMountainOverhang(int wx, List<RoomNode> nodes)
+        {
+            int maxLift = 0;
+            foreach (RoomNode n in nodes)
+            {
+                if (n.StyleTag is not ("MountainHallInterior" or "AscendingHall"))
+                    continue;
+
+                int left = n.TileBounds.Left - 16;
+                int right = n.TileBounds.Right + 16;
+                if (wx >= left && wx <= right)
+                {
+                    float u = (wx - left) / (float)Math.Max(1, right - left);
+                    int lift = (int)Math.Round(MathF.Sin(u * MathHelper.Pi) * 54f);
+                    if (lift > maxLift) maxLift = lift;
+                }
+            }
+            return maxLift;
+        }
+
+        private static void BuildActuatedThreshold(int x, int floorY, int doorH, int width, int height)
+        {
+            for (int dy = 1; dy <= doorH; dy++)
+            {
+                PlaceActuatedBlock(x, floorY - dy, TileID.StoneSlab, width, height);
+            }
+            PlaceSolidBlock(x, floorY - doorH - 1, TileID.StoneSlab, width, height);
+        }
+
+        private static int SampleMountainFloorY(int wx, List<RoomNode> nodes)
+        {
+            // Gentle descending foothills extending 120 tiles past both ends
+            if (wx <= nodes[0].TileBounds.Left)
+                return nodes[0].TileBounds.Bottom + (nodes[0].TileBounds.Left - wx) / 2;
+
+            if (wx >= nodes[^1].TileBounds.Right)
+                return nodes[^1].TileBounds.Bottom + (wx - nodes[^1].TileBounds.Right) / 2;
+
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                Rectangle b = nodes[i].TileBounds;
+                if (wx >= b.Left && wx <= b.Right)
+                    return b.Bottom;
+
+                if (i < nodes.Count - 1)
+                {
+                    Rectangle next = nodes[i + 1].TileBounds;
+                    if (wx > b.Right && wx < next.Left)
+                    {
+                        float t = (wx - b.Right) / (float)Math.Max(1, next.Left - b.Right);
+                        return (int)Math.Round(MathHelper.Lerp(b.Bottom, next.Bottom, t));
+                    }
+                }
+            }
+
+            return nodes[0].TileBounds.Bottom;
+        }
+
+        private static RoomNode FindNodeContainingX(int wx, List<RoomNode> nodes, string requiredStyleTag)
+        {
+            foreach (RoomNode n in nodes)
+            {
+                if (wx >= n.TileBounds.Left && wx <= n.TileBounds.Right)
+                {
+                    if (requiredStyleTag == null || n.StyleTag == requiredStyleTag)
+                        return n;
+                }
+            }
+            return null;
+        }
+
+        private static void PlaceActuatedBlock(int x, int y, ushort tileType, int width, int height)
+        {
+            if (!InSafeBounds(x, y, width, height)) return;
+            Tile t = Main.tile[x, y];
+            t.HasTile = true;
+            t.TileType = tileType;
+            t.IsActuated = true;
+            t.IsHalfBlock = false;
+            t.Slope = SlopeType.Solid;
         }
 
         #endregion

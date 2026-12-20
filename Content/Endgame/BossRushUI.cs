@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using SubworldLibrary;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent.UI.Elements;
@@ -141,6 +142,13 @@ namespace WarpedAtlas.Content.Endgame
             _launchBtn.Height.Set(48f, 0f);
             _launchBtn.OnLeftClick += (_, _) =>
             {
+                if (SubworldSystem.AnyActive())
+                {
+                    SoundEngine.PlaySound(SoundID.MenuTick);
+                    Main.NewText("Return to the Sky Hub (Map Altar or Settings -> Return) before entering the Crucible.", 255, 160, 90);
+                    return;
+                }
+
                 SoundEngine.PlaySound(SoundID.Roar);
                 ModContent.GetInstance<BossRushUISystem>().CloseUI();
                 BossRushDirectorSystem.QueueAndEnterRush(_selectedTier, _twinMode, _noBreather, _overclocked);

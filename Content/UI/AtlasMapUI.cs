@@ -237,7 +237,6 @@ namespace WarpedAtlas.Content.UI
     {
         public const int EndgameTab = 9;
 
-        // Extensibility hooks for Step 4 (Lihzahrd Temple UI) and Step 5 (Boss Rush UI)
         public static Action OnOpenTempleUI;
         public static Action OnOpenBossRushUI;
 
@@ -260,7 +259,6 @@ namespace WarpedAtlas.Content.UI
             panel.VAlign = 0.48f;
             Append(panel);
 
-            // Row 1 (Y = 6): Main Act / Endgame Header & Close Button
             actTitleText = new UIText("Campaign: Act 1", 1.15f, large: false);
             actTitleText.Top.Set(6f, 0f);
             actTitleText.HAlign = 0.5f;
@@ -278,7 +276,6 @@ namespace WarpedAtlas.Content.UI
             };
             panel.Append(closeButton);
 
-            // Row 2 (Y = 38): Dedicated Navigation & Progress Row
             progressSubtitleText = new UIText("Unlocked: Act 1, Zone 1", 0.80f);
             progressSubtitleText.Top.Set(42f, 0f);
             progressSubtitleText.HAlign = 0.5f;
@@ -311,14 +308,12 @@ namespace WarpedAtlas.Content.UI
                 }
             };
 
-            // Row 3 (Y = 76..270): Node / Activity Card Canvas
             lineCanvas = new MapLineCanvas();
             lineCanvas.Width.Set(0f, 1f);
             lineCanvas.Height.Set(194f, 0f);
             lineCanvas.Top.Set(76f, 0f);
             panel.Append(lineCanvas);
 
-            // Row 4 (Y = 292): Destination Tooltip Footer
             descriptionText = new UIText("Select a destination on the sacred web...", 0.85f);
             descriptionText.Top.Set(292f, 0f);
             descriptionText.HAlign = 0.5f;
@@ -329,6 +324,16 @@ namespace WarpedAtlas.Content.UI
         private static bool IsEndgameUnlocked(AtlasProgressionPlayer prog)
         {
             return prog.HighestUnlockedAct > 8 || (prog.HighestUnlockedAct == 8 && prog.HighestUnlockedZone > 4);
+        }
+
+        private static bool BlockIfInsideSubworld()
+        {
+            if (!SubworldSystem.AnyActive())
+                return false;
+
+            SoundEngine.PlaySound(SoundID.MenuTick);
+            Main.NewText("Return to the Sky Hub (Map Altar or Settings -> Return) before deploying to a new realm.", 255, 160, 90);
+            return true;
         }
 
         public override void Update(GameTime gameTime) {
@@ -402,7 +407,6 @@ namespace WarpedAtlas.Content.UI
                 panel.Append(nextButton);
             }
 
-            // Inner canvas width = 632px; 4 nodes (56px wide) spaced evenly from X = 56 to X = 520
             var node1 = CreateNode(56f, 102f, GetIcon(activeTab, 1), actProfile, activeTab, 1, $"{actName} - Outskirts", false);
             var node2 = CreateNode(210f, 30f, GetIcon(activeTab, 2), actProfile, activeTab, 2, $"{actName} - Depths", false);
             var node3 = CreateNode(366f, 102f, GetIcon(activeTab, 3), actProfile, activeTab, 3, $"{actName} - Sanctum", false);
@@ -436,7 +440,6 @@ namespace WarpedAtlas.Content.UI
             prevButton.Label = "< Act 8";
             panel.Append(prevButton);
 
-            // 4 cards (142px wide, 14px gap = 610px total) centered inside 632px canvas
             float cardW = 142f;
             float gap = 14f;
             float startX = 11f;
@@ -456,6 +459,8 @@ namespace WarpedAtlas.Content.UI
                 tooltipRef: descriptionText,
                 onClick: () =>
                 {
+                    if (BlockIfInsideSubworld()) return;
+
                     SoundEngine.PlaySound(SoundID.Chat);
                     ModContent.GetInstance<Systems.AtlasUISystem>().AtlasMapInterface.SetState(null);
 
@@ -501,7 +506,7 @@ namespace WarpedAtlas.Content.UI
             colosseumCard.Top.Set(cardY, 0f);
             lineCanvas.Append(colosseumCard);
 
-            // 3. Infinite Lihzahrd Temple (hooks automatically into Step 4)
+            // 3. Infinite Lihzahrd Temple
             bool templeReady = OnOpenTempleUI != null;
             var templeCard = new UIEndgameActivityCard(
                 ItemID.LihzahrdPowerCell,
@@ -525,6 +530,8 @@ namespace WarpedAtlas.Content.UI
                     }
                     else
                     {
+                        if (BlockIfInsideSubworld()) return;
+
                         SoundEngine.PlaySound(SoundID.Chat);
                         MapRunContext preview = MapRunContext.CreateEndgameMap(
                             new LihzahrdProfile(),
@@ -541,7 +548,7 @@ namespace WarpedAtlas.Content.UI
             templeCard.Top.Set(cardY, 0f);
             lineCanvas.Append(templeCard);
 
-            // 4. War Golem's Boss Rush (unlocks after surviving War Golem at Colosseum Rank 1)
+            // 4. War Golem's Boss Rush
             bool rushUnlocked = prog.WarGolemSurvived;
             string rushTag = !rushUnlocked
                 ? "[Sealed]"
@@ -616,6 +623,8 @@ namespace WarpedAtlas.Content.UI
             node.Top.Set(y, 0f);
 
             node.OnLeftClick += (evt, element) => {
+                if (BlockIfInsideSubworld()) return;
+
                 var liveProg = Main.LocalPlayer.GetModPlayer<AtlasProgressionPlayer>();
                 bool isUnlocked = liveProg.HighestUnlockedAct > tier || (liveProg.HighestUnlockedAct == tier && liveProg.HighestUnlockedZone >= zoneIndex);
 

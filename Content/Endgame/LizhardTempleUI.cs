@@ -80,6 +80,13 @@ namespace WarpedAtlas.Content.Endgame
 
         private void OnNodeClicked()
         {
+            if (SubworldSystem.AnyActive())
+            {
+                SoundEngine.PlaySound(SoundID.MenuTick);
+                Main.NewText("Return to the Sky Hub (Map Altar or Settings -> Return) before entering another Temple chamber.", 255, 160, 90);
+                return;
+            }
+
             if (_node.State == TempleNodeState.Locked)
             {
                 SoundEngine.PlaySound(SoundID.MenuTick);
@@ -199,7 +206,6 @@ namespace WarpedAtlas.Content.Endgame
             _panel.VAlign = 0.48f;
             Append(_panel);
 
-            // Row 1: Header & Close Button
             _headerText = new UIText("Infinite Lihzahrd Temple", 1.12f) { HAlign = 0.5f };
             _headerText.Top.Set(2f, 0f);
             _headerText.TextColor = AtlasUITheme.TextGold;
@@ -217,13 +223,11 @@ namespace WarpedAtlas.Content.Endgame
             };
             _panel.Append(closeBtn);
 
-            // Row 2: Layer & Scaling Subtitle
             _subtitleText = new UIText("", 0.80f) { HAlign = 0.5f };
             _subtitleText.Top.Set(30f, 0f);
             _subtitleText.TextColor = AtlasUITheme.TextMuted;
             _panel.Append(_subtitleText);
 
-            // Row 3: 5x6 Stepped Pyramid Graph Canvas
             _pyramidCanvas = new TemplePyramidCanvas();
             _pyramidCanvas.Left.Set(0f, 0f);
             _pyramidCanvas.Top.Set(54f, 0f);
@@ -231,13 +235,11 @@ namespace WarpedAtlas.Content.Endgame
             _pyramidCanvas.Height.Set(258f, 0f);
             _panel.Append(_pyramidCanvas);
 
-            // Row 4: Hover Tooltip Footer
             _footerText = new UIText(DefaultFooter, 0.80f) { HAlign = 0.5f };
             _footerText.Top.Set(316f, 0f);
             _footerText.TextColor = AtlasUITheme.TextPrimary;
             _panel.Append(_footerText);
 
-            // Row 5: Temple Token Architect Tray
             _tokenTray = new MesoPanel {
                 BackgroundColor = AtlasUITheme.ObsidianBgDeep,
                 TrimColor = AtlasUITheme.GoldTrimDim,
