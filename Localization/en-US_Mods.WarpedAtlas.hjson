@@ -1791,6 +1791,7 @@ Tiles: {
 	MapAltarTile.MapEntry: Map Altar
 	ExtractionPortalTile.MapEntry: Extraction Portal
 	ApexAltarTile.MapEntry: Boss Altar
+	BloodBrazierTile.MapEntry: Blood Brazier Tile
 }
 
 Keybinds: {

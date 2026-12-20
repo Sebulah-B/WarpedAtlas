@@ -137,6 +137,23 @@ namespace WarpedAtlas.Common.Globals
         /// Set when a weapon is forged with a Tonalli Passive Tree, locking its affixes from further Orb/Heart-Stone modification.
         /// </summary>
         public bool IsBloodTempered = false;
+        public int BloodExp = 0;
+        public int BloodLevel = 0;
+        public int TemperTier = 0;
+        public List<int> AllocatedMicroNodes = new List<int>();
+
+        public static int GetBloodExpForNextLevel(int level) => 250 + (level * 200);
+
+        public void AddBloodExp(Item item, int amount)
+        {
+            if (amount <= 0) return;
+            BloodExp += amount;
+            while (BloodLevel < 10 && BloodExp >= GetBloodExpForNextLevel(BloodLevel))
+            {
+                BloodExp -= GetBloodExpForNextLevel(BloodLevel);
+                BloodLevel++;
+            }
+        }
 
         // =========================================================================
         // WEAPON AFFIXES
@@ -417,6 +434,7 @@ namespace WarpedAtlas.Common.Globals
             if (item.damage > 0 && !IsTrueAccessory(item))
             {
                 foreach (var aff in Prefixes.Concat(Suffixes)) damage += aff.CurrentDamage;
+                if (TemperTier > 0) damage += TemperTier * 0.04f;
             }
         }
 
@@ -426,6 +444,7 @@ namespace WarpedAtlas.Common.Globals
             {
                 float mult = 1f;
                 foreach (var aff in Prefixes.Concat(Suffixes)) mult += aff.CurrentSpeed;
+                if (TemperTier > 0) mult += TemperTier * 0.02f;
                 return mult;
             }
             return 1f;
@@ -436,6 +455,7 @@ namespace WarpedAtlas.Common.Globals
             if (item.damage > 0 && !IsTrueAccessory(item))
             {
                 foreach (var aff in Prefixes.Concat(Suffixes)) crit += aff.CurrentCrit;
+                if (TemperTier > 0) crit += TemperTier * 1f;
             }
         }
 
@@ -583,6 +603,15 @@ namespace WarpedAtlas.Common.Globals
                 }
             }
 
+            if (BloodLevel > 0 || BloodExp > 0 || TemperTier > 0)
+            {
+                string nextReq = BloodLevel >= 10 ? "MAX" : $"{BloodExp}/{GetBloodExpForNextLevel(BloodLevel)}";
+                tooltips.Add(new TooltipLine(Mod, "TonalliBloodProgress", $"[Blood-Forge] Lv.{BloodLevel} ({nextReq} XP) | Temper Tier {TemperTier}")
+                {
+                    OverrideColor = new Color(255, 105, 95)
+                });
+            }
+
             if (IsBloodTempered)
             {
                 tooltips.Add(new TooltipLine(Mod, "TonalliTemperedLock", "[Tonalli-Tempered: Affixes Locked]")
@@ -614,6 +643,10 @@ namespace WarpedAtlas.Common.Globals
         {
             tag["CurrentTier"] = (int)CurrentTier;
             tag["IsBloodTempered"] = IsBloodTempered;
+            tag["BloodExp"] = BloodExp;
+            tag["BloodLevel"] = BloodLevel;
+            tag["TemperTier"] = TemperTier;
+            tag["AllocatedMicroNodes"] = AllocatedMicroNodes;
             tag["Prefixes"] = Prefixes.Where(p => p != null).Select(p => SerializeAffix(p)).ToList();
             tag["Suffixes"] = Suffixes.Where(s => s != null).Select(s => SerializeAffix(s)).ToList();
         }
@@ -622,6 +655,10 @@ namespace WarpedAtlas.Common.Globals
         {
             if (tag.ContainsKey("CurrentTier")) CurrentTier = (ItemTier)tag.GetInt("CurrentTier");
             if (tag.ContainsKey("IsBloodTempered")) IsBloodTempered = tag.GetBool("IsBloodTempered");
+            if (tag.ContainsKey("BloodExp")) BloodExp = tag.GetInt("BloodExp");
+            if (tag.ContainsKey("BloodLevel")) BloodLevel = tag.GetInt("BloodLevel");
+            if (tag.ContainsKey("TemperTier")) TemperTier = tag.GetInt("TemperTier");
+            if (tag.ContainsKey("AllocatedMicroNodes")) AllocatedMicroNodes = new List<int>(tag.GetList<int>("AllocatedMicroNodes"));
             if (tag.ContainsKey("Prefixes")) Prefixes = tag.GetList<TagCompound>("Prefixes").Select(DeserializeAffix).Where(a => a != null).ToList();
             if (tag.ContainsKey("Suffixes")) Suffixes = tag.GetList<TagCompound>("Suffixes").Select(DeserializeAffix).Where(a => a != null).ToList();
         }
@@ -630,12 +667,18 @@ namespace WarpedAtlas.Common.Globals
         {
             writer.Write((byte)CurrentTier);
             writer.Write(IsBloodTempered);
+            writer.Write(BloodExp);
+            writer.Write(BloodLevel);
+            writer.Write(TemperTier);
         }
 
         public override void NetReceive(Item item, BinaryReader reader)
         {
             CurrentTier = (ItemTier)reader.ReadByte();
             IsBloodTempered = reader.ReadBoolean();
+            BloodExp = reader.ReadInt32();
+            BloodLevel = reader.ReadInt32();
+            TemperTier = reader.ReadInt32();
         }
 
         private TagCompound SerializeAffix(Affix aff) => new TagCompound {
