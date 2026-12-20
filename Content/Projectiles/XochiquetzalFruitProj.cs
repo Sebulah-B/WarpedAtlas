@@ -6,8 +6,8 @@ using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Buffs;
+using WarpedAtlas.Common.Players;
 
 namespace WarpedAtlas.Content.Projectiles
 {

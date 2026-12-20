@@ -1,6 +1,6 @@
 using Microsoft.Xna.Framework;
 using Terraria;
-using WarpedAtlas.Content.Systems.Loot;
+using WarpedAtlas.Common.Loot;
 
 namespace WarpedAtlas.Content.Actors.Data
 {

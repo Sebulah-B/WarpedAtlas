@@ -11,10 +11,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Content.Actors.AI;
 using WarpedAtlas.Content.Actors.Data;
-using WarpedAtlas.Content.Actors.Systems;
-using WarpedAtlas.Content.Actors.UI;
-using WarpedAtlas.Content.Players;
-using WarpedAtlas.Content.Systems.Loot;
+using WarpedAtlas.Common.Loot;
+using WarpedAtlas.Common.Players;
+using WarpedAtlas.Common.Systems;
 
 namespace WarpedAtlas.Content.Actors.NPCs
 {

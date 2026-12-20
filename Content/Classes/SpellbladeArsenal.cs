@@ -8,8 +8,9 @@ using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Content.Items;
-using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Projectiles;
+using WarpedAtlas.Common.Globals;
+using WarpedAtlas.Common.Players;
 
 namespace WarpedAtlas.Content.Classes
 {

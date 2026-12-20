@@ -11,8 +11,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Content.Actors.NPCs;
 using WarpedAtlas.Content.Buffs;
-using WarpedAtlas.Content.Endgame;
-using WarpedAtlas.Content.Players;
+using WarpedAtlas.Common.Globals;
+using WarpedAtlas.Common.Players;
+using WarpedAtlas.Common.Systems.Endgame;
 
 namespace WarpedAtlas.Content.Classes
 {

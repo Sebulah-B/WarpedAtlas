@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using WarpedAtlas.Content.Players;
+using WarpedAtlas.Common.Players;
 using WarpedAtlas.Content.Items; 
 
 namespace WarpedAtlas.Content.Items.Ascendancies

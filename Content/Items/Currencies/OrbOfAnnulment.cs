@@ -3,6 +3,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
+using WarpedAtlas.Common.Globals;
 
 namespace WarpedAtlas.Content.Items.Currencies
 {

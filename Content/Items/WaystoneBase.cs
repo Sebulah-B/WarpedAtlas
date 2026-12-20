@@ -5,7 +5,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using SubworldLibrary;
 using WarpedAtlas.Content.Subworlds;
-using WarpedAtlas.Content.Systems;
+using WarpedAtlas.Common.Systems;
 
 namespace WarpedAtlas.Content.Items
 {
@@ -50,7 +50,7 @@ namespace WarpedAtlas.Content.Items
                 }
 
                 if (Main.netMode != NetmodeID.Server) {
-                    var uiSystem = ModContent.GetInstance<Systems.AtlasUISystem>();
+                    var uiSystem = ModContent.GetInstance<global::WarpedAtlas.Common.Systems.AtlasUISystem>();
                     if (uiSystem != null) {
                         uiSystem.AtlasMapInterface.SetState(null);
                     }

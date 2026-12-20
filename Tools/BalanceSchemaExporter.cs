@@ -7,8 +7,9 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Content.Classes;
-using WarpedAtlas.Content.Endgame;
-using WarpedAtlas.Content.Systems;
+using WarpedAtlas.Common.PassiveTree;
+using WarpedAtlas.Common.Systems.Endgame;
+using WarpedAtlas.Content.Items.Endgame;
 
 namespace WarpedAtlas.Content.Tools
 {

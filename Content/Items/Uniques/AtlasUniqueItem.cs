@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
+using WarpedAtlas.Common.Globals;
 
 namespace WarpedAtlas.Content.Items.Uniques
 {

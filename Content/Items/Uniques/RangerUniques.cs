@@ -4,7 +4,7 @@ using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
-using WarpedAtlas.Content.Players;
+using WarpedAtlas.Common.Players;
 
 namespace WarpedAtlas.Content.Items.Uniques
 {

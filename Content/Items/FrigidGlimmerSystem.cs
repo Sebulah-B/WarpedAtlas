@@ -3,8 +3,6 @@ using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using WarpedAtlas.Content.Players;
-using WarpedAtlas.Content.Systems;
 using WarpedAtlas.Content.Buffs;
 
 namespace WarpedAtlas.Content.Items

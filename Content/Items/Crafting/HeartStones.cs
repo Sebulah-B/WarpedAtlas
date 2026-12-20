@@ -8,7 +8,8 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Content.Classes;
 using WarpedAtlas.Content.Items.Sets;
-using WarpedAtlas.Content.Players;
+using WarpedAtlas.Common.Globals;
+using WarpedAtlas.Common.Players;
 
 namespace WarpedAtlas.Content.Items.Crafting
 {

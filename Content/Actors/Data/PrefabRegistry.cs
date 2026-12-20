@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using WarpedAtlas.Content.Items.Accessories;
 using WarpedAtlas.Content.Items.Sets;
 using WarpedAtlas.Content.Subworlds;
-using WarpedAtlas.Content.Systems.Loot;
+using WarpedAtlas.Common.Loot;
 
 namespace WarpedAtlas.Content.Actors.Data
 {

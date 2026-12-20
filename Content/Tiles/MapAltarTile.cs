@@ -7,11 +7,11 @@ using Terraria.ModLoader;
 using Terraria.ObjectData;
 using Terraria.Audio;
 using SubworldLibrary;
-using WarpedAtlas.Content.Endgame;
 using WarpedAtlas.Content.Items;
-using WarpedAtlas.Content.Players;
 using WarpedAtlas.Content.Subworlds;
 using WarpedAtlas.Content.NPCs;
+using WarpedAtlas.Common.Players;
+using WarpedAtlas.Common.Systems.Endgame;
 
 namespace WarpedAtlas.Content.Tiles
 {

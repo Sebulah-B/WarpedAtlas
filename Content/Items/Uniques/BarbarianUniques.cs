@@ -8,7 +8,6 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Content.Actors.NPCs;
 using WarpedAtlas.Content.Classes;
-using WarpedAtlas.Content.Players;
 
 namespace WarpedAtlas.Content.Items.Uniques
 {
