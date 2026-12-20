@@ -19,6 +19,56 @@ namespace WarpedAtlas.Common.Systems
     public class TonalliForgeSystem : ModSystem
     {
         public static Action OnOpenForgeUI;
+        public static Action<Player> OnLaunchUnderworldSmithy;
+        public const int UnderworldSmithyCost = 100;
+
+        public static int GetTemperTonalliCost(int targetTier) => 15 + (targetTier * 10);
+
+        public static bool TryTemperHeldWeapon(Player player)
+        {
+            Item held = player.HeldItem;
+            if (held == null || held.IsAir || held.damage <= 0)
+            {
+                Main.NewText("Hold a weapon to temper it at the Blood-Forge.", 255, 140, 120);
+                return false;
+            }
+
+            var prog = player.GetModPlayer<AtlasProgressionPlayer>();
+            var gItem = held.GetGlobalItem<AtlasGlobalItem>();
+            int maxTemper = prog.ObsidianSmithDefeated ? 10 : 5;
+
+            if (gItem.TemperTier >= maxTemper)
+            {
+                Main.NewText(prog.ObsidianSmithDefeated
+                    ? $"{held.Name} has already reached maximum Temper Tier 10."
+                    : "Defeat The Obsidian Smith in the Underworld Smithy to unlock Temper Tiers 6-10.", 255, 165, 95);
+                return false;
+            }
+
+            int nextTier = gItem.TemperTier + 1;
+            int cost = GetTemperTonalliCost(nextTier);
+
+            if (gItem.BloodLevel < nextTier)
+            {
+                Main.NewText($"{held.Name} needs Blood Lv.{nextTier} (currently Lv.{gItem.BloodLevel}). Clear Blood Purges to feed it XP.", 255, 120, 110);
+                return false;
+            }
+
+            if (prog.TonalliEnergy < cost)
+            {
+                Main.NewText($"Requires {cost} Tonalli Energy (Have: {prog.TonalliEnergy}).", 255, 120, 110);
+                return false;
+            }
+
+            prog.TonalliEnergy -= cost;
+            gItem.TemperTier = nextTier;
+            gItem.IsBloodTempered = true;
+
+            SoundEngine.PlaySound(SoundID.Item37, player.Center);
+            SoundEngine.PlaySound(SoundID.Item74, player.Center);
+            Main.NewText($"[c/ff6655:TEMPERED!] {held.Name} reached Temper Tier {nextTier} (+{nextTier * 4}% Dmg, +{nextTier * 2}% Spd, +{nextTier}% Crit).", 255, 145, 120);
+            return true;
+        }
 
         public static bool IsPurgeActive { get; private set; }
         public static int CurrentWave { get; private set; }
