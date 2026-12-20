@@ -8,6 +8,7 @@ using WarpedAtlas.Content.Subworlds;
 using WarpedAtlas.Common.Loot;
 using WarpedAtlas.Common.Players;
 using WarpedAtlas.Common.UI.Actors;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Common.Commands
 {

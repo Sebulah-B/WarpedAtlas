@@ -12,6 +12,7 @@ using WarpedAtlas.Common.UI.Theme;
 using WarpedAtlas.Common.Players;
 using WarpedAtlas.Common.Systems.Endgame;
 using WarpedAtlas.Common.UI;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Common.UI.Endgame
 {

@@ -14,6 +14,7 @@ using WarpedAtlas.Content.Items.Sets;
 using WarpedAtlas.Content.Subworlds;
 using WarpedAtlas.Common.Globals;
 using WarpedAtlas.Common.Players;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Common.Loot
 {

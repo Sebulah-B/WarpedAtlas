@@ -8,6 +8,7 @@ using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Common.Systems.Endgame;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Content.Subworlds
 {

@@ -14,6 +14,7 @@ using WarpedAtlas.Content.Buffs;
 using WarpedAtlas.Common.Globals;
 using WarpedAtlas.Common.Players;
 using WarpedAtlas.Common.Systems.Endgame;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Content.Classes
 {

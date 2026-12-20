@@ -8,6 +8,7 @@ using WarpedAtlas.Content.Items.Accessories;
 using WarpedAtlas.Content.Items.Sets;
 using WarpedAtlas.Content.Subworlds;
 using WarpedAtlas.Common.Loot;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Content.Actors.Data
 {

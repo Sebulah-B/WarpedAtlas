@@ -1,4 +1,4 @@
-namespace WarpedAtlas.Common.Loot
+namespace WarpedAtlas.Core
 {
     public enum ClassArchetype
     {

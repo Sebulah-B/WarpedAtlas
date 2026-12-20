@@ -5,6 +5,7 @@ using SubworldLibrary;
 using WarpedAtlas.Content.Subworlds;
 using WarpedAtlas.Content.Items.Currencies;
 using WarpedAtlas.Common.Players;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Common.Globals
 {
@@ -27,8 +28,7 @@ namespace WarpedAtlas.Common.Globals
                 int tier = BaseDungeonSubworld.CurrentMapTier;
                 int pressure = BaseDungeonSubworld.CurrentPressureLevel;
 
-                float pressureMult = 1f + (pressure * 0.15f);
-                int baseFloorHp = 100 + ((tier - 1) * 50);
+                // Scaling delegated to WarpedAtlas.Core.CampaignScalingMath
 
                 float roleMult = 1.0f;
                 if (npc.type == NPCID.GreenSlime || npc.type == NPCID.BlueSlime || npc.type == NPCID.Hellbat || npc.type == NPCID.Pixie)
@@ -44,12 +44,11 @@ namespace WarpedAtlas.Common.Globals
                     roleMult = 0.8f;
                 }
 
-                npc.lifeMax = (int)(((vanillaDefaults.lifeMax * 0.2f + baseFloorHp * 0.8f) * roleMult) * pressureMult);
+                npc.lifeMax = CampaignScalingMath.GetScaledLife(vanillaDefaults.lifeMax, tier, pressure, roleMult);
                 npc.life = npc.lifeMax;
 
-                int baseDmg = vanillaDefaults.damage > 0 ? vanillaDefaults.damage : 20;
-                npc.damage = (int)((baseDmg * (1f + (tier - 1) * 0.15f)) * pressureMult);
-                npc.defense = vanillaDefaults.defense + (tier * 2) + (pressure * 2);
+                npc.damage = CampaignScalingMath.GetScaledDamage(vanillaDefaults.damage, tier, pressure);
+                npc.defense = CampaignScalingMath.GetScaledDefense(vanillaDefaults.defense, tier, pressure);
             }
         }
 
@@ -66,7 +65,7 @@ namespace WarpedAtlas.Common.Globals
             Player player = Main.LocalPlayer;
             if (player.active)
             {
-                long baseExp = npc.boss ? 500 * tier : 50 * tier;
+                long baseExp = CampaignScalingMath.GetKillExp(tier, npc.boss);
                 player.GetModPlayer<AtlasProgressionPlayer>().AddExp(baseExp);
             }
 

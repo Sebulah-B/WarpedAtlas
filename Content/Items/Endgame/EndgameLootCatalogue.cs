@@ -13,6 +13,7 @@ using WarpedAtlas.Content.Actors.NPCs;
 using WarpedAtlas.Content.Subworlds;
 using WarpedAtlas.Common.Players;
 using WarpedAtlas.Common.Systems.Endgame;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Content.Items.Endgame
 {

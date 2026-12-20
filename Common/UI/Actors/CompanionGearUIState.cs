@@ -13,6 +13,7 @@ using WarpedAtlas.Content.Actors.NPCs;
 using WarpedAtlas.Common.UI.Theme;
 using WarpedAtlas.Common.Loot;
 using WarpedAtlas.Common.Players;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Common.UI.Actors
 {

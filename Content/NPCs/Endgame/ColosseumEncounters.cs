@@ -9,6 +9,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using WarpedAtlas.Common.Players;
 using WarpedAtlas.Common.Systems.Endgame;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Content.NPCs.Endgame
 {

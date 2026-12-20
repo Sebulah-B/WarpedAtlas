@@ -7,6 +7,7 @@ using Terraria.ModLoader.IO;
 using WarpedAtlas.Content.Actors.Data;
 using WarpedAtlas.Content.Actors.NPCs;
 using WarpedAtlas.Common.Loot;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Common.Players
 {

@@ -14,6 +14,7 @@ using WarpedAtlas.Content.Actors.Data;
 using WarpedAtlas.Common.Loot;
 using WarpedAtlas.Common.Players;
 using WarpedAtlas.Common.Systems;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Content.Actors.NPCs
 {

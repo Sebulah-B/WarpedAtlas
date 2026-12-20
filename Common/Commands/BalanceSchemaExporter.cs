@@ -10,8 +10,9 @@ using WarpedAtlas.Content.Classes;
 using WarpedAtlas.Common.PassiveTree;
 using WarpedAtlas.Common.Systems.Endgame;
 using WarpedAtlas.Content.Items.Endgame;
+using WarpedAtlas.Core;
 
-namespace WarpedAtlas.Content.Tools
+namespace WarpedAtlas.Common.Commands
 {
     public class BalanceSchemaSnapshot
     {
@@ -46,6 +47,7 @@ namespace WarpedAtlas.Content.Tools
         public int Rarity { get; set; }
         public int SuggestedTier { get; set; }
         public bool IsModItem { get; set; }
+        public bool IsMightyWeapon { get; set; }
     }
 
     public class ArmorEntry
@@ -143,7 +145,7 @@ namespace WarpedAtlas.Content.Tools
                     continue;
 
                 Item item = modItem.Item;
-                if (item.damage > 0 && !item.accessory)
+                if (item.damage > 0 && (!item.accessory || modItem is IMightyWeapon))
                     AddWeaponIfValid(snapshot, item, isMod: true);
                 else if (item.defense > 0 && (item.headSlot >= 0 || item.bodySlot >= 0 || item.legSlot >= 0))
                     AddArmorIfValid(snapshot, item, isMod: true);
@@ -230,7 +232,9 @@ namespace WarpedAtlas.Content.Tools
 
         private static void AddWeaponIfValid(BalanceSchemaSnapshot snapshot, Item item, bool isMod)
         {
-            string arch = item.DamageType == ModContent.GetInstance<DruidPrimalDamageClass>() ? "Druid"
+            string arch = item.DamageType == ModContent.GetInstance<BarbarianDamageClass>() ? "Barbarian"
+                : item.DamageType == ModContent.GetInstance<SpellbladeDamageClass>() ? "Spellblade"
+                : item.DamageType == ModContent.GetInstance<DruidPrimalDamageClass>() ? "Druid"
                 : item.DamageType == ModContent.GetInstance<AmazonSpearDamageClass>() ? "Amazon"
                 : item.DamageType.CountsAsClass(DamageClass.Melee) ? "Warrior"
                 : item.DamageType.CountsAsClass(DamageClass.Ranged) ? "Ranger"
@@ -249,7 +253,8 @@ namespace WarpedAtlas.Content.Tools
                 Crit = item.crit,
                 Rarity = item.rare,
                 SuggestedTier = suggestedTier,
-                IsModItem = isMod
+                IsModItem = isMod,
+                IsMightyWeapon = item.ModItem is IMightyWeapon
             });
         }
 

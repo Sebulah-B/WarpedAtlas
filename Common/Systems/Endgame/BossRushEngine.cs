@@ -20,6 +20,7 @@ using WarpedAtlas.Common.UI.Theme;
 using WarpedAtlas.Common.Players;
 using WarpedAtlas.Content.Items.Endgame;
 using WarpedAtlas.Content.NPCs.Endgame;
+using WarpedAtlas.Core;
 
 namespace WarpedAtlas.Common.Systems.Endgame
 {
