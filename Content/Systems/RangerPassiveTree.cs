@@ -166,7 +166,7 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+2% Movement Speed", R2BaseIcons = moveIcons, R2BaseStats = p => p.moveSpeed += 0.02f,
                 R2LeftName = "+2% Movement Speed", R2LeftIcons = moveIcons, R2LeftStats = p => p.moveSpeed += 0.02f,
                 R2RightName = "+2% Movement Speed", R2RightIcons = moveIcons, R2RightStats = p => p.moveSpeed += 0.02f,
-                MajorKeyName = "Railgun", MajorKeyDesc = "X-Velocity is converted directly into Ranged Damage.", MajorKeyIcon = ItemID.SniperRifle, MajorKeyStats = p => p.GetDamage(DamageClass.Ranged) += (Math.Abs(p.velocity.X) * 0.05f)
+                MajorKeyName = "Atlatl Velocity", MajorKeyDesc = "X-Velocity is converted directly into Ranged Damage.", MajorKeyIcon = ItemID.SniperRifle, MajorKeyStats = p => p.GetDamage(DamageClass.Ranged) += (Math.Abs(p.velocity.X) * 0.05f)
             });
 
             // --- DIR 6: PENETRATOR (WEST) ---

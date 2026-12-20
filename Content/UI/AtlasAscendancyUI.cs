@@ -36,7 +36,7 @@ namespace WarpedAtlas.Content.UI
             AtlasUITheme.DrawCornerAccents(spriteBatch, inner, 4, AtlasUITheme.GoldTrim);
 
             Vector2 center = panelRect.Center.ToVector2();
-            Utils.DrawBorderStringBig(spriteBatch, "ASCENDANCY MATRIX", new Vector2(center.X, panelRect.Y + 38), AtlasUITheme.TextGold, 0.6f, 0.5f, 0.5f);
+            Utils.DrawBorderStringBig(spriteBatch, "ASCENDANCY TABLET", new Vector2(center.X, panelRect.Y + 38), AtlasUITheme.TextGold, 0.6f, 0.5f, 0.5f);
             Utils.DrawBorderString(spriteBatch, "Slot Ascendancy Jewels | Press 'V' to Unleash North Ultimate", new Vector2(center.X, panelRect.Bottom - 28), AtlasUITheme.TextMuted, 0.85f, 0.5f, 0.5f);
 
             Vector2[] slotCenters = {

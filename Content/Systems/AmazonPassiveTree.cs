@@ -190,7 +190,7 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+2% Movement Speed", R2BaseIcons = moveIcons, R2BaseStats = p => p.moveSpeed += 0.02f,
                 R2LeftName = "+10 Max Life", R2LeftIcons = lifeIcons, R2LeftStats = p => p.statLifeMax2 += 10,
                 R2RightName = "+1% Damage Reduction", R2RightIcons = defIcons, R2RightStats = p => p.endurance += 0.01f,
-                MajorKeyName = "Valkyrie's Ascent", MajorKeyDesc = "While airborne, gain +25% Spear Damage, +15% Endurance, and +10% Crit Chance.", MajorKeyIcon = ItemID.SunStone, MajorKeyStats = p => p.GetModPlayer<AmazonPassivePlayer>().KS_ValkyriesAscent = true
+                MajorKeyName = "Gale-Maiden's Ascent", MajorKeyDesc = "While airborne, gain +25% Spear Damage, +15% Endurance, and +10% Crit Chance.", MajorKeyIcon = ItemID.SunStone, MajorKeyStats = p => p.GetModPlayer<AmazonPassivePlayer>().KS_ValkyriesAscent = true
             });
 
             // --- DIR 6: EVASIVE COUNTER (WEST — DODGE PUNISH) ---

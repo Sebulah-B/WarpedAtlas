@@ -48,7 +48,7 @@ namespace WarpedAtlas.Content.Systems
                 ToggleMapKey = KeybindLoader.RegisterKeybind(Mod, "Open Atlas Map", "[");
                 ToggleTreeKey = KeybindLoader.RegisterKeybind(Mod, "Open Atlas Passives", "]");
                 ToggleSheetKey = KeybindLoader.RegisterKeybind(Mod, "Open Character Sheet", "\\");
-                ToggleAscendancyKey = KeybindLoader.RegisterKeybind(Mod, "Open Ascendancy Matrix", "B");
+                ToggleAscendancyKey = KeybindLoader.RegisterKeybind(Mod, "Open Ascendancy Tablet", "B");
                 ActivateAscendancyUltimateKey = KeybindLoader.RegisterKeybind(Mod, "Activate Ascendancy Ultimate", "V");
 
                 AtlasMapInterface = new UserInterface();

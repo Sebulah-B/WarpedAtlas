@@ -1,11 +1,11 @@
-﻿Items: {
+Items: {
 	WaystoneBase: {
 		DisplayName: Codex Slab
 		Tooltip: Consumes this token to open a spatial rift to the selected Atlas Node.
 	}
 
 	ChaosOrb: {
-		DisplayName: Jade Chaos Idol
+		DisplayName: Jade Ollin Idol
 		Tooltip:
 			'''
 			Reforges a Rare item with new random properties.
@@ -112,7 +112,7 @@
 	}
 
 	AstralBattery: {
-		DisplayName: Astral Battery
+		DisplayName: Tonalli Star-Vessel
 		Tooltip:
 			'''
 			Grants +1 Max Energy Shield per 10 Max Mana.
@@ -203,7 +203,7 @@
 	}
 
 	HeavensMandate: {
-		DisplayName: Heaven's Mandate
+		DisplayName: Fifth Sun's Mandate
 		Tooltip:
 			'''
 			Converts all Evasion Chance into Ranged Critical Strike Chance. Disables dodging.
@@ -221,7 +221,7 @@
 	}
 
 	PharaohsCurse: {
-		DisplayName: Pharaoh's Curse
+		DisplayName: Cenote Gale-Curse
 		Tooltip:
 			'''
 			Grants +2 Max Minions, but reduces Movement Speed by 30%.
@@ -239,7 +239,7 @@
 	}
 
 	SeraphimChime: {
-		DisplayName: Seraphim Chime
+		DisplayName: Quetzal Wing-Chime
 		Tooltip:
 			'''
 			Grants +1 Max Minion for every 50 Max Spirit Ward.
@@ -248,7 +248,7 @@
 	}
 
 	SeraphsGaze: {
-		DisplayName: Seraph's Gaze
+		DisplayName: Triad's Gaze
 		Tooltip:
 			'''
 			Grants up to +40% Magic Critical Strike Chance based on missing Energy Shield.
@@ -257,7 +257,7 @@
 	}
 
 	SunscorchedKhopesh: {
-		DisplayName: Sunscorched Khopesh
+		DisplayName: Sunscorched Macuahuitl
 		Tooltip:
 			'''
 			Halves your Defense, granting +1% Melee Damage per point of Defense lost.
@@ -311,7 +311,7 @@
 	}
 
 	KineticCrusher: {
-		DisplayName: Kinetic Crusher
+		DisplayName: Seismic Breaker
 		Tooltip:
 			'''
 			Converts horizontal momentum directly into bonus Defense.
@@ -320,7 +320,7 @@
 	}
 
 	MatrixOverlord: {
-		DisplayName: Matrix Overlord
+		DisplayName: Tonalpohualli Sovereign
 		Tooltip:
 			'''
 			+15% Summon Attack Speed (+40% while Spirit Ward is at maximum capacity).
@@ -347,7 +347,7 @@
 	}
 
 	RailgunCore: {
-		DisplayName: Railgun Core
+		DisplayName: Tectonic Lance Core
 		Tooltip:
 			'''
 			Horizontal velocity scales Ranged Damage.
@@ -374,13 +374,8 @@
 	}
 
 	EndlessRocketPouch: {
-		DisplayName: Endless Rocket Pouch
-		Tooltip: An endless supply of standard rockets.
-	}
-
-	ShrapnelTrapItem: {
-		DisplayName: Shrapnel Trap
-		Tooltip: Tosses an explosive proximity trap.
+		DisplayName: Endless Cinder Satchel
+		Tooltip: An endless supply of blazing cinder charges.
 	}
 
 	ShrapnelTrap: {
@@ -715,7 +710,7 @@
 	}
 
 	FenrirsMaw: {
-		DisplayName: Fenrir's Maw
+		DisplayName: Xolotl's Maw
 		Tooltip: ""
 	}
 
@@ -730,7 +725,7 @@
 	}
 
 	JackalsMuzzle: {
-		DisplayName: Jackal's Muzzle
+		DisplayName: Coyote's Muzzle
 		Tooltip: ""
 	}
 
@@ -1155,27 +1150,27 @@
 	}
 
 	ValkyrieCirclet: {
-		DisplayName: Valkyrie Circlet
+		DisplayName: Gale-Maiden Circlet
 		Tooltip: ""
 	}
 
 	ValkyrieGreaves: {
-		DisplayName: Valkyrie Greaves
+		DisplayName: Gale-Maiden Greaves
 		Tooltip: ""
 	}
 
 	ValkyriePlate: {
-		DisplayName: Valkyrie Plate
+		DisplayName: Gale-Maiden Plate
 		Tooltip: ""
 	}
 
 	ValkyriePlume: {
-		DisplayName: Valkyrie Plume
+		DisplayName: Quetzal Crest Plume
 		Tooltip: ""
 	}
 
 	ValkyriesGaleMantle: {
-		DisplayName: Valkyrie's Gale Mantle
+		DisplayName: Ehecatl's Gale Mantle
 		Tooltip: ""
 	}
 
@@ -1365,7 +1360,7 @@
 	}
 
 	SeraphicPartisan: {
-		DisplayName: Seraphic Partisan
+		DisplayName: Celestial Quetzal Partisan
 		Tooltip: ""
 	}
 
@@ -1610,7 +1605,7 @@
 	}
 
 	HillKingCleaver: {
-		DisplayName: Hill King Cleaver
+		DisplayName: Crag-King Cleaver
 		Tooltip: ""
 	}
 
@@ -1802,20 +1797,20 @@ Keybinds: {
 	"Open Atlas Map.DisplayName": Open Atlas Map
 	"Open Atlas Passives.DisplayName": Open Atlas Passives
 	"Open Character Sheet.DisplayName": Open Character Sheet
-	"Open Ascendancy Matrix.DisplayName": Open  Ascendancy  Matrix
+	"Open Ascendancy Tablet.DisplayName": Open Ascendancy Tablet
 	"Activate Ascendancy Ultimate.DisplayName": Activate  Ascendancy  Ultimate
 	ToggleCompanionRoster.DisplayName: Toggle Companion Roster
 }
 
 NPCs: {
 	MapGuardianNPC.DisplayName: Map Guardian
-	DungeonGuardianNPC.DisplayName: Dungeon Guardian
-	HallowedGuardianNPC.DisplayName: Hallowed Guardian
+	DungeonGuardianNPC.DisplayName: Mictlan Crypt Guardian
+	HallowedGuardianNPC.DisplayName: Celestial Ruin Guardian
 	LihzahrdGuardianNPC.DisplayName: Lihzahrd Guardian
-	SandstoneGuardianNPC.DisplayName: Sandstone Guardian
-	HellforgeGuardianNPC.DisplayName: Hellforge Guardian
+	SandstoneGuardianNPC.DisplayName: Cenote Guardian
+	HellforgeGuardianNPC.DisplayName: Obsidian Foundry Guardian
 	GraniteGuardianNPC.DisplayName: Granite Guardian
-	FungalGuardianNPC.DisplayName: Fungal Guardian
+	FungalGuardianNPC.DisplayName: Xibalba Abyss Guardian
 	CryoFrostGuardianNPC.DisplayName: Cryo-Frost Guardian
 	ApexSovereignNPC.DisplayName: Ossuary of Mictlan
 	ApexSeraphNPC.DisplayName: Quetzal's High Priest
@@ -1828,20 +1823,20 @@ NPCs: {
 	EscalationAnchorNPC.DisplayName: Temporal Escalation Anchor
 	AtlasActorNPC.DisplayName: Atlas Actor
 	ArenaWerewolfNPC.DisplayName: Arena Werewolf
-	GladiatorKingExileNPC.DisplayName: Gladiator King Exile
+	GladiatorKingExileNPC.DisplayName: Gladiator King
 	LunarWraithNPC.DisplayName: Lunar Wraith
-	SuperPaladinNPC.DisplayName: Super Paladin
+	SuperPaladinNPC.DisplayName: Gilded Sun-Champion
 	WarGolemBossNPC.DisplayName: The Unchained War Golem
 	GildedJaguarSentinelNPC.DisplayName: Gilded Jaguar Sentinel
 	ObsidianSunPriestNPC.DisplayName: Obsidian Sun Priest
 	SolarDeityBossNPC.DisplayName: Tonatiuh, the Solar Deity
-	ApexItztliQueenNPC.DisplayName: Apex Itztli Queen
-	ApexMictlanLordNPC.DisplayName: Apex Mictlan Lord
-	ApexOllinTitanNPC.DisplayName: Apex Ollin Titan
-	ApexQuetzalSeraphNPC.DisplayName: Apex Quetzal Seraph
-	ApexTepeyollotlNPC.DisplayName: Apex Tepeyollotl
-	ApexToltecPharaohNPC.DisplayName: Apex Toltec Pharaoh
-	ApexTzitzimitlNPC.DisplayName: Apex Tzitzimitl
+	ApexItztliQueenNPC.DisplayName: Itztli, Sovereign of Frost
+	ApexMictlanLordNPC.DisplayName: Mictlantecuhtli, Ossuary Sovereign
+	ApexOllinTitanNPC.DisplayName: Ollin, the Shattered Blade
+	ApexQuetzalSeraphNPC.DisplayName: Quetzal's Arch-Hierophant
+	ApexTepeyollotlNPC.DisplayName: Tepeyollotl, Mountain Sovereign
+	ApexToltecPharaohNPC.DisplayName: Ehecatl, Sovereign of Tempests
+	ApexTzitzimitlNPC.DisplayName: Tzitzimitl, Abyssal Sovereign
 	ApexXiuhtecuhtliNPC.DisplayName: Xiuhtecuhtli, Crucible Sovereign
 	QuetzalDeityHeadNPC.DisplayName: Effigy of the Triad
 	XibalbaCrusherLordNPC.DisplayName: Vucub-Came, Heavy Lord of Xibalba
@@ -1855,7 +1850,7 @@ Projectiles: {
 	MartyrPayload.DisplayName: Martyr Payload
 	AncientDoomProjectile.DisplayName: Ancient Doom Projectile
 	HomingIceSickle.DisplayName: Homing Ice Sickle
-	WolfsHowlMist.DisplayName: Wolfs Howl Mist
+	WolfsHowlMist.DisplayName: Wolf's Howl Mist
 	LivingLightningOrbProj.DisplayName: Living Lightning Orb Proj
 	TlalocArcVisualProj.DisplayName: Tlaloc Arc Visual Proj
 	XochiquetzalFruitProj.DisplayName: Xochiquetzal Fruit Proj
@@ -1898,7 +1893,7 @@ Projectiles: {
 	TlalocVerticalLightningProj.DisplayName: Tlaloc Vertical Lightning Proj
 	TlalocYellowLightningArcProj.DisplayName: Tlaloc Yellow Lightning Arc Proj
 	VesperbloomSpore.DisplayName: Vesperbloom Spore
-	KineticCrusherArc.DisplayName: Kinetic Crusher Arc
+	KineticCrusherArc.DisplayName: Seismic Breaker Arc
 	MightyWeaponSwingProjectile.DisplayName: Mighty Weapon Swing Projectile
 }
 

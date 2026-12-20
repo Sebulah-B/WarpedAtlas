@@ -201,7 +201,7 @@ namespace WarpedAtlas.Content.Endgame
                 8 => new ColosseumBoutDefinition
                 {
                     Rank = 8,
-                    Title = "The Unbroken Paladin",
+                    Title = "The Gilded Sun-Champion",
                     Subtitle = "Super-Mob Titan with Oath Heals & Shield Bash",
                     PitMode = ArenaPitMode.OpenWithSharks,
                     SpecialBossKey = "SuperPaladin"
@@ -219,7 +219,7 @@ namespace WarpedAtlas.Content.Endgame
                 {
                     Rank = 6,
                     Title = "Gold Circuit Gatekeepers",
-                    Subtitle = "Unbroken Paladin + Rogue Exile Bodyguard",
+                    Subtitle = "Gilded Sun-Champion + Rogue Exile Bodyguard",
                     PitMode = ArenaPitMode.Closed,
                     SpecialBossKey = "SuperPaladin",
                     RogueExileCount = 1
@@ -246,7 +246,7 @@ namespace WarpedAtlas.Content.Endgame
                 {
                     Rank = 3,
                     Title = "Eclipse of Steel",
-                    Subtitle = "Arena Werewolf & Unbroken Paladin Tag-Team",
+                    Subtitle = "Arena Werewolf & Gilded Sun-Champion Tag-Team",
                     PitMode = ArenaPitMode.OpenWithSharks,
                     NightAtmosphere = true,
                     SpecialBossKey = "PaladinAndWerewolf"
@@ -1156,7 +1156,7 @@ namespace WarpedAtlas.Content.Endgame
             if (boss.type == ModContent.NPCType<GladiatorKingExileNPC>()) return "THE GLADIATOR KING";
             if (boss.type == ModContent.NPCType<WarGolemBossNPC>()) return "THE WAR GOLEM (INTERVENTION)";
             if (boss.type == ModContent.NPCType<LunarWraithNPC>()) return "The Lunar Wraith";
-            if (boss.type == ModContent.NPCType<SuperPaladinNPC>()) return "The Unbroken Paladin";
+            if (boss.type == ModContent.NPCType<SuperPaladinNPC>()) return "The Gilded Sun-Champion";
             if (boss.type == ModContent.NPCType<ArenaWerewolfNPC>()) return "The Moon-Cursed Werewolf";
             return boss.TypeName;
         }

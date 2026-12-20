@@ -227,7 +227,7 @@ namespace WarpedAtlas.Content.Items
             new Affix("Packleader's", "Prefix", minLife: 15, maxLife: 35, minWard: 20, maxWard: 40, statClass: "Primal"),
             // Amazon (Spear)
             new Affix("Skirmisher's", "Prefix", minEva: 0.03f, maxEva: 0.07f, minMove: 0.05f, maxMove: 0.10f, statClass: "Spear"),
-            new Affix("Valkyrie's", "Prefix", minEva: 0.03f, maxEva: 0.06f, minEnd: 0.02f, maxEnd: 0.05f, statClass: "Spear"),
+            new Affix("Gale-Maiden's", "Prefix", minEva: 0.03f, maxEva: 0.06f, minEnd: 0.02f, maxEnd: 0.05f, statClass: "Spear"),
             // Spellblade
             new Affix("Aegis-Bound", "Prefix", minEs: 15, maxEs: 35, minDef: 2, maxDef: 5, statClass: "Spellblade"),
             new Affix("Templar's", "Prefix", minEs: 20, maxEs: 45, minEnd: 0.01f, maxEnd: 0.04f, statClass: "Spellblade"),
@@ -306,7 +306,7 @@ namespace WarpedAtlas.Content.Items
             // Druid (Primal)
             new Affix("of the Pack", "Suffix", minWard: 15, maxWard: 30, minMinions: 1, maxMinions: 1, statClass: "Primal"),
             // Amazon (Spear)
-            new Affix("of the Valkyrie", "Suffix", minEva: 0.03f, maxEva: 0.06f, minPen: 3, maxPen: 6, statClass: "Spear"),
+            new Affix("of the Gale-Maiden", "Suffix", minEva: 0.03f, maxEva: 0.06f, minPen: 3, maxPen: 6, statClass: "Spear"),
             // Spellblade
             new Affix("of the Spellblade", "Suffix", minEs: 15, maxEs: 35, minManaRegen: 2, maxManaRegen: 4, statClass: "Spellblade"),
             new Affix("of Oaths", "Suffix", minDef: 2, maxDef: 5, statClass: "Spellblade", minSealDur: 0.12f, maxSealDur: 0.25f),

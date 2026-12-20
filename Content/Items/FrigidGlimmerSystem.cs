@@ -49,7 +49,7 @@ namespace WarpedAtlas.Content.Items
         }
 
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
-            tooltips.Add(new TooltipLine(Mod, "JewelSlot", $"Ascendancy Ultimate Jewel - Socket into {SlotName} (Open Matrix with 'B')") {
+            tooltips.Add(new TooltipLine(Mod, "JewelSlot", $"Ascendancy Ultimate Jewel - Socket into {SlotName} (Open Tablet with 'B')") {
                 OverrideColor = new Color(120, 235, 255)
             });
             tooltips.Add(new TooltipLine(Mod, "JewelEffect",
@@ -86,7 +86,7 @@ namespace WarpedAtlas.Content.Items
         }
 
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
-            tooltips.Add(new TooltipLine(Mod, "JewelSlot", $"Ascendancy Offense Jewel - Socket into {SlotName} (Open Matrix with 'B')") {
+            tooltips.Add(new TooltipLine(Mod, "JewelSlot", $"Ascendancy Offense Jewel - Socket into {SlotName} (Open Tablet with 'B')") {
                 OverrideColor = new Color(255, 120, 120)
             });
             tooltips.Add(new TooltipLine(Mod, "JewelEffect",
@@ -123,7 +123,7 @@ namespace WarpedAtlas.Content.Items
         }
 
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
-            tooltips.Add(new TooltipLine(Mod, "JewelSlot", $"Ascendancy Utility Jewel - Socket into {SlotName} (Open Matrix with 'B')") {
+            tooltips.Add(new TooltipLine(Mod, "JewelSlot", $"Ascendancy Utility Jewel - Socket into {SlotName} (Open Tablet with 'B')") {
                 OverrideColor = new Color(120, 255, 140)
             });
             tooltips.Add(new TooltipLine(Mod, "JewelEffect",
@@ -158,7 +158,7 @@ namespace WarpedAtlas.Content.Items
         }
 
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
-            tooltips.Add(new TooltipLine(Mod, "JewelSlot", $"Ascendancy Defense Jewel - Socket into {SlotName} (Open Matrix with 'B')") {
+            tooltips.Add(new TooltipLine(Mod, "JewelSlot", $"Ascendancy Defense Jewel - Socket into {SlotName} (Open Tablet with 'B')") {
                 OverrideColor = new Color(120, 175, 255)
             });
             tooltips.Add(new TooltipLine(Mod, "JewelEffect",

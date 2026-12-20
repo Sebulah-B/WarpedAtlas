@@ -342,7 +342,7 @@ namespace WarpedAtlas.Content.UI
                 d.noGravity = true;
             }
 
-            Main.NewText($"[c/50d2ff:ASCENSION COMPLETE!] You have ascended as the {chosen.Title}! Press 'B' to view your Ascendancy Matrix.", 80, 210, 255);
+            Main.NewText($"[c/50d2ff:ASCENSION COMPLETE!] You have ascended as the {chosen.Title}! Press 'B' to view your Ascendancy Tablet.", 80, 210, 255);
 
             var uiSystem = ModContent.GetInstance<AtlasUISystem>();
             uiSystem.CloseAscendancySelectUI();

@@ -43,7 +43,7 @@ namespace WarpedAtlas.Content.Systems
                 R2BaseName = "+1% Damage Reduction", R2BaseIcons = dmgRedIcons, R2BaseStats = p => p.endurance += 0.01f,
                 R2LeftName = "+1% Damage Reduction", R2LeftIcons = dmgRedIcons, R2LeftStats = p => p.endurance += 0.01f,
                 R2RightName = "+1% Damage Reduction", R2RightIcons = dmgRedIcons, R2RightStats = p => p.endurance += 0.01f,
-                MajorKeyName = "Retaliation Matrix", MajorKeyDesc = "Melee damage increases by 1% of your total Defense.", MajorKeyIcon = ItemID.TurtleScaleMail, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_RetaliationMatrix = true
+                MajorKeyName = "Obsidian Retaliation", MajorKeyDesc = "Melee damage increases by 1% of your total Defense.", MajorKeyIcon = ItemID.TurtleScaleMail, MajorKeyStats = p => p.GetModPlayer<AtlasProgressionPlayer>().KS_RetaliationMatrix = true
             });
 
             // --- DIR 1: BERSERKER (NORTHEAST) ---
