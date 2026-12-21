@@ -1791,6 +1791,7 @@ Tiles: {
 	MapAltarTile.MapEntry: Map Altar
 	ExtractionPortalTile.MapEntry: Extraction Portal
 	ApexAltarTile.MapEntry: Boss Altar
+	BloodBrazierTile.MapEntry: Blood Brazier Tile
 }
 
 Keybinds: {
@@ -1841,6 +1842,7 @@ NPCs: {
 	QuetzalDeityHeadNPC.DisplayName: Effigy of the Triad
 	XibalbaCrusherLordNPC.DisplayName: Vucub-Came, Heavy Lord of Xibalba
 	CursedReliquaryNPC.DisplayName: Cursed Reliquary
+	ObsidianSmithBossNPC.DisplayName: The Obsidian Smith
 }
 
 Projectiles: {

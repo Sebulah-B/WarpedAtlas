@@ -32,6 +32,19 @@ namespace WarpedAtlas.Content.Tiles
         }
 
         public override bool RightClick(int i, int j) {
+            if (SubworldSystem.IsActive<UnderworldSmithySubworld>())
+            {
+                if (NPC.AnyNPCs(ModContent.NPCType<global::WarpedAtlas.Content.NPCs.Endgame.ObsidianSmithBossNPC>()))
+                {
+                    Main.NewText("The Obsidian Smith seals the Underworld Smithy! Defeat him to leave.", 255, 95, 85);
+                    return true;
+                }
+                SoundEngine.PlaySound(SoundID.Item6, Main.LocalPlayer.Center);
+                Main.NewText("Returning from the Underworld Smithy to the Sky Hub...", 0, 191, 255);
+                SubworldSystem.Exit();
+                return true;
+            }
+
             if (SubworldSystem.IsActive<ColosseumArenaSubworld>()
                 || SubworldSystem.IsActive<TempleRoomSubworld>()
                 || SubworldSystem.IsActive<BossRushArenaSubworld>())

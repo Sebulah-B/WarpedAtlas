@@ -50,6 +50,11 @@ namespace WarpedAtlas.Common.Players
         public bool WarGolemSurvived = false;
         public int BossRushBestTier = 0;
 
+        // --- BLOOD-FORGE & MODULAR HUB LEAGUES ---
+        public int TonalliEnergy = 0;
+        public bool ObsidianSmithDefeated = false;
+        public HashSet<string> UnlockedHubModules = new HashSet<string>();
+
         // --- SUB-ARCHETYPE & PASSIVE BONUS TRACKERS ---
         public float BonusYoyoDamage = 0f;
         public float BonusBowDamage = 0f;
@@ -1186,6 +1191,9 @@ namespace WarpedAtlas.Common.Players
             tag["ColosseumPrestigeTier"] = ColosseumPrestigeTier;
             tag["WarGolemSurvived"] = WarGolemSurvived;
             tag["BossRushBestTier"] = BossRushBestTier;
+            tag["TonalliEnergy"] = TonalliEnergy;
+            tag["ObsidianSmithDefeated"] = ObsidianSmithDefeated;
+            tag["UnlockedHubModules"] = UnlockedHubModules.ToList();
         }
 
         public override void LoadData(TagCompound tag) {
@@ -1198,6 +1206,9 @@ namespace WarpedAtlas.Common.Players
             ColosseumPrestigeTier = tag.GetInt("ColosseumPrestigeTier");
             WarGolemSurvived = tag.GetBool("WarGolemSurvived");
             BossRushBestTier = tag.GetInt("BossRushBestTier");
+            if (tag.ContainsKey("TonalliEnergy")) TonalliEnergy = Math.Max(0, tag.GetInt("TonalliEnergy"));
+            ObsidianSmithDefeated = tag.GetBool("ObsidianSmithDefeated");
+            if (tag.ContainsKey("UnlockedHubModules")) UnlockedHubModules = new HashSet<string>(tag.GetList<string>("UnlockedHubModules"));
             if (tag.ContainsKey("ChosenAscendancy")) ChosenAscendancy = tag.GetString("ChosenAscendancy");
             HasOnboarded = tag.GetBool("HasOnboarded");
             if (tag.ContainsKey("Level")) Level = tag.GetInt("Level");
