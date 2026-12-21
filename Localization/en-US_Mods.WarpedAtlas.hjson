@@ -1842,7 +1842,7 @@ NPCs: {
 	QuetzalDeityHeadNPC.DisplayName: Effigy of the Triad
 	XibalbaCrusherLordNPC.DisplayName: Vucub-Came, Heavy Lord of Xibalba
 	CursedReliquaryNPC.DisplayName: Cursed Reliquary
-	ObsidianSmithBossNPC.DisplayName: Obsidian Smith Boss N P C
+	ObsidianSmithBossNPC.DisplayName: The Obsidian Smith
 }
 
 Projectiles: {

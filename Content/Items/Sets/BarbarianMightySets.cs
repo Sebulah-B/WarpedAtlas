@@ -354,7 +354,6 @@ namespace WarpedAtlas.Content.Items.Sets
     public class ImmortalKingBoulderBreaker : ImmortalKingSetPiece, IBarbarianWeapon
     {
         public BarbarianWeaponKind WeaponKind => BarbarianWeaponKind.Mace;
-        // Change to "WarpedAtlas/Content/Assets/ImmortalKingBoulderBreaker" once saved in Content/Assets/
         public override string Texture => "WarpedAtlas/Content/Assets/ImmortalKingBoulderBreaker";
 
         private bool _slamApexFired;
@@ -469,7 +468,7 @@ namespace WarpedAtlas.Content.Items.Sets
 
         public override void ModifyTooltips(List<TooltipLine> tooltips)
         {
-            tooltips.Add(new TooltipLine(Mod, "IKMaul", "[Immortal King 2H Maul] Right-Click: Earthshatter Slam (Twin waves always active with 4pc).") { OverrideColor = new Color(255, 200, 110) });
+            tooltips.Add(new TooltipLine(Mod, "IKMaul", "[Immortal King 2H Mace] Right-Click: Earthshatter Slam (Twin waves always active with 4pc).") { OverrideColor = new Color(255, 200, 110) });
             base.ModifyTooltips(tooltips);
         }
     }

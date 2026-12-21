@@ -5,6 +5,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using WarpedAtlas.Common.Players;
 using WarpedAtlas.Common.Systems;
@@ -15,6 +16,7 @@ namespace WarpedAtlas.Content.NPCs.Endgame
     public class ObsidianSmithBossNPC : ModNPC
     {
         public override string Texture => "Terraria/Images/NPC_" + NPCID.Paladin;
+        public override LocalizedText DisplayName => Language.GetOrRegister("Mods.WarpedAtlas.NPCs.ObsidianSmithBossNPC.DisplayName", () => "The Obsidian Smith");
 
         private enum SmithState
         {
@@ -60,6 +62,7 @@ namespace WarpedAtlas.Content.NPCs.Endgame
             NPC.DeathSound = SoundID.NPCDeath14;
             NPC.knockBackResist = 0f;
             NPC.boss = true;
+            NPC.BossBar = ModContent.GetInstance<global::WarpedAtlas.Common.UI.AtlasBossBar>();
             NPC.noGravity = false;
             NPC.noTileCollide = false;
             NPC.aiStyle = -1;

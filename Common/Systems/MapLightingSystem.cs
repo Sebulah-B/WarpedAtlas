@@ -39,8 +39,8 @@ namespace WarpedAtlas.Common.Systems
             }
             else if (inSmithy)
             {
-                ambient = new Vector3(0.42f, 0.14f, 0.14f);
-                lantern = new Vector3(0.65f, 0.30f, 0.25f);
+                ambient = new Vector3(0.76f, 0.42f, 0.38f);
+                lantern = new Vector3(0.85f, 0.55f, 0.45f);
             }
 
             // Localized personal lantern glow around the player
